@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>$SQZ | The Squeeze Experiment</title>
+    <title>The Squeeze | A Fair Community Experiment</title>
     
-    <!-- Importing Serif & Monospace fonts for that high-end DeFi look -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -17,14 +16,10 @@
             --border: #1a1a1a;
             --text: #ffffff;
             --muted: #888888;
-            
-            /* Colors from the screenshot */
-            --neon: #4affc2;     /* Mint Teal */
-            --amber: #ffb800;    /* Warning Orange */
-            --red: #ff3333;      /* Danger Red */
-            --blue: #4a9eff;     /* Liquidity Blue */
-            --purple: #b829ff;   /* Diamond Purple */
-            
+            --neon: #4affc2;
+            --amber: #ffb800;
+            --red: #ff3333;
+            --blue: #4a9eff;
             --serif: 'Instrument Serif', serif;
             --mono: 'JetBrains Mono', monospace;
             --sans: 'Inter', sans-serif;
@@ -47,7 +42,6 @@
 
         .container { max-width: 1000px; width: 100%; }
 
-        /* Header */
         header { text-align: center; margin-bottom: 50px; margin-top: 20px;}
         h1 {
             font-family: var(--serif);
@@ -67,7 +61,7 @@
             text-transform: uppercase;
         }
 
-        /* Backstory Box */
+        /* Updated backstory - fair launch framing */
         .backstory {
             border-left: 1px solid var(--neon);
             padding: 15px 20px;
@@ -79,7 +73,6 @@
         }
         .backstory strong { color: var(--text); }
 
-        /* Main Grid */
         .main-grid {
             display: grid;
             grid-template-columns: 1.2fr 1fr;
@@ -87,7 +80,6 @@
             margin-bottom: 24px;
         }
 
-        /* Timer Panel */
         .timer-panel {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -97,6 +89,12 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .timer-panel.final-stretch {
+            border-color: var(--red);
+            box-shadow: 0 0 30px rgba(255, 51, 51, 0.1);
         }
 
         .status-pill {
@@ -110,6 +108,12 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        
+        .status-pill.final-stretch {
+            color: var(--red);
+            border-color: var(--red);
         }
 
         .timer-label { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;}
@@ -123,7 +127,7 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .timer-display.danger { color: var(--red); animation: pulse 1s infinite; }
+        .timer-display.danger { color: var(--red); animation: pulse 0.5s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
         .sudden-death {
@@ -138,7 +142,13 @@
             display: none;
         }
 
-        /* Stats Panel */
+        .sudden-death.red-alert {
+            background: rgba(255, 51, 51, 0.1);
+            border-color: var(--red);
+            color: var(--red);
+            animation: pulse 0.5s infinite;
+        }
+
         .stats-panel {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -164,7 +174,6 @@
         .stat-value { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--text);}
         .stat-value.prize-val { color: var(--neon); font-size: 3rem; letter-spacing: -1px;}
 
-        /* Action Button */
         .btn-buy {
             display: block;
             width: 100%;
@@ -187,7 +196,6 @@
             color: var(--bg);
         }
 
-        /* Profit Split (Fee Breakdown) */
         .profit-split {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -223,7 +231,6 @@
         .split-title { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;}
         .split-desc { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
 
-        /* Mechanics Grid */
         .mechanics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -250,7 +257,6 @@
         .rule-card p { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; line-height: 1.7; }
         .rule-card strong { color: var(--text); }
 
-        /* Top 20 Panel */
         .top-holders-panel {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -294,7 +300,6 @@
         .holder-item span:nth-child(2) { color: var(--neon); font-weight: 700; width: 30%; text-align: right;}
         .holder-item span:nth-child(3) { color: var(--text); width: 30%; text-align: right;}
 
-        /* On-Chain Data */
         .on-chain {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -315,7 +320,6 @@
         .data-row a { color: var(--neon); text-decoration: none; }
         .data-row a:hover { text-decoration: underline; }
 
-        /* Collapsible Legal */
         details {
             border: 1px solid var(--border);
             margin-bottom: 40px;
@@ -360,26 +364,25 @@
     <div class="container">
         <header>
             <h1>The Squeeze</h1>
-            <p class="tagline">A Weekly PvP Liquidity Experiment</p>
+            <p class="tagline">A Weekly Community Experiment</p>
         </header>
 
+        <!-- Updated intro: fair launch, no "don't buy" -->
         <div class="backstory">
-            <strong>// INITIATION LOG:</strong> A rogue smart contract was deployed to test a simple hypothesis: <em>How much pressure can a market take before it breaks?</em> Supply is fixed. 65% of all trading fees are used to actively support the token (Prize Pool + Liquidity + Buybacks). The winner is selected at random from the Top 20 Diamond Hands. This is not an investment. Do not buy this token.
+            <strong>// THE RULES:</strong> No presales. No whale advantage. No guaranteed winners. Every trade feeds the prize pool. Every sell resets your timer. The winner is drawn from the <strong>Top 20 Diamond Hands</strong>—wallets that bought early and held through the pressure. This is a game where conviction beats capital. It is not an investment. Do not treat it as one.
         </div>
 
         <div class="main-grid">
-            <!-- Timer -->
-            <div class="timer-panel">
+            <div class="timer-panel" id="timerPanel">
                 <div class="status-pill" id="statusPill">Week 1 Active</div>
                 <div class="timer-label">Time Until Snapshot</div>
                 <div class="timer-display" id="timer">--d --h --m --s</div>
                 
                 <div class="sudden-death" id="suddenDeathBox">
-                    ⚠️ SUDDEN DEATH: +2 SECONDS PER BUY
+                    ⚠️ SUDDEN DEATH: +1 SECOND PER BUY
                 </div>
             </div>
 
-            <!-- Live Stats -->
             <div class="stats-panel">
                 <div class="stat-card prize">
                     <div class="stat-label">Current Week Prize Pool</div>
@@ -400,9 +403,8 @@
             </div>
         </div>
 
-        <a href="#" class="btn-buy" id="buyLink">Intervene: Buy $SQZ</a>
+        <a href="#" class="btn-buy" id="buyLink">Join the Experiment: Buy $SQZ</a>
 
-        <!-- Profit Split (Fee Breakdown) -->
         <div class="profit-split">
             <h3>Where every fee goes.</h3>
             <div class="split-bar">
@@ -436,31 +438,29 @@
             </div>
         </div>
 
-        <!-- Mechanics -->
         <div class="mechanics-grid">
             <div class="rule-card">
                 <div class="rule-number">01</div>
                 <h3>The Diamond Score</h3>
-                <p>Your rank is <strong>Tokens Held × Hours Held</strong>. If you sell, your timer resets. Whales cannot snipe the top spot at the last second. You must buy early and hold to win. The winner is picked at random from these Top 20 Diamond Hands.</p>
+                <p>Rank is calculated by <strong>Tokens Held × Time Held</strong>. <strong>Buying more DOES NOT reset your timer</strong> (it increases your score). <strong>Selling resets your timer to zero.</strong> Whales cannot snipe the top spot. You must buy early and never sell. Winner is chosen at random from the Top 20.</p>
             </div>
             <div class="rule-card">
                 <div class="rule-number">02</div>
-                <h3>5-Min / 2-Sec Sudden Death</h3>
-                <p>When the clock hits <strong>5 minutes</strong> left, every buy adds just <strong>+2 seconds</strong> to the timer. It creates a brutal bidding war. Bots can't snipe because the clock will keep extending as long as people are buying.</p>
+                <h3>5-Min / 1-Sec Sudden Death</h3>
+                <p>When the clock hits <strong>5 minutes</strong>, every buy adds <strong>+1 second</strong>. This creates a block-by-block bidding war. Bots cannot snipe the final second because the clock keeps extending as long as money is flowing.</p>
             </div>
             <div class="rule-card">
                 <div class="rule-number">03</div>
-                <h3>Deflationary Engine</h3>
-                <p>Every 24 hours, 20% of fees are used to buy $SQZ off the open market and destroy it. This permanently reduces the supply. Over time, this creates upward price pressure for the token.</p>
+                <h3>The Final Stretch (Double Time)</h3>
+                <p>If the clock drops below <strong>60 seconds</strong>, the game enters the Final Stretch. Every buy now adds <strong>+2 seconds</strong> instead of +1. It turns the final minute into a brutal war of attrition.</p>
             </div>
             <div class="rule-card">
                 <div class="rule-number">04</div>
-                <h3>Continuous Rollover</h3>
-                <p>The game never stops. Once the Week 1 winner is paid, Week 2 begins instantly. Any remaining fees roll over to seed the next week's Prize Pool. The token lives on, and the supply keeps dropping.</p>
+                <h3>Deflationary Engine</h3>
+                <p>Every 24 hours, 20% of fees are used to buy $SQZ off the open market and destroy it. This permanently reduces the supply. Over time, this creates upward price pressure for the token.</p>
             </div>
         </div>
 
-        <!-- Top 20 Panel -->
         <div class="top-holders-panel">
             <h3>Current Top 20 Diamond Hands</h3>
             <div class="leaderboard-header">
@@ -477,7 +477,6 @@
             </div>
         </div>
 
-        <!-- On-Chain Data -->
         <div class="on-chain">
             <h3>Verify On-Chain Data</h3>
             <div class="data-row">
@@ -494,9 +493,8 @@
             </div>
         </div>
 
-        <!-- Collapsible Legal -->
         <details>
-            <summary>Legal & Disclaimer (Read at your own risk)</summary>
+            <summary>Legal & Disclaimer</summary>
             <div class="legal-content">
                 <p><strong>1. No Expectation of Profit:</strong> $SQZ is an experimental game token with zero intrinsic value. It is not an investment. Do not buy this expecting financial returns.</p>
                 <p><strong>2. High Risk of Loss:</strong> 100% of your capital is at risk. The token price can drop to zero at any time due to market dynamics, liquidity issues, or the end of the weekly game. You may lose all your money.</p>
@@ -519,16 +517,35 @@
             const now = new Date();
             let diff = endDate - now;
 
-            if (diff < 300000 && diff > 0) {
-                document.getElementById('suddenDeathBox').style.display = 'block';
-                document.getElementById('timer').classList.add('danger');
+            const timerPanel = document.getElementById('timerPanel');
+            const statusPill = document.getElementById('statusPill');
+            const suddenDeathBox = document.getElementById('suddenDeathBox');
+            const timerDisplay = document.getElementById('timer');
+
+            if (diff < 300000 && diff > 60000) {
+                suddenDeathBox.style.display = 'block';
+                suddenDeathBox.innerHTML = "⚠️ SUDDEN DEATH: +1 SECOND PER BUY";
+                suddenDeathBox.classList.remove('red-alert');
+                timerDisplay.classList.add('danger');
+                timerPanel.classList.remove('final-stretch');
+                statusPill.classList.remove('final-stretch');
+            } 
+            else if (diff < 60000 && diff > 0) {
+                suddenDeathBox.style.display = 'block';
+                suddenDeathBox.innerHTML = "🚨 FINAL STRETCH: +2 SECONDS PER BUY 🚨";
+                suddenDeathBox.classList.add('red-alert');
+                timerDisplay.classList.add('danger');
+                timerPanel.classList.add('final-stretch');
+                statusPill.classList.add('final-stretch');
+                statusPill.innerText = "FINAL STRETCH";
             }
 
             if (diff <= 0) {
-                document.getElementById('timer').innerText = "SNAPSHOT TAKEN";
-                document.getElementById('statusPill').innerText = "PAYING WINNER";
-                document.getElementById('statusPill').style.borderColor = "var(--border)";
-                document.getElementById('statusPill').style.color = "var(--muted)";
+                timerDisplay.innerText = "SNAPSHOT TAKEN";
+                statusPill.innerText = "PAYING WINNER";
+                statusPill.style.borderColor = "var(--border)";
+                statusPill.style.color = "var(--muted)";
+                suddenDeathBox.style.display = 'none';
                 return;
             }
 
@@ -537,7 +554,7 @@
             const m = Math.floor((diff / 1000 / 60) % 60);
             const s = Math.floor((diff / 1000) % 60);
 
-            document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s`;
+            timerDisplay.innerText = `${d}d ${h}h ${m}m ${s}s`;
         }
 
         setInterval(updateTimer, 1000);
