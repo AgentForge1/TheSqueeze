@@ -16,6 +16,7 @@
             --amber: #ffb800; 
             --red: #ff2a2a;
             --blue: #00aaff; 
+            --purple: #b829ff; /* Diamond hands color */
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,7 +31,7 @@
             padding: 20px;
             background-image: 
                 radial-gradient(circle at 15% 50%, rgba(0, 255, 170, 0.03) 0%, transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(255, 184, 0, 0.03) 0%, transparent 50%);
+                radial-gradient(circle at 85% 30%, rgba(184, 41, 255, 0.03) 0%, transparent 50%);
         }
 
         .container { max-width: 1000px; width: 100%; }
@@ -266,10 +267,22 @@
             align-items: center;
             gap: 10px;
         }
+        
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            padding: 0 8px 8px 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+
         .holder-list {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            grid-template-columns: 1fr;
+            gap: 8px;
             font-family: 'Space Mono', monospace;
             font-size: 0.8rem;
             color: var(--muted);
@@ -280,8 +293,11 @@
             padding: 8px;
             background: #1a1a20;
             border-radius: 4px;
+            align-items: center;
         }
-        .holder-item span:first-child { color: var(--text); }
+        .holder-item span:first-child { color: var(--text); width: 40%;}
+        .holder-item span:nth-child(2) { width: 30%; text-align: right; color: var(--purple); font-weight: bold;}
+        .holder-item span:nth-child(3) { width: 30%; text-align: right;}
 
         /* On-Chain Data */
         .on-chain {
@@ -343,7 +359,6 @@
             .timer-display { font-size: 3rem; }
             h1 { font-size: 2.5rem; }
             .fee-legend { grid-template-columns: 1fr; }
-            .holder-list { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -356,7 +371,7 @@
         </header>
 
         <div class="backstory">
-            <strong>// INITIATION LOG:</strong> A rogue smart contract was deployed to test a simple hypothesis: <em>How much pressure can a market take before it breaks?</em> Supply is fixed. 65% of all trading fees are used to actively support the token (Prize Pool + Liquidity + Buybacks). The winner is selected at random from the Top 20 holders. This is not an investment. Do not buy this token.
+            <strong>// INITIATION LOG:</strong> A rogue smart contract was deployed to test a simple hypothesis: <em>How much pressure can a market take before it breaks?</em> Supply is fixed. 65% of all trading fees are used to actively support the token (Prize Pool + Liquidity + Buybacks). The winner is selected at random from the Top 20 Holders. This is not an investment. Do not buy this token.
         </div>
 
         <div class="main-grid">
@@ -367,7 +382,7 @@
                 <div class="timer-display" id="timer">--d --h --m --s</div>
                 
                 <div class="sudden-death" id="suddenDeathBox">
-                    ⚠️ SUDDEN DEATH ACTIVE: EVERY BUY ADDS +1 MINUTE
+                    ⚠️ SUDDEN DEATH: +2 SECONDS PER BUY
                 </div>
             </div>
 
@@ -419,12 +434,12 @@
         <!-- Mechanics -->
         <div class="mechanics-grid">
             <div class="rule-card">
-                <h3><span>1</span> The Top 20 Randomizer</h3>
-                <p>At the exact end of the week, we take a snapshot of the <strong>Top 20 Wallets</strong> holding $SQZ. The winner is selected at random using the block hash. <strong>Whales cannot buy a guaranteed win.</strong></p>
+                <h3><span>1</span> The Diamond Score (Top 20)</h3>
+                <p>Your rank is not just your bag size. It is <strong>Tokens Held × Hours Held</strong>. If you sell, your timer resets. This means whales cannot snipe the top spot at the last second. You must buy early and hold to win. The winner is picked at random from these Top 20 Diamond Hands.</p>
             </div>
             <div class="rule-card">
-                <h3><span>2</span> The 1-Minute Rule</h3>
-                <p>In the final 10 minutes before the Snapshot, every buy adds exactly <strong>+1 minute</strong> to the clock. This creates a frantic block-by-block bidding war, preventing bots from sniping the final second.</p>
+                <h3><span>2</span> 5-Min / 2-Sec Sudden Death</h3>
+                <p>When the clock hits <strong>5 minutes</strong> left, every buy adds just <strong>+2 seconds</strong> to the timer. It creates a brutal bidding war. Bots can't snipe because the clock will keep extending as long as people are buying.</p>
             </div>
             <div class="rule-card">
                 <h3><span>3</span> The Deflationary Engine</h3>
@@ -438,20 +453,18 @@
 
         <!-- Top 20 Panel (Placeholder) -->
         <div class="top-holders-panel">
-            <h3>Current Top 20 Holders (Snapshot Preview)</h3>
+            <h3>Current Top 20 Diamond Hands</h3>
+            <div class="leaderboard-header">
+                <span>Wallet</span>
+                <span>Diamond Score</span>
+                <span>Hold Time</span>
+            </div>
             <div class="holder-list">
-                <div class="holder-item"><span>1. 0x1234...abcd</span><span>4.2%</span></div>
-                <div class="holder-item"><span>2. 0x5678...efgh</span><span>3.8%</span></div>
-                <div class="holder-item"><span>3. 0x9012...ijkl</span><span>3.1%</span></div>
-                <div class="holder-item"><span>4. 0x3456...mnop</span><span>2.9%</span></div>
-                <div class="holder-item"><span>5. 0x7890...qrst</span><span>2.5%</span></div>
-                <div class="holder-item"><span>6. 0x2345...uvwx</span><span>2.2%</span></div>
-                <div class="holder-item"><span>7. 0x6789...yz12</span><span>2.0%</span></div>
-                <div class="holder-item"><span>8. 0x0123...3456</span><span>1.8%</span></div>
-                <div class="holder-item"><span>9. 0x4567...7890</span><span>1.5%</span></div>
-                <div class="holder-item"><span>10. 0x8901...2345</span><span>1.2%</span></div>
-                <div class="holder-item"><span>...</span><span>...</span></div>
-                <div class="holder-item"><span>20. 0xaaaa...bbbb</span><span>0.4%</span></div>
+                <div class="holder-item"><span>0x1234...abcd</span><span>8,420,000</span><span>14h 20m</span></div>
+                <div class="holder-item"><span>0x5678...efgh</span><span>7,100,500</span><span>18h 10m</span></div>
+                <div class="holder-item"><span>0x9012...ijkl</span><span>5,950,000</span><span>9h 45m</span></div>
+                <div class="holder-item"><span>0x3456...mnop</span><span>4,300,000</span><span>12h 00m</span></div>
+                <div class="holder-item"><span>0x7890...qrst</span><span>3,800,000</span><span>22h 30m</span></div>
             </div>
             <p style="font-size: 0.75rem; color: var(--muted); margin-top: 10px; text-align: center;">*Live data updates every block via contract integration.</p>
         </div>
@@ -498,7 +511,8 @@
             const now = new Date();
             let diff = endDate - now;
 
-            if (diff < 60000 && diff > 0) {
+            // Trigger Sudden Death at 5 minutes (300,000 ms)
+            if (diff < 300000 && diff > 0) {
                 document.getElementById('suddenDeathBox').style.display = 'block';
                 document.getElementById('timer').classList.add('danger');
             }
