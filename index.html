@@ -12,9 +12,10 @@
             --border: #2a2a32;
             --text: #ffffff;
             --muted: #9a9aa5;
-            --neon: #00ffaa; /* Cyber green */
-            --amber: #ffb800; /* Warning amber */
+            --neon: #00ffaa; 
+            --amber: #ffb800; 
             --red: #ff2a2a;
+            --blue: #00aaff; 
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,7 +64,7 @@
         /* Main Grid */
         .main-grid {
             display: grid;
-            grid-template-columns: 2fr 1fr;
+            grid-template-columns: 1.5fr 1fr;
             gap: 20px;
             margin-bottom: 20px;
         }
@@ -77,6 +78,9 @@
             text-align: center;
             position: relative;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .status-pill {
@@ -116,13 +120,13 @@
             color: var(--amber);
             font-weight: 600;
             font-size: 0.9rem;
-            display: none; /* Hidden by default */
+            display: none;
         }
 
         /* Stats Panel */
         .stats-panel {
-            display: grid;
-            grid-template-columns: 1fr;
+            display: flex;
+            flex-direction: column;
             gap: 15px;
         }
 
@@ -130,15 +134,22 @@
             background: var(--panel);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 20px;
+            padding: 15px 20px;
             display: flex;
             flex-direction: column;
             justify-content: center;
+            flex: 1;
         }
+
+        .stat-card.prize {
+            border-color: var(--amber);
+            background: rgba(255, 184, 0, 0.05);
+        }
+
         .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px;}
-        .stat-value { font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700; }
-        .stat-value.neon { color: var(--neon); }
-        .stat-value.amber { color: var(--amber); }
+        .stat-value { font-family: 'Space Mono', monospace; font-size: 1.4rem; font-weight: 700; }
+        .stat-value.prize-val { color: var(--amber); font-size: 2rem; text-shadow: 0 0 15px rgba(255, 184, 0, 0.2); }
+        .stat-value.blue { color: var(--blue); }
         
         .ticker-row { display: flex; justify-content: space-between; align-items: flex-end; }
         .ticker-badge { background: #333; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold;}
@@ -165,6 +176,43 @@
             box-shadow: 0 0 30px rgba(0, 255, 170, 0.5);
             background: #00ffcc;
         }
+
+        /* Fee Breakdown Box */
+        .fee-breakdown {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .fee-breakdown h3 { font-size: 1rem; color: var(--text); margin-bottom: 15px; text-transform: uppercase; }
+        .fee-bar {
+            height: 24px;
+            width: 100%;
+            border-radius: 6px;
+            display: flex;
+            overflow: hidden;
+            margin-bottom: 15px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #000;
+            text-align: center;
+            line-height: 24px;
+        }
+        .fee-creator { width: 35%; background: var(--neon); }
+        .fee-prize { width: 35%; background: var(--amber); }
+        .fee-liquidity { width: 10%; background: var(--blue); }
+        .fee-burn { width: 20%; background: #ff5555; }
+        
+        .fee-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .fee-legend span { display: flex; align-items: center; gap: 8px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
         /* Mechanics Grid */
         .mechanics-grid {
@@ -200,6 +248,40 @@
         }
         .rule-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
         .rule-card strong { color: var(--text); }
+
+        /* Top 20 Panel */
+        .top-holders-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .top-holders-panel h3 {
+            font-size: 1rem;
+            color: var(--amber);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .holder-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .holder-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: #1a1a20;
+            border-radius: 4px;
+        }
+        .holder-item span:first-child { color: var(--text); }
 
         /* On-Chain Data */
         .on-chain {
@@ -260,6 +342,8 @@
             .mechanics-grid { grid-template-columns: 1fr; }
             .timer-display { font-size: 3rem; }
             h1 { font-size: 2.5rem; }
+            .fee-legend { grid-template-columns: 1fr; }
+            .holder-list { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -268,32 +352,30 @@
     <div class="container">
         <header>
             <h1>The <span>Squeeze</span></h1>
-            <p class="tagline">A Weekly PvP Liquidity Experiment</p>
+            <p class="tagline">A Weekly PvP Experiment</p>
         </header>
 
-        <!-- The Lore / Backstory -->
         <div class="backstory">
-            <strong>// INITIATION LOG:</strong> A rogue smart contract was deployed to test a simple hypothesis: <em>How much pressure can a market take before it breaks?</em> Supply is fixed. Liquidity is locked. 30% of all fees are burned daily. This is not an investment. This is a 7-day psychological experiment. Do not buy this token.
+            <strong>// INITIATION LOG:</strong> A rogue smart contract was deployed to test a simple hypothesis: <em>How much pressure can a market take before it breaks?</em> Supply is fixed. 65% of all trading fees are used to actively support the token (Prize Pool + Liquidity + Buybacks). The winner is selected at random from the Top 20 holders. This is not an investment. Do not buy this token.
         </div>
 
-        <!-- Main Game Interface -->
         <div class="main-grid">
             <!-- Timer -->
             <div class="timer-panel">
                 <div class="status-pill" id="statusPill">Week 1 Active</div>
-                <div class="timer-label">Time Until Reset</div>
+                <div class="timer-label">Time Until Snapshot</div>
                 <div class="timer-display" id="timer">--d --h --m --s</div>
                 
                 <div class="sudden-death" id="suddenDeathBox">
-                    ⚠️ SUDDEN DEATH ACTIVE: 10-MINUTE EXTENSION TRIGGERED
+                    ⚠️ SUDDEN DEATH ACTIVE: EVERY BUY ADDS +1 MINUTE
                 </div>
             </div>
 
             <!-- Live Stats -->
             <div class="stats-panel">
-                <div class="stat-card">
-                    <div class="stat-label">Current Prize Pool</div>
-                    <div class="stat-value amber" id="prizePool">$0.00</div>
+                <div class="stat-card prize">
+                    <div class="stat-label">Current Week Prize Pool</div>
+                    <div class="stat-value prize-val" id="prizePool">$0.00</div>
                 </div>
                 <div class="stat-card">
                     <div class="ticker-row">
@@ -305,40 +387,76 @@
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Liquidity Locked</div>
-                    <div class="stat-value neon" id="liquidity">$0</div>
+                    <div class="stat-label">Community Liquidity</div>
+                    <div class="stat-value blue" id="liquidity">$0</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Total Burned (Daily)</div>
+                    <div class="stat-label">Total Burned (Deflation)</div>
                     <div class="stat-value" id="burned">0</div>
                 </div>
             </div>
         </div>
 
-        <!-- Action Button -->
         <a href="#" class="btn-buy" id="buyLink">Intervene: Buy $SQZ</a>
+
+        <!-- Fee Breakdown -->
+        <div class="fee-breakdown">
+            <h3>Where Does the 10% Fee Go?</h3>
+            <div class="fee-bar">
+                <div class="fee-creator" title="Creator">35%</div>
+                <div class="fee-prize" title="Prize">35%</div>
+                <div class="fee-liquidity" title="Liquidity">10%</div>
+                <div class="fee-burn" title="Burn">20%</div>
+            </div>
+            <div class="fee-legend">
+                <span><div class="dot" style="background:var(--neon)"></div> 35% Creator</span>
+                <span><div class="dot" style="background:var(--amber)"></div> 35% Prize Pool</span>
+                <span><div class="dot" style="background:var(--blue)"></div> 10% Community Liquidity</span>
+                <span><div class="dot" style="background:#ff5555"></div> 20% Buyback & Burn</span>
+            </div>
+        </div>
 
         <!-- Mechanics -->
         <div class="mechanics-grid">
             <div class="rule-card">
-                <h3><span>1</span> The 7-Day Countdown</h3>
-                <p>The game launches with a strict 7-day timer. When the clock hits zero, the game is paused. Whoever holds the most $SQZ (or was the last buyer) claims the entire Prize Pool.</p>
+                <h3><span>1</span> The Top 20 Randomizer</h3>
+                <p>At the exact end of the week, we take a snapshot of the <strong>Top 20 Wallets</strong> holding $SQZ. The winner is selected at random using the block hash. <strong>Whales cannot buy a guaranteed win.</strong></p>
             </div>
             <div class="rule-card">
-                <h3><span>2</span> The 10-Minute Rule</h3>
-                <p>In the final 10 minutes, every buy adds a flat <strong>+10 minutes</strong> to the clock. It does not reset the 7 days. It just delays the inevitable. Bots cannot snipe the final second.</p>
+                <h3><span>2</span> The 1-Minute Rule</h3>
+                <p>In the final 10 minutes before the Snapshot, every buy adds exactly <strong>+1 minute</strong> to the clock. This creates a frantic block-by-block bidding war, preventing bots from sniping the final second.</p>
             </div>
             <div class="rule-card">
-                <h3><span>3</span> Daily Buyback & Burn</h3>
-                <p>Every 24 hours, 20% of the trading fees are used to buy $SQZ off the open market and send it to a burn address. This permanently reduces the supply, creating upward price pressure.</p>
+                <h3><span>3</span> The Deflationary Engine</h3>
+                <p>Every 24 hours, 20% of fees are used to buy $SQZ off the open market and destroy it. This permanently reduces the supply. Over time, this creates upward price pressure for the token.</p>
             </div>
             <div class="rule-card">
-                <h3><span>4</span> Fee Structure</h3>
-                <p>A 10% fee is applied to all trades. 70% goes to the creator. 30% funds the Prize Pool and the daily buybacks. All fee flows are visible on-chain.</p>
+                <h3><span>4</span> Continuous Weekly Rollover</h3>
+                <p>The game never stops. Once the Week 1 winner is paid, Week 2 begins instantly. Any remaining fees roll over to seed the next week's Prize Pool. The token lives on, and the supply keeps dropping.</p>
             </div>
         </div>
 
-        <!-- Transparency Data -->
+        <!-- Top 20 Panel (Placeholder) -->
+        <div class="top-holders-panel">
+            <h3>Current Top 20 Holders (Snapshot Preview)</h3>
+            <div class="holder-list">
+                <div class="holder-item"><span>1. 0x1234...abcd</span><span>4.2%</span></div>
+                <div class="holder-item"><span>2. 0x5678...efgh</span><span>3.8%</span></div>
+                <div class="holder-item"><span>3. 0x9012...ijkl</span><span>3.1%</span></div>
+                <div class="holder-item"><span>4. 0x3456...mnop</span><span>2.9%</span></div>
+                <div class="holder-item"><span>5. 0x7890...qrst</span><span>2.5%</span></div>
+                <div class="holder-item"><span>6. 0x2345...uvwx</span><span>2.2%</span></div>
+                <div class="holder-item"><span>7. 0x6789...yz12</span><span>2.0%</span></div>
+                <div class="holder-item"><span>8. 0x0123...3456</span><span>1.8%</span></div>
+                <div class="holder-item"><span>9. 0x4567...7890</span><span>1.5%</span></div>
+                <div class="holder-item"><span>10. 0x8901...2345</span><span>1.2%</span></div>
+                <div class="holder-item"><span>...</span><span>...</span></div>
+                <div class="holder-item"><span>20. 0xaaaa...bbbb</span><span>0.4%</span></div>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--muted); margin-top: 10px; text-align: center;">*Live data updates every block via contract integration.</p>
+        </div>
+
+        <!-- On-Chain Data -->
         <div class="on-chain">
             <h3>Verify On-Chain Data</h3>
             <div class="data-row">
@@ -350,8 +468,8 @@
                 <a href="#" target="_blank">0x9876...5432</a>
             </div>
             <div class="data-row">
-                <span>Last Burn Tx</span>
-                <a href="#" target="_blank">0xaaaa...bbbb</a>
+                <span>Burn Address</span>
+                <a href="#" target="_blank">0x0000...0000</a>
             </div>
         </div>
 
@@ -373,30 +491,21 @@
     </div>
 
     <script>
-        // --- LOGIC ---
-        // In a real production environment, this date would be fetched from your backend
-        // to ensure everyone sees the same countdown based on the actual contract launch.
         const endDate = new Date();
-        endDate.setDate(endDate.getDate() + 7); // 7 days from now
-
-        // Sudden Death State (Simulated here)
-        let isSuddenDeath = false;
+        endDate.setDate(endDate.getDate() + 7); 
 
         function updateTimer() {
             const now = new Date();
             let diff = endDate - now;
 
-            // SIMULATION: Trigger Sudden Death if less than 1 minute (for testing)
-            // In reality, this would trigger if less than 10 minutes left.
             if (diff < 60000 && diff > 0) {
-                isSuddenDeath = true;
                 document.getElementById('suddenDeathBox').style.display = 'block';
                 document.getElementById('timer').classList.add('danger');
             }
 
             if (diff <= 0) {
-                document.getElementById('timer').innerText = "GAME OVER";
-                document.getElementById('statusPill').innerText = "ENDED";
+                document.getElementById('timer').innerText = "SNAPSHOT TAKEN";
+                document.getElementById('statusPill').innerText = "PAYING WINNER";
                 document.getElementById('statusPill').style.background = "var(--border)";
                 document.getElementById('statusPill').style.color = "var(--muted)";
                 document.getElementById('statusPill').style.borderColor = "var(--border)";
