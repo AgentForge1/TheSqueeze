@@ -4,19 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>$SQZ | The Squeeze Experiment</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Importing Serif & Monospace fonts for that high-end DeFi look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    
     <style>
         :root {
-            --bg: #0a0a0c;
-            --panel: #141418;
-            --border: #2a2a32;
+            --bg: #050505;
+            --panel: #0a0a0a;
+            --border: #1a1a1a;
             --text: #ffffff;
-            --muted: #9a9aa5;
-            --neon: #00ffaa; 
-            --amber: #ffb800; 
-            --red: #ff2a2a;
-            --blue: #00aaff; 
-            --purple: #b829ff; /* Diamond hands color */
+            --muted: #888888;
+            
+            /* Colors from the screenshot */
+            --neon: #4affc2;     /* Mint Teal */
+            --amber: #ffb800;    /* Warning Orange */
+            --red: #ff3333;      /* Danger Red */
+            --blue: #4a9eff;     /* Liquidity Blue */
+            --purple: #b829ff;   /* Diamond Purple */
+            
+            --serif: 'Instrument Serif', serif;
+            --mono: 'JetBrains Mono', monospace;
+            --sans: 'Inter', sans-serif;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,61 +35,65 @@
         body {
             background-color: var(--bg);
             color: var(--text);
-            font-family: 'Inter', sans-serif;
+            font-family: var(--sans);
             display: flex;
             justify-content: center;
             min-height: 100vh;
             padding: 20px;
             background-image: 
-                radial-gradient(circle at 15% 50%, rgba(0, 255, 170, 0.03) 0%, transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(184, 41, 255, 0.03) 0%, transparent 50%);
+                radial-gradient(circle at 10% 10%, rgba(74, 255, 194, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(255, 184, 0, 0.03) 0%, transparent 40%);
         }
 
         .container { max-width: 1000px; width: 100%; }
 
         /* Header */
-        header { text-align: center; margin-bottom: 40px; margin-top: 20px;}
+        header { text-align: center; margin-bottom: 50px; margin-top: 20px;}
         h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            letter-spacing: -2px;
+            font-family: var(--serif);
+            font-size: 4.5rem;
+            font-weight: 400;
+            letter-spacing: -1px;
             line-height: 1;
             margin-bottom: 10px;
             color: var(--text);
         }
-        h1 span { color: var(--neon); }
-        .tagline { color: var(--muted); font-size: 1.1rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;}
+        .tagline { 
+            color: var(--neon); 
+            font-family: var(--mono);
+            font-size: 0.85rem; 
+            font-weight: 700; 
+            letter-spacing: 2px; 
+            text-transform: uppercase;
+        }
 
         /* Backstory Box */
         .backstory {
-            background: rgba(20, 20, 24, 0.8);
-            border-left: 3px solid var(--amber);
+            border-left: 1px solid var(--neon);
             padding: 15px 20px;
-            margin-bottom: 30px;
-            font-size: 0.95rem;
+            margin-bottom: 40px;
+            font-family: var(--mono);
+            font-size: 0.85rem;
             color: var(--muted);
-            line-height: 1.6;
-            border-radius: 0 8px 8px 0;
+            line-height: 1.8;
         }
-        .backstory strong { color: var(--amber); }
+        .backstory strong { color: var(--text); }
 
         /* Main Grid */
         .main-grid {
             display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
         }
 
         /* Timer Panel */
         .timer-panel {
             background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 16px;
             padding: 40px;
             text-align: center;
             position: relative;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -87,194 +102,175 @@
         .status-pill {
             position: absolute;
             top: 20px; left: 50%; transform: translateX(-50%);
-            background: rgba(0, 255, 170, 0.1);
             color: var(--neon);
             border: 1px solid var(--neon);
             padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
+            font-family: var(--mono);
+            font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
-        .timer-label { color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;}
+        .timer-label { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;}
         
         .timer-display {
-            font-family: 'Space Mono', monospace;
-            font-size: 4.5rem;
-            font-weight: 700;
+            font-family: var(--serif);
+            font-size: 5rem;
             color: var(--text);
             margin: 10px 0;
             line-height: 1;
+            font-variant-numeric: tabular-nums;
         }
 
-        .timer-display.danger { color: var(--red); text-shadow: 0 0 20px rgba(255, 42, 42, 0.4); animation: pulse 1s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+        .timer-display.danger { color: var(--red); animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
         .sudden-death {
             margin-top: 15px;
-            padding: 10px;
-            border-radius: 8px;
-            background: rgba(255, 184, 0, 0.1);
+            padding: 12px;
+            background: rgba(255, 184, 0, 0.05);
             border: 1px solid var(--amber);
             color: var(--amber);
-            font-weight: 600;
-            font-size: 0.9rem;
+            font-family: var(--mono);
+            font-weight: 700;
+            font-size: 0.8rem;
             display: none;
         }
 
         /* Stats Panel */
         .stats-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
         }
 
         .stat-card {
             background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 15px 20px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            flex: 1;
         }
 
         .stat-card.prize {
-            border-color: var(--amber);
-            background: rgba(255, 184, 0, 0.05);
+            grid-column: span 2;
+            border-color: var(--neon);
+            background: linear-gradient(180deg, rgba(74,255,194,0.05) 0%, rgba(10,10,10,1) 100%);
         }
 
-        .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px;}
-        .stat-value { font-family: 'Space Mono', monospace; font-size: 1.4rem; font-weight: 700; }
-        .stat-value.prize-val { color: var(--amber); font-size: 2rem; text-shadow: 0 0 15px rgba(255, 184, 0, 0.2); }
-        .stat-value.blue { color: var(--blue); }
-        
-        .ticker-row { display: flex; justify-content: space-between; align-items: flex-end; }
-        .ticker-badge { background: #333; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold;}
+        .stat-label { color: var(--muted); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;}
+        .stat-value { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--text);}
+        .stat-value.prize-val { color: var(--neon); font-size: 3rem; letter-spacing: -1px;}
 
         /* Action Button */
         .btn-buy {
             display: block;
             width: 100%;
             padding: 24px;
-            background: var(--neon);
-            color: #000;
-            font-size: 1.4rem;
-            font-weight: 800;
+            background: var(--text);
+            color: var(--bg);
+            font-family: var(--mono);
+            font-size: 1rem;
+            font-weight: 700;
             text-align: center;
             text-transform: uppercase;
             text-decoration: none;
-            border-radius: 12px;
             transition: all 0.2s;
-            box-shadow: 0 0 20px rgba(0, 255, 170, 0.2);
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            border: 1px solid var(--text);
         }
         .btn-buy:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 30px rgba(0, 255, 170, 0.5);
-            background: #00ffcc;
+            background: var(--neon);
+            border-color: var(--neon);
+            color: var(--bg);
         }
 
-        /* Fee Breakdown Box */
-        .fee-breakdown {
+        /* Profit Split (Fee Breakdown) */
+        .profit-split {
             background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 30px;
+            padding: 30px;
+            margin-bottom: 40px;
         }
-        .fee-breakdown h3 { font-size: 1rem; color: var(--text); margin-bottom: 15px; text-transform: uppercase; }
-        .fee-bar {
-            height: 24px;
-            width: 100%;
-            border-radius: 6px;
-            display: flex;
-            overflow: hidden;
-            margin-bottom: 15px;
-            font-size: 0.75rem;
-            font-weight: 800;
-            color: #000;
-            text-align: center;
-            line-height: 24px;
+        .profit-split h3 { 
+            font-family: var(--serif); 
+            font-size: 2rem; 
+            margin-bottom: 20px; 
+            color: var(--text);
         }
-        .fee-creator { width: 35%; background: var(--neon); }
-        .fee-prize { width: 35%; background: var(--amber); }
-        .fee-liquidity { width: 10%; background: var(--blue); }
-        .fee-burn { width: 20%; background: #ff5555; }
         
-        .fee-legend {
+        .split-bar {
+            display: flex;
+            height: 12px;
+            width: 100%;
+            margin-bottom: 24px;
+            gap: 2px;
+        }
+        .split-creator { width: 35%; background: var(--neon); }
+        .split-prize { width: 35%; background: #ffffff; }
+        .split-liquidity { width: 10%; background: var(--blue); }
+        .split-burn { width: 20%; background: var(--muted); }
+
+        .split-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            font-size: 0.85rem;
-            color: var(--muted);
+            gap: 20px;
         }
-        .fee-legend span { display: flex; align-items: center; gap: 8px; }
-        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .split-item { display: flex; flex-direction: column; }
+        .split-pct { font-family: var(--serif); font-size: 2.5rem; line-height: 1; margin-bottom: 8px;}
+        .split-title { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;}
+        .split-desc { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
 
         /* Mechanics Grid */
         .mechanics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
+            gap: 24px;
+            margin-bottom: 40px;
         }
         .rule-card {
             background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 25px;
+            padding: 30px;
+        }
+        .rule-number {
+            font-family: var(--mono);
+            color: var(--neon);
+            font-size: 0.85rem;
+            margin-bottom: 15px;
         }
         .rule-card h3 {
-            color: var(--neon);
-            font-size: 1.1rem;
+            font-family: var(--serif);
+            font-size: 1.8rem;
+            font-weight: 400;
             margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
-        .rule-card h3 span {
-            background: var(--neon);
-            color: #000;
-            width: 24px; height: 24px;
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.9rem;
-        }
-        .rule-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+        .rule-card p { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; line-height: 1.7; }
         .rule-card strong { color: var(--text); }
 
         /* Top 20 Panel */
         .top-holders-panel {
             background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 30px;
+            padding: 30px;
+            margin-bottom: 40px;
         }
         .top-holders-panel h3 {
-            font-size: 1rem;
-            color: var(--amber);
-            text-transform: uppercase;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            font-family: var(--serif);
+            font-size: 2rem;
+            margin-bottom: 20px;
         }
         
         .leaderboard-header {
             display: flex;
             justify-content: space-between;
+            font-family: var(--mono);
             font-size: 0.7rem;
             color: var(--muted);
             text-transform: uppercase;
-            padding: 0 8px 8px 8px;
+            padding: 0 10px 10px 10px;
             border-bottom: 1px solid var(--border);
             margin-bottom: 10px;
         }
@@ -283,57 +279,53 @@
             display: grid;
             grid-template-columns: 1fr;
             gap: 8px;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 0.85rem;
         }
         .holder-item {
             display: flex;
             justify-content: space-between;
-            padding: 8px;
-            background: #1a1a20;
-            border-radius: 4px;
+            padding: 12px 10px;
+            background: #000;
+            border: 1px solid var(--border);
             align-items: center;
         }
-        .holder-item span:first-child { color: var(--text); width: 40%;}
-        .holder-item span:nth-child(2) { width: 30%; text-align: right; color: var(--purple); font-weight: bold;}
-        .holder-item span:nth-child(3) { width: 30%; text-align: right;}
+        .holder-item span:nth-child(1) { color: var(--muted); width: 40%;}
+        .holder-item span:nth-child(2) { color: var(--neon); font-weight: 700; width: 30%; text-align: right;}
+        .holder-item span:nth-child(3) { color: var(--text); width: 30%; text-align: right;}
 
         /* On-Chain Data */
         .on-chain {
             background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
+            padding: 30px;
             margin-bottom: 40px;
         }
-        .on-chain h3 { font-size: 0.9rem; color: var(--muted); text-transform: uppercase; margin-bottom: 15px; }
+        .on-chain h3 { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 20px; letter-spacing: 1px;}
         .data-row {
             display: flex;
             justify-content: space-between;
-            padding: 12px 0;
+            padding: 15px 0;
             border-bottom: 1px solid var(--border);
-            font-family: 'Space Mono', monospace;
+            font-family: var(--mono);
             font-size: 0.85rem;
         }
         .data-row:last-child { border-bottom: none; }
+        .data-row span { color: var(--muted); }
         .data-row a { color: var(--neon); text-decoration: none; }
         .data-row a:hover { text-decoration: underline; }
 
         /* Collapsible Legal */
         details {
-            background: var(--panel);
             border: 1px solid var(--border);
-            border-radius: 12px;
             margin-bottom: 40px;
-            overflow: hidden;
         }
         summary {
-            padding: 15px 20px;
+            padding: 20px;
             cursor: pointer;
-            font-size: 0.8rem;
+            font-family: var(--mono);
+            font-size: 0.75rem;
             color: var(--muted);
-            font-weight: 600;
             text-transform: uppercase;
             list-style: none;
             display: flex;
@@ -345,20 +337,21 @@
         details[open] summary::after { content: '-'; }
         .legal-content {
             padding: 0 20px 20px 20px;
+            font-family: var(--mono);
             font-size: 0.75rem;
             color: var(--muted);
-            line-height: 1.6;
+            line-height: 1.8;
         }
-        .legal-content p { margin-bottom: 10px; }
+        .legal-content p { margin-bottom: 15px; }
 
-        footer { text-align: center; color: var(--muted); font-size: 0.75rem; margin-bottom: 40px; }
+        footer { text-align: center; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; margin-bottom: 40px; }
 
         @media (max-width: 800px) {
             .main-grid { grid-template-columns: 1fr; }
             .mechanics-grid { grid-template-columns: 1fr; }
-            .timer-display { font-size: 3rem; }
-            h1 { font-size: 2.5rem; }
-            .fee-legend { grid-template-columns: 1fr; }
+            .split-grid { grid-template-columns: 1fr; }
+            .timer-display { font-size: 3.5rem; }
+            h1 { font-size: 3rem; }
         }
     </style>
 </head>
@@ -366,12 +359,12 @@
 
     <div class="container">
         <header>
-            <h1>The <span>Squeeze</span></h1>
-            <p class="tagline">A Weekly PvP Experiment</p>
+            <h1>The Squeeze</h1>
+            <p class="tagline">A Weekly PvP Liquidity Experiment</p>
         </header>
 
         <div class="backstory">
-            <strong>// INITIATION LOG:</strong> A rogue smart contract was deployed to test a simple hypothesis: <em>How much pressure can a market take before it breaks?</em> Supply is fixed. 65% of all trading fees are used to actively support the token (Prize Pool + Liquidity + Buybacks). The winner is selected at random from the Top 20 Holders. This is not an investment. Do not buy this token.
+            <strong>// INITIATION LOG:</strong> A rogue smart contract was deployed to test a simple hypothesis: <em>How much pressure can a market take before it breaks?</em> Supply is fixed. 65% of all trading fees are used to actively support the token (Prize Pool + Liquidity + Buybacks). The winner is selected at random from the Top 20 Diamond Hands. This is not an investment. Do not buy this token.
         </div>
 
         <div class="main-grid">
@@ -393,19 +386,14 @@
                     <div class="stat-value prize-val" id="prizePool">$0.00</div>
                 </div>
                 <div class="stat-card">
-                    <div class="ticker-row">
-                        <div>
-                            <div class="stat-label">$SQZ Price</div>
-                            <div class="stat-value" id="tokenPrice">$0.00</div>
-                        </div>
-                        <span class="ticker-badge">$SQZ</span>
-                    </div>
+                    <div class="stat-label">$SQZ Price</div>
+                    <div class="stat-value" id="tokenPrice">$0.00</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Community Liquidity</div>
+                    <div class="stat-label">Liquidity</div>
                     <div class="stat-value blue" id="liquidity">$0</div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card" style="grid-column: span 2;">
                     <div class="stat-label">Total Burned (Deflation)</div>
                     <div class="stat-value" id="burned">0</div>
                 </div>
@@ -414,44 +402,65 @@
 
         <a href="#" class="btn-buy" id="buyLink">Intervene: Buy $SQZ</a>
 
-        <!-- Fee Breakdown -->
-        <div class="fee-breakdown">
-            <h3>Where Does the 10% Fee Go?</h3>
-            <div class="fee-bar">
-                <div class="fee-creator" title="Creator">35%</div>
-                <div class="fee-prize" title="Prize">35%</div>
-                <div class="fee-liquidity" title="Liquidity">10%</div>
-                <div class="fee-burn" title="Burn">20%</div>
+        <!-- Profit Split (Fee Breakdown) -->
+        <div class="profit-split">
+            <h3>Where every fee goes.</h3>
+            <div class="split-bar">
+                <div class="split-creator"></div>
+                <div class="split-prize"></div>
+                <div class="split-liquidity"></div>
+                <div class="split-burn"></div>
             </div>
-            <div class="fee-legend">
-                <span><div class="dot" style="background:var(--neon)"></div> 35% Creator</span>
-                <span><div class="dot" style="background:var(--amber)"></div> 35% Prize Pool</span>
-                <span><div class="dot" style="background:var(--blue)"></div> 10% Community Liquidity</span>
-                <span><div class="dot" style="background:#ff5555"></div> 20% Buyback & Burn</span>
+            
+            <div class="split-grid">
+                <div class="split-item">
+                    <div class="split-pct" style="color: var(--neon)">35%</div>
+                    <div class="split-title">To the Creator</div>
+                    <div class="split-desc">Funds development and operations.</div>
+                </div>
+                <div class="split-item">
+                    <div class="split-pct" style="color: #ffffff">35%</div>
+                    <div class="split-title">To the Prize Pool</div>
+                    <div class="split-desc">Winner takes all at the end of the week.</div>
+                </div>
+                <div class="split-item">
+                    <div class="split-pct" style="color: var(--blue)">10%</div>
+                    <div class="split-title">To Liquidity</div>
+                    <div class="split-desc">Builds a secondary pool to defend the floor.</div>
+                </div>
+                <div class="split-item">
+                    <div class="split-pct" style="color: var(--muted)">20%</div>
+                    <div class="split-title">To the Burn</div>
+                    <div class="split-desc">Buybacks and burns $SQZ daily.</div>
+                </div>
             </div>
         </div>
 
         <!-- Mechanics -->
         <div class="mechanics-grid">
             <div class="rule-card">
-                <h3><span>1</span> The Diamond Score (Top 20)</h3>
-                <p>Your rank is not just your bag size. It is <strong>Tokens Held × Hours Held</strong>. If you sell, your timer resets. This means whales cannot snipe the top spot at the last second. You must buy early and hold to win. The winner is picked at random from these Top 20 Diamond Hands.</p>
+                <div class="rule-number">01</div>
+                <h3>The Diamond Score</h3>
+                <p>Your rank is <strong>Tokens Held × Hours Held</strong>. If you sell, your timer resets. Whales cannot snipe the top spot at the last second. You must buy early and hold to win. The winner is picked at random from these Top 20 Diamond Hands.</p>
             </div>
             <div class="rule-card">
-                <h3><span>2</span> 5-Min / 2-Sec Sudden Death</h3>
+                <div class="rule-number">02</div>
+                <h3>5-Min / 2-Sec Sudden Death</h3>
                 <p>When the clock hits <strong>5 minutes</strong> left, every buy adds just <strong>+2 seconds</strong> to the timer. It creates a brutal bidding war. Bots can't snipe because the clock will keep extending as long as people are buying.</p>
             </div>
             <div class="rule-card">
-                <h3><span>3</span> The Deflationary Engine</h3>
+                <div class="rule-number">03</div>
+                <h3>Deflationary Engine</h3>
                 <p>Every 24 hours, 20% of fees are used to buy $SQZ off the open market and destroy it. This permanently reduces the supply. Over time, this creates upward price pressure for the token.</p>
             </div>
             <div class="rule-card">
-                <h3><span>4</span> Continuous Weekly Rollover</h3>
+                <div class="rule-number">04</div>
+                <h3>Continuous Rollover</h3>
                 <p>The game never stops. Once the Week 1 winner is paid, Week 2 begins instantly. Any remaining fees roll over to seed the next week's Prize Pool. The token lives on, and the supply keeps dropping.</p>
             </div>
         </div>
 
-        <!-- Top 20 Panel (Placeholder) -->
+        <!-- Top 20 Panel -->
         <div class="top-holders-panel">
             <h3>Current Top 20 Diamond Hands</h3>
             <div class="leaderboard-header">
@@ -466,7 +475,6 @@
                 <div class="holder-item"><span>0x3456...mnop</span><span>4,300,000</span><span>12h 00m</span></div>
                 <div class="holder-item"><span>0x7890...qrst</span><span>3,800,000</span><span>22h 30m</span></div>
             </div>
-            <p style="font-size: 0.75rem; color: var(--muted); margin-top: 10px; text-align: center;">*Live data updates every block via contract integration.</p>
         </div>
 
         <!-- On-Chain Data -->
@@ -486,7 +494,7 @@
             </div>
         </div>
 
-        <!-- Hidden Legal -->
+        <!-- Collapsible Legal -->
         <details>
             <summary>Legal & Disclaimer (Read at your own risk)</summary>
             <div class="legal-content">
@@ -511,7 +519,6 @@
             const now = new Date();
             let diff = endDate - now;
 
-            // Trigger Sudden Death at 5 minutes (300,000 ms)
             if (diff < 300000 && diff > 0) {
                 document.getElementById('suddenDeathBox').style.display = 'block';
                 document.getElementById('timer').classList.add('danger');
@@ -520,9 +527,8 @@
             if (diff <= 0) {
                 document.getElementById('timer').innerText = "SNAPSHOT TAKEN";
                 document.getElementById('statusPill').innerText = "PAYING WINNER";
-                document.getElementById('statusPill').style.background = "var(--border)";
-                document.getElementById('statusPill').style.color = "var(--muted)";
                 document.getElementById('statusPill').style.borderColor = "var(--border)";
+                document.getElementById('statusPill').style.color = "var(--muted)";
                 return;
             }
 
