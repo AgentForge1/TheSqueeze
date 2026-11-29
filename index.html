@@ -3,223 +3,199 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Squeeze | PvP Token Game</title>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <title>The Squeeze | Weekly PvP Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0a0a0c;
-            --panel-bg: #16161a;
-            --text-main: #ffffff;
-            --text-muted: #8a8a93;
-            --accent-red: #ff3366;
-            --accent-green: #00ff88;
-            --border: #2a2a32;
+            --bg: #050505;
+            --panel: #111111;
+            --border: #222222;
+            --text: #ffffff;
+            --muted: #888888;
+            --red: #ff2a2a;
+            --green: #00ff66;
+            --purple: #8a2be2; /* Game show vibe */
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Space Grotesk', sans-serif;
-            line-height: 1.6;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
             display: flex;
             justify-content: center;
+            min-height: 100vh;
             padding: 20px;
+            background-image: radial-gradient(circle at 50% 0%, #1a0a1a 0%, var(--bg) 70%);
         }
 
-        .container {
-            max-width: 800px;
-            width: 100%;
-        }
+        .container { max-width: 900px; width: 100%; }
 
-        /* Header */
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--border);
-        }
-
+        header { text-align: center; margin-bottom: 30px; }
         h1 {
-            font-size: 3rem;
-            font-weight: 700;
-            letter-spacing: -1px;
+            font-size: 3.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            line-height: 1;
             margin-bottom: 10px;
-            background: linear-gradient(90deg, #fff, var(--text-muted));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--purple);
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.4);
         }
+        .tagline { color: var(--muted); font-size: 1.1rem; font-weight: 600;}
 
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 1.1rem;
-        }
-
-        /* Dashboard Grid */
-        .dashboard {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .card {
-            background: var(--panel-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 24px;
+        /* WARNING BANNER */
+        .warning-banner {
+            background: #330000;
+            border: 2px solid var(--red);
+            color: var(--red);
+            padding: 15px;
             text-align: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            animation: pulse-warning 2s infinite;
+        }
+
+        @keyframes pulse-warning {
+            0% { box-shadow: 0 0 10px rgba(255, 42, 42, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(255, 42, 42, 0.6); }
+            100% { box-shadow: 0 0 10px rgba(255, 42, 42, 0.2); }
+        }
+
+        /* Main Game Box */
+        .game-box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
             position: relative;
             overflow: hidden;
         }
 
-        .card-label {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-        }
-
-        .card-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 2.5rem;
-            font-weight: 700;
-        }
-
-        .prize-pool .card-value {
-            color: var(--accent-green);
-            text-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
-        }
-
-        .timer .card-value {
-            color: var(--accent-red);
-            text-shadow: 0 0 20px rgba(255, 51, 102, 0.2);
-        }
-
-        /* Live Indicator */
-        .live-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            background-color: var(--accent-red);
-            border-radius: 50%;
-            margin-right: 6px;
-            animation: blink 1s infinite alternate;
-        }
-
-        @keyframes blink {
-            from { opacity: 1; }
-            to { opacity: 0.3; }
-        }
-
-        /* Action Button */
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 20px;
-            background: var(--accent-green);
-            color: #000;
-            text-align: center;
-            text-decoration: none;
-            font-size: 1.2rem;
-            font-weight: 700;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            border: none;
-            cursor: pointer;
-            margin-bottom: 40px;
-        }
-
-        .btn:hover {
-            background: #00cc6a;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(0, 255, 136, 0.2);
-        }
-
-        /* Rules Section */
-        .rules-section h2 {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
-
-        .rules-list {
-            list-style: none;
-            margin-bottom: 40px;
-        }
-
-        .rules-list li {
-            margin-bottom: 15px;
-            padding-left: 25px;
-            position: relative;
-        }
-
-        .rules-list li::before {
-            content: "→";
+        .status-bar {
             position: absolute;
-            left: 0;
-            color: var(--accent-green);
-            font-weight: bold;
+            top: 0; left: 0; right: 0;
+            background: var(--purple);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 6px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
         }
 
-        /* Transparency / Contracts */
-        .contracts {
-            background: var(--panel-bg);
+        .timer-label { color: var(--muted); margin-top: 20px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .timer-display {
+            font-family: 'Space Mono', monospace;
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 10px 0;
+            line-height: 1;
+        }
+
+        .timer-display.danger { animation: pulse-red 1s infinite; color: var(--red); }
+        @keyframes pulse-red { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        .last-buyer { margin-top: 20px; font-size: 0.9rem; color: var(--muted); }
+        .last-buyer span { color: var(--text); font-family: 'Space Mono', monospace; background: #222; padding: 4px 8px; border-radius: 4px; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--panel);
             border: 1px solid var(--border);
             border-radius: 12px;
+            padding: 20px;
+        }
+        .stat-label { color: var(--muted); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;}
+        .stat-value { font-family: 'Space Mono', monospace; font-size: 1.8rem; font-weight: 700; }
+        .stat-value.green { color: var(--green); }
+        .stat-value.gold { color: #ffb800; }
+
+        /* Action Button */
+        .btn-buy {
+            display: block;
+            width: 100%;
             padding: 24px;
+            background: var(--red);
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.2s;
+            box-shadow: 0 10px 30px rgba(255, 42, 42, 0.2);
             margin-bottom: 40px;
         }
-
-        .contracts h3 {
-            margin-bottom: 15px;
-            font-size: 1.2rem;
+        .btn-buy:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 42, 42, 0.4);
+            background: #e60000;
         }
 
-        .contract-row {
+        /* Mechanics / Rules */
+        .mechanics { margin-bottom: 40px; }
+        .mechanics h2 { font-size: 1.5rem; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        
+        .rule {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            background: #0d0d0d;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 3px solid var(--purple);
+        }
+        .rule-number { font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--purple); }
+        .rule-text h3 { font-size: 1.1rem; margin-bottom: 5px; }
+        .rule-text p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+
+        /* Transparency & Legal */
+        .legal-box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .legal-box h3 { margin-bottom: 15px; font-size: 1rem; text-transform: uppercase; color: var(--muted);}
+        .legal-text { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+        .legal-text strong { color: var(--text); }
+
+        .verify-row {
             display: flex;
             justify-content: space-between;
             padding: 12px 0;
             border-bottom: 1px solid var(--border);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'Space Mono', monospace;
             font-size: 0.9rem;
         }
+        .verify-row:last-child { border-bottom: none; }
+        .verify-row a { color: var(--green); text-decoration: none; }
+        .verify-row a:hover { text-decoration: underline; }
 
-        .contract-row:last-child {
-            border-bottom: none;
-        }
-
-        .contract-link {
-            color: var(--accent-green);
-            text-decoration: none;
-        }
-
-        .contract-link:hover {
-            text-decoration: underline;
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
-        }
+        footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 30px; padding-bottom: 40px; }
 
         @media (max-width: 600px) {
-            .dashboard {
-                grid-template-columns: 1fr;
-            }
-            h1 { font-size: 2.2rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .timer-display { font-size: 3rem; }
+            h1 { font-size: 2.5rem; }
         }
     </style>
 </head>
@@ -228,89 +204,135 @@
     <div class="container">
         <header>
             <h1>THE SQUEEZE</h1>
-            <p class="subtitle">A 30-Day PvP Attrition Game. Last Buyer Wins.</p>
+            <p class="tagline">Weekly PvP Experiment. Do Not Buy This Token.</p>
         </header>
 
-        <!-- Dashboard -->
-        <div class="dashboard">
-            <div class="card prize-pool">
-                <div class="card-label">Current Prize Pool</div>
-                <div class="card-value" id="prizePool">$0.00</div>
+        <!-- The Reverse Psychology Warning -->
+        <div class="warning-banner">
+            ⚠️ WARNING: THIS IS A HIGH-RISK EXPERIMENTAL GAME, NOT AN INVESTMENT. DO NOT BUY THIS TOKEN EXPECTING FINANCIAL RETURN. ⚠️
+        </div>
+
+        <!-- Main Countdown -->
+        <div class="game-box">
+            <div class="status-bar">WEEK 1 ACTIVE</div>
+            <div class="timer-label">Sudden Death Timer</div>
+            <div class="timer-display" id="timer">--d --h --m --s</div>
+            <div class="last-buyer">Current Last Buyer: <span id="lastBuyer">0x0000...0000</span></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Current Prize Pool</div>
+                <div class="stat-value gold" id="prizePool">$0.00</div>
             </div>
-            <div class="card timer">
-                <div class="card-label"><span class="live-dot"></span>Game Ends In</div>
-                <div class="card-value" id="countdown">30d 00h 00m</div>
+            <div class="stat-card">
+                <div class="stat-label">Tokens Burned (Daily)</div>
+                <div class="stat-value green" id="burned">0</div>
             </div>
         </div>
 
         <!-- Buy Button -->
-        <a href="#" class="btn" id="buyButton">BUY TOKEN (Links to Montra)</a>
+        <a href="#" class="btn-buy" id="buyLink">I WAS WARNED. BUY TOKEN ANYWAY.</a>
 
-        <!-- Rules -->
-        <div class="rules-section">
-            <h2>How to Play</h2>
-            <ul class="rules-list">
-                <li><strong>The Goal:</strong> Be the last person to buy and hold the token before the 30-day timer runs out.</li>
-                <li><strong>The Squeeze:</strong> Every trade incurs a 10% fee. This fee directly funds the Prize Pool.</li>
-                <li><strong>The Burn:</strong> 20% of the fees collected are used every 7 days to buy back and burn tokens, reducing the supply permanently.</li>
-                <li><strong>The End:</strong> At Day 30, trading stops (or the timer hits zero). The last wallet to buy the token wins the entire Prize Pool.</li>
-                <li><strong>Creator Fee:</strong> The remaining fees go to the Creator for developing and maintaining the game.</li>
-            </ul>
+        <!-- How it works -->
+        <div class="mechanics">
+            <h2>Game Mechanics (Read Carefully)</h2>
+            
+            <div class="rule">
+                <div class="rule-number">01</div>
+                <div class="rule-text">
+                    <h3>The Weekly Reset</h3>
+                    <p>The game lasts exactly 7 days. When the clock hits zero, the game ends. The wallet holding the token at the exact moment the timer ends wins the prize pool.</p>
+                </div>
+            </div>
+
+            <div class="rule">
+                <div class="rule-number">02</div>
+                <div class="rule-text">
+                    <h3>The 10-Minute Sudden Death</h3>
+                    <p>In the final 10 minutes, the game goes into Sudden Death. If someone buys the token at the 9-minute mark, it does NOT reset the 7 days, but it does reset the Sudden Death timer to 10 minutes. This prevents bots from sniping the end. Bidding wars can extend the game by a few hours, but never more than 10 minutes per buy.</p>
+                </div>
+            </div>
+
+            <div class="rule">
+                <div class="rule-number">03</div>
+                <div class="rule-text">
+                    <h3>Daily Buyback & Burn</h3>
+                    <p>Every 24 hours, 20% of the accumulated trading fees are used to buy tokens off the open market and permanently destroy them. This reduces the supply daily and rewards early holders by making the token scarcer.</p>
+                </div>
+            </div>
+
+             <div class="rule">
+                <div class="rule-number">04</div>
+                <div class="rule-text">
+                    <h3>Creator Fees</h3>
+                    <p>A 10% transaction fee is applied to all buys and sells. 70% goes to the Creator for hosting the experiment, and 30% funds the Prize Pool and Daily Buybacks.</p>
+                </div>
+            </div>
         </div>
 
-        <!-- Transparency Section -->
-        <div class="contracts">
-            <h3>Verify Everything On-Chain</h3>
-            <p style="color: var(--text-muted); margin-bottom: 15px; font-size: 0.9rem;">Don't trust us. Verify the data yourself.</p>
-            
-            <div class="contract-row">
+        <!-- Transparency & Legal -->
+        <div class="legal-box">
+            <h3>Verify On-Chain</h3>
+            <div class="verify-row">
                 <span>Token Contract</span>
-                <a href="#" class="contract-link" target="_blank">0x0000...0000</a>
+                <a href="#" target="_blank">0x1234...5678</a>
             </div>
-            <div class="contract-row">
+            <div class="verify-row">
                 <span>Prize Pool Wallet</span>
-                <a href="#" class="contract-link" target="_blank">0x0000...0000</a>
+                <a href="#" target="_blank">0x9876...5432</a>
             </div>
-            <div class="contract-row">
-                <span>Last Burn Transaction</span>
-                <a href="#" class="contract-link" target="_blank">0x0000...0000</a>
+        </div>
+
+        <div class="legal-box">
+            <h3>Terms & Conditions / Disclaimer</h3>
+            <div class="legal-text">
+                <p><strong>1. No Expectation of Profit:</strong> This token is a digital collectible used to participate in an experimental game. It has no intrinsic value, no utility, and no expectation of financial return. Do not buy this token as an investment.</p>
+                <p><strong>2. Not a Security or Gambling:</strong> This is a skill-based, transparent, on-chain experiment. It is not a security offering, nor is it a lottery, gambling, or game of chance. Participants are fully aware of the mechanics and risks.</p>
+                <p><strong>3. High Risk of Loss:</strong> 100% of your capital is at risk. The token price can drop to zero at any time due to market dynamics, liquidity issues, or the end of the weekly game. You may lose all your money.</p>
+                <p><strong>4. Immutable Code:</strong> The token contract is immutable. The creator cannot pause trading, mint new tokens, or alter the supply. All rules are executed transparently on-chain.</p>
+                <p><strong>5. No Financial Advice:</strong> Nothing on this website constitutes financial, legal, or tax advice. By purchasing this token, you agree that you are doing so for entertainment purposes only and accept all risks.</p>
+                <p><strong>6. Jurisdictional Compliance:</strong> It is your responsibility to ensure that participating in this game is legal in your jurisdiction. Do not participate if you are in a restricted territory.</p>
             </div>
         </div>
 
         <footer>
-            <p>This is an experimental PvP game. Do not invest more than you are willing to lose.</p>
-            <p>Not financial advice. Trade at your own risk.</p>
+            <p>© 2024 The Squeeze Experiment. All rights reserved. Trade at your own risk.</p>
         </footer>
     </div>
 
-    <!-- Scripts (Placeholder for actual logic) -->
+    <!-- Scripts -->
     <script>
-        // --- PLACEHOLDER DATA (Update these later) ---
-        const PRIZE_POOL_AMOUNT = 4520.50; // Replace with smart contract fetch later
-        const GAME_END_DATE = new Date();
-        GAME_END_DATE.setDate(GAME_END_DATE.getDate() + 30); // Sets end date to 30 days from now
+        // Set the hard deadline for the end of the week
+        const endDate = new Date();
+        endDate.setDate(endDate.getDate() + 7); // 7 days from now
 
-        // 1. Format Prize Pool
-        document.getElementById('prizePool').innerText = "$" + PRIZE_POOL_AMOUNT.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
-        // 2. Countdown Timer Logic
         function updateTimer() {
-            const now = new Date().getTime();
-            const distance = GAME_END_DATE.getTime() - now;
+            const now = new Date();
+            const diff = endDate - now;
 
-            if (distance < 0) {
-                document.getElementById('countdown').innerText = "GAME OVER";
+            if (diff <= 0) {
+                document.getElementById('timer').innerText = "GAME OVER";
+                document.getElementById('timer').classList.add('danger');
+                document.querySelector('.status-bar').innerText = "WEEK ENDED";
+                document.querySelector('.status-bar').style.background = "var(--muted)";
                 return;
             }
 
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / 1000 / 60) % 60);
+            const s = Math.floor((diff / 1000) % 60);
 
-            document.getElementById('countdown').innerText = `${days}d ${hours}h ${minutes}m`;
+            document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s`;
+
+            // Add visual urgency if less than 1 hour left
+            if (diff < 3600000) {
+                document.getElementById('timer').classList.add('danger');
+            }
         }
 
-        // Update timer every minute
         setInterval(updateTimer, 1000);
         updateTimer();
     </script>
