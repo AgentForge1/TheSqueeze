@@ -86,11 +86,11 @@
         .big-value.timer { font-size: 3.5rem; font-variant-numeric: tabular-nums; }
         .big-value.cutoff { font-size: 3.5rem; color: var(--green); }
 
-        /* TOTAL BURNED (Under Jackpot) */
-        .burned-under {
-            margin-top: 15px; font-size: 0.9rem; color: var(--grey); font-family: 'Space Grotesk', sans-serif;
-        }
-        .burned-under strong { color: var(--red); font-size: 1.1rem; }
+        /* TOTAL BURNED & WINNER TAKES ALL */
+        .under-jackpot { margin-top: 15px; display: flex; flex-direction: column; gap: 5px; }
+        .burned-stat { font-size: 0.85rem; color: var(--grey); font-family: 'Space Grotesk', sans-serif; }
+        .burned-stat strong { color: var(--red); font-size: 1rem; }
+        .winner-takes-all { font-size: 0.85rem; color: var(--white); font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
 
         /* ACTION BUTTON */
         .btn-buy {
@@ -181,7 +181,7 @@
         details.tech-details summary { font-size: 0.75rem; color: var(--grey); cursor: pointer; }
         details.tech-details code { display: block; background: var(--bg); padding: 10px; margin-top: 10px; color: var(--gold); font-family: monospace; text-align: center; }
 
-        /* PROTOCOL ECONOMICS */
+        /* ROUND LIFECYCLE & ECONOMICS */
         .economics-section {
             background: var(--panel); border: 1px solid var(--border); padding: 40px; margin-bottom: 60px;
         }
@@ -192,14 +192,14 @@
         .econ-list li { margin-bottom: 15px; font-size: 0.9rem; color: var(--grey); display: flex; gap: 15px; }
         .econ-list li strong { color: var(--white); display: block; margin-bottom: 2px; }
         
-        .burn-flow {
+        .flow-box {
             background: var(--bg); border: 1px solid var(--border); padding: 25px; text-align: center;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
-        .burn-flow h4 { font-size: 0.8rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .flow-box h4 { font-size: 0.8rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
         .flow-step { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: var(--white); font-weight: 600; margin-bottom: 5px; }
         .flow-arrow { color: var(--grey); font-size: 1.2rem; margin-bottom: 5px; }
-        .flow-end { color: var(--red); font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; margin-top: 10px; }
+        .flow-end { color: var(--green); font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; margin-top: 10px; }
 
         /* PREVIOUS WINNERS */
         .previous-winners { margin-bottom: 60px; }
@@ -288,14 +288,17 @@
             <div class="big-card">
                 <div class="big-label">Current Jackpot</div>
                 <div class="big-value gold" id="jackpot">$8,450.00</div>
-                <div class="burned-under">Total Burned: <strong>14,300,000 SQZ</strong></div>
+                <div class="under-jackpot">
+                    <div class="burned-stat">Total Burned: <strong>14,300,000 SQZ</strong></div>
+                    <div class="winner-takes-all">Winner Takes 100% of Jackpot</div>
+                </div>
             </div>
             <div class="big-card">
                 <div class="big-label">Time Remaining</div>
                 <div class="big-value timer" id="timer">04d 13h 22m</div>
             </div>
             <div class="big-card">
-                <div class="big-label">Qualification Cutoff</div>
+                <div class="big-label">Qualification Score</div>
                 <div class="big-value cutoff" id="cutoff">84,500</div>
             </div>
         </div>
@@ -317,7 +320,7 @@
                 <p>14.3M SQZ</p>
             </div>
             <div class="stat-item">
-                <h4>Current Participants</h4>
+                <h4>Active Wallets</h4>
                 <p>438</p>
             </div>
         </div>
@@ -364,7 +367,7 @@
         <div class="data-grid">
             <!-- LEADERBOARD -->
             <div>
-                <div class="section-title">Qualification Leaderboard</div>
+                <div class="section-title">Top Qualifiers</div>
                 <div class="leaderboard-header">
                     <span>Rank</span>
                     <span>Wallet</span>
@@ -404,7 +407,7 @@
             <!-- SIDEBAR -->
             <div>
                 <div class="sidebar-box cutoff-box">
-                    <h3>Current Cut-Off</h3>
+                    <h3>Qualification Score</h3>
                     <div class="val">84,500</div>
                     <p>Beat this score before the snapshot to enter the draw.</p>
                 </div>
@@ -447,7 +450,7 @@
             </div>
         </div>
 
-        <!-- PROTOCOL ECONOMICS -->
+        <!-- PROTOCOL ECONOMICS & LIFECYCLE -->
         <div class="economics-section">
             <div class="section-title">Why The Squeeze Works</div>
             <div class="economics-grid">
@@ -456,19 +459,21 @@
                     <ul class="econ-list">
                         <li><strong>50% → Weekly Jackpot</strong> Rewards the community and creates the prize.</li>
                         <li><strong>20% → Creator Reward</strong> Funds the creator of the protocol. No presale, no team allocation, no hidden wallets. The creator earns only when the protocol is used.</li>
-                        <li><strong>20% → Buyback & Burn</strong> Permanently reduces supply, creating upward pressure on the token price.</li>
+                        <li><strong>20% → Buyback & Burn</strong> Permanently reduces the circulating supply.</li>
                         <li><strong>10% → Liquidity Growth</strong> Strengthens the trading pool, allowing larger buys and sells with less price impact.</li>
                     </ul>
                 </div>
-                <div class="burn-flow">
-                    <h4>How Buyback & Burn Works</h4>
-                    <div class="flow-step">Protocol Fees</div>
+                <div class="flow-box">
+                    <h4>Round Lifecycle</h4>
+                    <div class="flow-step">Round Ends</div>
                     <div class="flow-arrow">↓</div>
-                    <div class="flow-step">Buys $SQZ from market</div>
+                    <div class="flow-step">Winner Paid Automatically</div>
                     <div class="flow-arrow">↓</div>
-                    <div class="flow-step">Tokens sent to burn wallet</div>
+                    <div class="flow-step">Conviction Scores Reset</div>
                     <div class="flow-arrow">↓</div>
-                    <div class="flow-end">Supply Decreases Forever</div>
+                    <div class="flow-step">New Round Begins</div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-end">Jackpot Starts Growing Again</div>
                 </div>
             </div>
         </div>
