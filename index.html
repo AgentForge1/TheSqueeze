@@ -3,611 +3,407 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Squeeze | A Fair Community Experiment</title>
+    <title>The Squeeze | Buy. Hold. Qualify. Win.</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
     
     <style>
         :root {
             --bg: #050505;
-            --panel: #0a0a0a;
-            --border: #1a1a1a;
-            --text: #ffffff;
-            --muted: #888888;
-            --neon: #4affc2;
-            --amber: #ffb800;
-            --red: #ff3333;
-            --blue: #4a9eff;
-            --serif: 'Instrument Serif', serif;
-            --mono: 'JetBrains Mono', monospace;
-            --sans: 'Inter', sans-serif;
+            --panel: #0f0f0f;
+            --border: #202020;
+            
+            --white: #ffffff;
+            --grey: #8e8e8e;
+            
+            --green: #4AFFC2;
+            --gold: #FFB800;
+            --red: #ff4c4c;
+            --blue: #59A8FF;
+            
+            --radius: 18px;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            padding: 30px;
             display: flex;
             justify-content: center;
-            min-height: 100vh;
-            padding: 20px;
-            background-image: 
-                radial-gradient(circle at 10% 10%, rgba(74, 255, 194, 0.03) 0%, transparent 40%),
-                radial-gradient(circle at 90% 90%, rgba(255, 184, 0, 0.03) 0%, transparent 40%);
         }
 
-        .container { max-width: 1000px; width: 100%; }
+        .container { max-width: 1200px; width: 100%; }
 
-        header { text-align: center; margin-bottom: 50px; margin-top: 20px;}
-        h1 {
-            font-family: var(--serif);
-            font-size: 4.5rem;
-            font-weight: 400;
-            letter-spacing: -1px;
-            line-height: 1;
-            margin-bottom: 10px;
-            color: var(--text);
-        }
-        .tagline { 
-            color: var(--neon); 
-            font-family: var(--mono);
-            font-size: 0.85rem; 
-            font-weight: 700; 
-            letter-spacing: 2px; 
-            text-transform: uppercase;
-        }
+        /* HERO SECTION */
+        .hero { text-align: center; margin-bottom: 50px; margin-top: 20px; }
+        .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 4.5rem; font-weight: 700; letter-spacing: -2px; line-height: 1.1; margin-bottom: 10px; }
+        .hero h1 span { color: var(--green); }
+        .hero p { font-size: 1.1rem; color: var(--grey); text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
 
-        .backstory {
-            border-left: 1px solid var(--neon);
-            padding: 15px 20px;
-            margin-bottom: 40px;
-            font-family: var(--mono);
-            font-size: 0.85rem;
-            color: var(--muted);
-            line-height: 1.8;
-        }
-        .backstory strong { color: var(--text); }
-
-        .main-grid {
+        /* THE BIG THREE */
+        .big-three {
             display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 24px;
-            margin-bottom: 24px;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
         }
-
-        .timer-panel {
+        .big-card {
             background: var(--panel);
             border: 1px solid var(--border);
-            padding: 40px;
-            text-align: center;
+            border-radius: var(--radius);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            transition: all 0.3s ease;
         }
+        .big-card.jackpot { border-color: var(--gold); background: linear-gradient(180deg, rgba(255,184,0,0.05) 0%, var(--panel) 100%); }
+        .big-label { color: var(--grey); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .big-value { font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 700; line-height: 1; }
+        .big-value.gold { color: var(--gold); }
+        .big-value.timer { font-size: 3rem; font-variant-numeric: tabular-nums; }
+        .big-value.cutoff { font-size: 2.5rem; color: var(--green); }
 
-        .timer-panel.final-stretch {
-            border-color: var(--red);
-            box-shadow: 0 0 30px rgba(255, 51, 51, 0.1);
-        }
-
-        .status-pill {
-            position: absolute;
-            top: 20px; left: 50%; transform: translateX(-50%);
-            color: var(--neon);
-            border: 1px solid var(--neon);
-            padding: 4px 12px;
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
-        }
-        
-        .status-pill.final-stretch {
-            color: var(--red);
-            border-color: var(--red);
-        }
-
-        .timer-label { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;}
-        
-        .timer-display {
-            font-family: var(--serif);
-            font-size: 5rem;
-            color: var(--text);
-            margin: 10px 0;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .timer-display.danger { color: var(--red); animation: pulse 0.5s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-
-        .sudden-death {
-            margin-top: 15px;
-            padding: 12px;
-            background: rgba(255, 184, 0, 0.05);
-            border: 1px solid var(--amber);
-            color: var(--amber);
-            font-family: var(--mono);
-            font-weight: 700;
-            font-size: 0.8rem;
-            display: none;
-        }
-
-        .sudden-death.red-alert {
-            background: rgba(255, 51, 51, 0.1);
-            border-color: var(--red);
-            color: var(--red);
-            animation: pulse 0.5s infinite;
-        }
-
-        .stats-panel {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .stat-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .stat-card.prize {
-            grid-column: span 2;
-            border-color: var(--neon);
-            background: linear-gradient(180deg, rgba(74,255,194,0.05) 0%, rgba(10,10,10,1) 100%);
-        }
-
-        .stat-label { color: var(--muted); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;}
-        .stat-value { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--text);}
-        .stat-value.prize-val { color: var(--neon); font-size: 3rem; letter-spacing: -1px;}
-
+        /* ACTION BUTTON */
         .btn-buy {
             display: block;
             width: 100%;
             padding: 24px;
-            background: var(--text);
-            color: var(--bg);
-            font-family: var(--mono);
-            font-size: 1rem;
+            background: var(--green);
+            color: #000;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
             font-weight: 700;
             text-align: center;
             text-transform: uppercase;
             text-decoration: none;
+            border-radius: var(--radius);
             transition: all 0.2s;
             margin-bottom: 40px;
-            border: 1px solid var(--text);
+            box-shadow: 0 10px 30px rgba(74, 255, 194, 0.15);
         }
-        .btn-buy:hover {
-            background: var(--neon);
-            border-color: var(--neon);
-            color: var(--bg);
-        }
+        .btn-buy:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(74, 255, 194, 0.3); }
 
-        .profit-split {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            padding: 30px;
+        /* HOW IT WORKS */
+        .how-it-works {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
             margin-bottom: 40px;
         }
-        .profit-split h3 { 
-            font-family: var(--serif); 
-            font-size: 2rem; 
-            margin-bottom: 20px; 
-            color: var(--text);
+        .step {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
         }
-        
-        .split-bar {
-            display: flex;
-            height: 12px;
-            width: 100%;
-            margin-bottom: 24px;
-            gap: 2px;
-        }
-        .split-creator { width: 35%; background: var(--neon); }
-        .split-prize { width: 35%; background: #ffffff; }
-        .split-liquidity { width: 10%; background: var(--blue); }
-        .split-burn { width: 20%; background: var(--muted); }
+        .step-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--green); margin-bottom: 10px; }
+        .step p { font-size: 0.9rem; color: var(--grey); line-height: 1.4; }
+        .step p strong { color: var(--white); }
 
-        .split-grid {
+        /* LEADERBOARD & CUTOFF */
+        .data-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 2fr 1fr;
             gap: 20px;
-        }
-        .split-item { display: flex; flex-direction: column; }
-        .split-pct { font-family: var(--serif); font-size: 2.5rem; line-height: 1; margin-bottom: 8px;}
-        .split-title { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;}
-        .split-desc { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-
-        .data-row-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 24px;
             margin-bottom: 40px;
         }
-
-        .panel-box {
+        .panel {
             background: var(--panel);
             border: 1px solid var(--border);
+            border-radius: var(--radius);
             padding: 30px;
         }
-        .panel-box h3 {
-            font-family: var(--serif);
-            font-size: 2rem;
-            margin-bottom: 20px;
-        }
+        .panel h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
 
+        /* Leaderboard Table */
         .leaderboard-header {
-            display: flex;
-            justify-content: space-between;
-            font-family: var(--mono);
-            font-size: 0.7rem;
-            color: var(--muted);
+            display: grid;
+            grid-template-columns: 50px 1fr 1fr 80px;
+            font-size: 0.75rem;
+            color: var(--grey);
             text-transform: uppercase;
             padding: 0 10px 10px 10px;
             border-bottom: 1px solid var(--border);
             margin-bottom: 10px;
         }
-
-        .holder-list {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 8px;
-            font-family: var(--mono);
-            font-size: 0.85rem;
-        }
         .holder-item {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 50px 1fr 1fr 80px;
             padding: 12px 10px;
             background: #000;
             border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
             align-items: center;
         }
-        .holder-item span:nth-child(1) { color: var(--muted); width: 40%;}
-        .holder-item span:nth-child(2) { color: var(--neon); font-weight: 700; width: 30%; text-align: right;}
-        .holder-item span:nth-child(3) { color: var(--text); width: 30%; text-align: right;}
+        .holder-item.qualified { border-color: rgba(74,255,194,0.2); }
+        .holder-item.not-qualified { border-color: rgba(255,76,76,0.2); background: rgba(255,76,76,0.02); }
+        
+        .rank { color: var(--grey); }
+        .wallet { color: var(--white); }
+        .score { color: var(--green); font-weight: 700; text-align: right; }
+        .status { text-align: right; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .status.yes { color: var(--green); }
+        .status.no { color: var(--red); }
 
-        .transparency-item {
+        .cutoff-box {
+            background: rgba(74,255,194,0.05);
+            border: 1px solid var(--green);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .cutoff-box h3 { font-size: 0.8rem; color: var(--grey); text-transform: uppercase; margin-bottom: 5px; }
+        .cutoff-box .val { font-family: 'Space Grotesk', sans-serif; font-size: 2.5rem; color: var(--green); font-weight: 700; }
+
+        /* WINNER FORMULA */
+        .formula-box {
             background: #000;
             border: 1px solid var(--border);
-            padding: 15px;
-            margin-bottom: 10px;
-        }
-        .transparency-label {
-            font-family: var(--mono);
-            color: var(--muted);
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            margin-bottom: 5px;
-        }
-        .transparency-value {
-            font-family: var(--mono);
-            font-size: 1rem;
-            color: var(--text);
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-        .transparency-link {
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            color: var(--blue);
-            text-decoration: none;
-            display: inline-block;
-        }
-        .transparency-link:hover { text-decoration: underline; }
-
-        /* New Math Section */
-        .math-section {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            padding: 30px;
-            margin-bottom: 40px;
-        }
-        .math-section h3 {
-            font-family: var(--serif);
-            font-size: 2rem;
-            margin-bottom: 20px;
-        }
-        .math-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            font-family: var(--mono);
+            border-radius: var(--radius);
+            padding: 20px;
+            font-family: 'Space Grotesk', sans-serif;
             font-size: 0.85rem;
-            color: var(--muted);
+            color: var(--grey);
             line-height: 1.8;
         }
-        .math-grid strong { color: var(--text); }
+        .formula-box strong { color: var(--white); }
+        .formula-box code {
+            display: block;
+            background: var(--panel);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            color: var(--green);
+            font-family: monospace;
+            font-size: 1rem;
+            text-align: center;
+        }
 
-        .mechanics-grid {
+        /* FEE SPLIT */
+        .fee-split {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        .fee-split h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 20px; }
+        .fee-bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+        .fee-seg { height: 100%; }
+        .fee-seg.jackpot { width: 50%; background: var(--gold); }
+        .fee-seg.creator { width: 20%; background: var(--green); }
+        .fee-seg.burn { width: 20%; background: var(--red); }
+        .fee-seg.liquidity { width: 10%; background: var(--blue); }
+
+        .fee-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.85rem; color: var(--grey); }
+        .fee-legend span { display: flex; align-items: center; gap: 8px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+        /* ON-CHAIN DATA */
+        .on-chain-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            gap: 15px;
             margin-bottom: 40px;
         }
-        .rule-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            padding: 30px;
-        }
-        .rule-number {
-            font-family: var(--mono);
-            color: var(--neon);
-            font-size: 0.85rem;
-            margin-bottom: 15px;
-        }
-        .rule-card h3 {
-            font-family: var(--serif);
-            font-size: 1.8rem;
-            font-weight: 400;
-            margin-bottom: 10px;
-        }
-        .rule-card p { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; line-height: 1.7; }
-        .rule-card strong { color: var(--text); }
-
-        .on-chain {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            padding: 30px;
-            margin-bottom: 40px;
-        }
-        .on-chain h3 { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 20px; letter-spacing: 1px;}
-        .data-row {
+        .data-link {
             display: flex;
             justify-content: space-between;
-            padding: 15px 0;
-            border-bottom: 1px solid var(--border);
-            font-family: var(--mono);
-            font-size: 0.85rem;
-        }
-        .data-row:last-child { border-bottom: none; }
-        .data-row span { color: var(--muted); }
-        .data-row a { color: var(--neon); text-decoration: none; }
-        .data-row a:hover { text-decoration: underline; }
-
-        details {
+            padding: 15px;
+            background: #000;
             border: 1px solid var(--border);
-            margin-bottom: 40px;
+            border-radius: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            color: var(--grey);
+            text-decoration: none;
+            transition: border-color 0.2s;
         }
-        summary {
+        .data-link:hover { border-color: var(--green); }
+        .data-link span { color: var(--white); }
+
+        /* ENDING PHASE */
+        .ending-phase {
+            background: rgba(255,184,0,0.05);
+            border: 1px solid var(--gold);
+            border-radius: var(--radius);
             padding: 20px;
-            cursor: pointer;
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            color: var(--muted);
-            text-transform: uppercase;
-            list-style: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            margin-bottom: 40px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.85rem;
+            color: var(--grey);
         }
+        .ending-phase h3 { color: var(--gold); margin-bottom: 10px; font-size: 1rem; }
+        .ending-phase p { margin-bottom: 5px; }
+        .ending-phase strong { color: var(--white); }
+
+        /* LEGAL */
+        details { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 40px; }
+        summary { padding: 20px; cursor: pointer; font-size: 0.85rem; color: var(--grey); text-transform: uppercase; list-style: none; display: flex; justify-content: space-between; align-items: center; }
         summary::-webkit-details-marker { display: none; }
         summary::after { content: '+'; font-size: 1.2rem; }
         details[open] summary::after { content: '-'; }
-        .legal-content {
-            padding: 0 20px 20px 20px;
-            font-family: var(--mono);
-            font-size: 0.75rem;
-            color: var(--muted);
-            line-height: 1.8;
-        }
-        .legal-content p { margin-bottom: 15px; }
+        .legal-content { padding: 0 20px 20px 20px; font-size: 0.8rem; color: var(--grey); line-height: 1.8; border-top: 1px solid var(--border); padding-top: 20px; }
 
-        footer { text-align: center; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; margin-bottom: 40px; }
+        footer { text-align: center; color: var(--grey); font-size: 0.8rem; margin-bottom: 40px; }
 
-        @media (max-width: 800px) {
-            .main-grid { grid-template-columns: 1fr; }
-            .mechanics-grid { grid-template-columns: 1fr; }
-            .split-grid { grid-template-columns: 1fr; }
-            .data-row-grid { grid-template-columns: 1fr; }
-            .math-grid { grid-template-columns: 1fr; }
-            .timer-display { font-size: 3.5rem; }
-            h1 { font-size: 3rem; }
+        @media (max-width: 900px) {
+            .big-three { grid-template-columns: 1fr; }
+            .how-it-works { grid-template-columns: 1fr 1fr; }
+            .data-grid { grid-template-columns: 1fr; }
+            .on-chain-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 3rem; }
+            .fee-legend { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <header>
-            <h1>The Squeeze</h1>
-            <p class="tagline">A Weekly Community Experiment</p>
-        </header>
-
-        <div class="backstory">
-            <strong>// THE RULES:</strong> No presales. No guaranteed winners. Every trade feeds the prize pool. Every sell resets your timer. The winner is drawn from the <strong>Top 20 Diamond Hands</strong>—wallets that bought early and held through the pressure. This is a community game built on transparency and conviction. It is not an investment. Do not treat it as one.
+        <div class="hero">
+            <h1>The <span>Squeeze</span></h1>
+            <p>Buy. Hold. Qualify. Win.</p>
         </div>
 
-        <div class="main-grid">
-            <div class="timer-panel" id="timerPanel">
-                <div class="status-pill" id="statusPill">Week 1 Active</div>
-                <div class="timer-label">Time Until Snapshot</div>
-                <div class="timer-display" id="timer">--d --h --m --s</div>
-                
-                <div class="sudden-death" id="suddenDeathBox">
-                    ⚠️ EXTENSION ACTIVE: +1 SECOND PER BUY
-                </div>
+        <!-- THE BIG THREE -->
+        <div class="big-three">
+            <div class="big-card jackpot">
+                <div class="big-label">Current Jackpot</div>
+                <div class="big-value gold" id="jackpot">$8,450.00</div>
             </div>
-
-            <div class="stats-panel">
-                <div class="stat-card prize">
-                    <div class="stat-label">Current Week Prize Pool</div>
-                    <div class="stat-value prize-val" id="prizePool">$0.00</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">$SQZ Price</div>
-                    <div class="stat-value" id="tokenPrice">$0.00</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Liquidity</div>
-                    <div class="stat-value blue" id="liquidity">$0</div>
-                </div>
-                <div class="stat-card" style="grid-column: span 2;">
-                    <div class="stat-label">Total Burned (Deflation)</div>
-                    <div class="stat-value" id="burned">0</div>
-                </div>
+            <div class="big-card">
+                <div class="big-label">Time Remaining</div>
+                <div class="big-value timer" id="timer">04d 13h 22m</div>
+            </div>
+            <div class="big-card">
+                <div class="big-label">Qualification Cutoff</div>
+                <div class="big-value cutoff" id="cutoff">84,500</div>
             </div>
         </div>
 
-        <a href="#" class="btn-buy" id="buyLink">Join the Experiment: Buy $SQZ</a>
+        <a href="#" class="btn-buy" id="buyLink">Buy $SQZ</a>
 
-        <div class="profit-split">
-            <h3>Where every fee goes.</h3>
-            <div class="split-bar">
-                <div class="split-creator"></div>
-                <div class="split-prize"></div>
-                <div class="split-liquidity"></div>
-                <div class="split-burn"></div>
+        <!-- HOW IT WORKS -->
+        <div class="how-it-works">
+            <div class="step">
+                <div class="step-num">01</div>
+                <p><strong>Buy & Hold</strong><br>Every trade funds the jackpot.</p>
             </div>
-            
-            <div class="split-grid">
-                <div class="split-item">
-                    <div class="split-pct" style="color: var(--neon)">35%</div>
-                    <div class="split-title">To the Creator</div>
-                    <div class="split-desc">Funds development and operations.</div>
-                </div>
-                <div class="split-item">
-                    <div class="split-pct" style="color: #ffffff">35%</div>
-                    <div class="split-title">To the Prize Pool</div>
-                    <div class="split-desc">Winner takes all at the end of the week.</div>
-                </div>
-                <div class="split-item">
-                    <div class="split-pct" style="color: var(--blue)">10%</div>
-                    <div class="split-title">To Liquidity</div>
-                    <div class="split-desc">Builds a secondary pool to defend the floor.</div>
-                </div>
-                <div class="split-item">
-                    <div class="split-pct" style="color: var(--muted)">20%</div>
-                    <div class="split-title">To the Burn</div>
-                    <div class="split-desc">Buybacks and burns $SQZ daily.</div>
-                </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <p><strong>Earn Score</strong><br>Tokens × Time Held.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <p><strong>Qualify</strong><br>Reach the Top 20 on the leaderboard.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">04</div>
+                <p><strong>Win</strong><br>One qualifying wallet takes the jackpot.</p>
             </div>
         </div>
 
-        <div class="data-row-grid">
-            <div class="panel-box">
-                <h3>Top 20 Diamond Hands</h3>
+        <!-- LEADERBOARD -->
+        <div class="data-grid">
+            <div class="panel">
+                <h2>Top 20 Conviction Scores</h2>
                 <div class="leaderboard-header">
+                    <span>Rank</span>
                     <span>Wallet</span>
                     <span>Score</span>
-                    <span>Time</span>
+                    <span>Status</span>
                 </div>
-                <div class="holder-list">
-                    <div class="holder-item"><span>1. 0x1234...abcd</span><span>8,420,000</span><span>14h 20m</span></div>
-                    <div class="holder-item"><span>2. 0x5678...efgh</span><span>7,100,500</span><span>18h 10m</span></div>
-                    <div class="holder-item"><span>3. 0x9012...ijkl</span><span>5,950,000</span><span>9h 45m</span></div>
-                    <div class="holder-item"><span>4. 0x3456...mnop</span><span>4,300,000</span><span>12h 00m</span></div>
-                    <div class="holder-item"><span>5. 0x7890...qrst</span><span>3,800,000</span><span>22h 30m</span></div>
-                    <div class="holder-item"><span>6. 0x2468...aceg</span><span>3,100,000</span><span>10h 15m</span></div>
-                    <div class="holder-item"><span>7. 0x1357...bdfh</span><span>2,900,000</span><span>16h 40m</span></div>
-                </div>
+                <div class="holder-item qualified"><div class="rank">1</div><div class="wallet">0x1234...abcd</div><div class="score">8,420,000</div><div class="status yes">Yes</div></div>
+                <div class="holder-item qualified"><div class="rank">2</div><div class="wallet">0x5678...efgh</div><div class="score">7,100,500</div><div class="status yes">Yes</div></div>
+                <div class="holder-item qualified"><div class="rank">3</div><div class="wallet">0x9012...ijkl</div><div class="score">5,950,000</div><div class="status yes">Yes</div></div>
+                <div class="holder-item qualified"><div class="rank">4</div><div class="wallet">0x3456...mnop</div><div class="score">4,300,000</div><div class="status yes">Yes</div></div>
+                <div class="holder-item qualified"><div class="rank">5</div><div class="wallet">0x7890...qrst</div><div class="score">3,800,000</div><div class="status yes">Yes</div></div>
+                <div class="holder-item qualified" style="opacity:0.6"><div class="rank">19</div><div class="wallet">0xABCD...9876</div><div class="score">84,900</div><div class="status yes">Yes</div></div>
+                <div class="holder-item qualified"><div class="rank">20</div><div class="wallet">0x9876...5432</div><div class="score">84,500</div><div class="status yes">Yes</div></div>
+                <div class="holder-item not-qualified"><div class="rank">21</div><div class="wallet">0x4567...8901</div><div class="score">83,900</div><div class="status no">No</div></div>
             </div>
 
-            <div class="panel-box">
-                <h3>Proof of Fairness</h3>
-                
-                <div class="transparency-item">
-                    <div class="transparency-label">Last Buyback & Burn</div>
-                    <div class="transparency-value">1,250,000 $SQZ Burned</div>
-                    <div class="transparency-label" style="margin-top: 5px;">Time: 2 hours ago</div>
-                    <a href="#" class="transparency-link" target="_blank">View Tx on Explorer →</a>
+            <div>
+                <div class="cutoff-box">
+                    <h3>Current Cut-Off</h3>
+                    <div class="val">84,500</div>
+                    <p style="font-size:0.8rem; color:var(--grey); margin-top:5px;">Beat this score before the snapshot to qualify.</p>
                 </div>
-
-                <div class="transparency-item">
-                    <div class="transparency-label">Current Liquidity Pool</div>
-                    <div class="transparency-value">$12,450 HYPE</div>
-                    <div class="transparency-label" style="margin-top: 5px;">Status: Locked in secondary pool</div>
-                    <a href="#" class="transparency-link" target="_blank">View Pool Contract →</a>
-                </div>
-
-                <div class="transparency-item" style="margin-bottom: 0;">
-                    <div class="transparency-label">Prize Pool Address</div>
-                    <div class="transparency-value">0x9876...5432</div>
-                    <div class="transparency-label" style="margin-top: 5px;">All fees sent directly here.</div>
-                    <a href="#" class="transparency-link" target="_blank">View Wallet →</a>
+                <div class="formula-box" style="margin-top:20px;">
+                    <strong>How the winner is chosen:</strong><br>
+                    1. Snapshot taken at the end of the round.<br>
+                    2. Top 20 wallets qualify.<br>
+                    3. Snapshot block hash = random seed.<br>
+                    4. Winner index is calculated automatically.
+                    <code>Winner = BlockHash % 20</code>
+                    <span style="font-size:0.75rem; color:var(--grey);">Example: If the result is 7, wallet #7 wins.</span>
                 </div>
             </div>
         </div>
 
-        <!-- New Section: Rules of Engagement & The Math -->
-        <div class="math-section">
-            <h3>How the Winner is Calculated & The Supply Math</h3>
-            <div class="math-grid">
-                <div>
-                    <p style="margin-bottom: 15px;"><strong>The Snapshot Oracle:</strong> We do not pick the winner manually. At the exact second the timer hits zero, the smart contract takes a snapshot of the top 20 wallets by Diamond Score. The winner is selected using the hash of that specific block on the Elysium chain. This means the selection is 100% random, instantly verifiable, and completely immune to human manipulation.</p>
-                    <p><strong>Weekly Rollover:</strong> Once the winner is paid, Week 2 begins immediately. <strong>All Diamond Scores reset to zero.</strong> You must buy and hold again to compete in the new week. However, the total supply of $SQZ remains permanently reduced by the daily burns from Week 1.</p>
-                </div>
-                <div>
-                    <p style="margin-bottom: 15px;"><strong>The Deflationary Math:</strong> This is a fixed-supply token, but the circulating supply decreases every single day. 20% of all trading fees are used to buy $SQZ off the open market and send it to a burn address. This token is permanently destroyed and can never be minted again.</p>
-                    <p><strong>Why Hold Across Weeks?</strong> As the total supply decreases, the remaining tokens represent a mathematically larger share of the network. We make no promises about price, but the supply mechanics are designed to reward long-term holders through continuous scarcity.</p>
-                </div>
+        <!-- ENDING PHASE -->
+        <div class="ending-phase">
+            <h3>Ending Phase</h3>
+            <p><strong>5 Minutes Remaining:</strong> Every buy adds +1 second to the clock.</p>
+            <p><strong>Final Minute:</strong> Every buy adds +2 seconds to the clock.</p>
+            <p><strong>Maximum Extension:</strong> 30 minutes total per round. The game cannot be extended indefinitely.</p>
+        </div>
+
+        <!-- FEE DISTRIBUTION -->
+        <div class="fee-split">
+            <h2>Fee Distribution</h2>
+            <div class="fee-bar">
+                <div class="fee-seg jackpot"></div>
+                <div class="fee-seg creator"></div>
+                <div class="fee-seg burn"></div>
+                <div class="fee-seg liquidity"></div>
+            </div>
+            <div class="fee-legend">
+                <span><div class="dot" style="background:var(--gold)"></div> 50% Weekly Jackpot</span>
+                <span><div class="dot" style="background:var(--green)"></div> 20% Creator Reward</span>
+                <span><div class="dot" style="background:var(--red)"></div> 20% Buyback & Burn</span>
+                <span><div class="dot" style="background:var(--blue)"></div> 10% Liquidity Growth</span>
             </div>
         </div>
 
-        <div class="mechanics-grid">
-            <div class="rule-card">
-                <div class="rule-number">01</div>
-                <h3>The Diamond Score</h3>
-                <p>Rank is calculated by <strong>Tokens Held × Time Held</strong>. Buying more <strong>does not</strong> reset your timer (it increases your score). Selling resets your timer to zero. The winner is chosen at random from the Top 20.</p>
-            </div>
-            <div class="rule-card">
-                <div class="rule-number">02</div>
-                <h3>5-Min / 1-Sec Extension</h3>
-                <p>When the clock hits <strong>5 minutes</strong>, every buy adds <strong>+1 second</strong>. This creates a fast-paced block-by-block environment and ensures the final seconds cannot be unfairly sniped.</p>
-            </div>
-            <div class="rule-card">
-                <div class="rule-number">03</div>
-                <h3>The Final Stretch</h3>
-                <p>If the clock drops below <strong>60 seconds</strong>, the game enters the Final Stretch. Every buy now adds <strong>+2 seconds</strong> instead of +1. It rewards active participation right up to the snapshot.</p>
-            </div>
-            <div class="rule-card">
-                <div class="rule-number">04</div>
-                <h3>Deflationary Engine</h3>
-                <p>Every 24 hours, 20% of fees are used to buy $SQZ off the open market and destroy it. This permanently reduces the supply. Over time, this creates upward price pressure for the token.</p>
-            </div>
+        <!-- ON-CHAIN DATA -->
+        <div class="on-chain-grid">
+            <a href="#" class="data-link" target="_blank"><span>Jackpot Wallet</span> →</a>
+            <a href="#" class="data-link" target="_blank"><span>Burn Wallet</span> →</a>
+            <a href="#" class="data-link" target="_blank"><span>Liquidity Pool</span> →</a>
+            <a href="#" class="data-link" target="_blank"><span>Creator Wallet</span> →</a>
+            <a href="#" class="data-link" target="_blank"><span>Token Contract</span> →</a>
+            <a href="#" class="data-link" target="_blank"><span>Last Burn Tx</span> →</a>
         </div>
 
-        <div class="on-chain">
-            <h3>Verify On-Chain Data</h3>
-            <div class="data-row">
-                <span>Token Contract</span>
-                <a href="#" target="_blank">0x1234...5678</a>
-            </div>
-            <div class="data-row">
-                <span>Burn Address</span>
-                <a href="#" target="_blank">0x0000...0000</a>
-            </div>
-        </div>
-
+        <!-- LEGAL -->
         <details>
             <summary>Legal & Disclaimer</summary>
             <div class="legal-content">
-                <p><strong>1. No Expectation of Profit:</strong> $SQZ is an experimental game token with zero intrinsic value. It is not an investment. Do not buy this expecting financial returns.</p>
-                <p><strong>2. High Risk of Loss:</strong> 100% of your capital is at risk. The token price can drop to zero at any time due to market dynamics, liquidity issues, or the end of the weekly game. You may lose all your money.</p>
-                <p><strong>3. Not a Security or Gambling:</strong> This is a skill-based, transparent, on-chain experiment. It is not a security offering, nor is it a lottery or game of chance.</p>
-                <p><strong>4. Immutable Code:</strong> The token contract is immutable. The creator cannot pause trading, mint new tokens, or alter the supply.</p>
-                <p><strong>5. No Financial Advice:</strong> Nothing on this website constitutes financial, legal, or tax advice. By purchasing this token, you agree that you are doing so for entertainment purposes only and accept all risks.</p>
+                <p>The Squeeze is an on-chain participation game. It is not a security, financial instrument, or investment product.</p>
+                <p>Participation may not be legal in all jurisdictions. Users are responsible for complying with their local laws and regulations before interacting with the protocol. Do not participate with funds you cannot afford to lose.</p>
+                <p>All prize pool and fee distributions are executed on-chain according to the published rules. The creator of the protocol does not guarantee any specific outcome or return.</p>
             </div>
         </details>
 
         <footer>
-            <p>© 2026 The Squeeze Experiment. Trade at your own risk.</p>
+            <p>© 2026 The Squeeze Experiment.</p>
         </footer>
     </div>
 
     <script>
+        // Countdown to end of round (7 days from now for demo)
         const endDate = new Date();
         endDate.setDate(endDate.getDate() + 7); 
 
@@ -615,35 +411,8 @@
             const now = new Date();
             let diff = endDate - now;
 
-            const timerPanel = document.getElementById('timerPanel');
-            const statusPill = document.getElementById('statusPill');
-            const suddenDeathBox = document.getElementById('suddenDeathBox');
-            const timerDisplay = document.getElementById('timer');
-
-            if (diff < 300000 && diff > 60000) {
-                suddenDeathBox.style.display = 'block';
-                suddenDeathBox.innerHTML = "⚠️ EXTENSION ACTIVE: +1 SECOND PER BUY";
-                suddenDeathBox.classList.remove('red-alert');
-                timerDisplay.classList.add('danger');
-                timerPanel.classList.remove('final-stretch');
-                statusPill.classList.remove('final-stretch');
-            } 
-            else if (diff < 60000 && diff > 0) {
-                suddenDeathBox.style.display = 'block';
-                suddenDeathBox.innerHTML = "🚨 FINAL STRETCH: +2 SECONDS PER BUY 🚨";
-                suddenDeathBox.classList.add('red-alert');
-                timerDisplay.classList.add('danger');
-                timerPanel.classList.add('final-stretch');
-                statusPill.classList.add('final-stretch');
-                statusPill.innerText = "FINAL STRETCH";
-            }
-
             if (diff <= 0) {
-                timerDisplay.innerText = "SNAPSHOT TAKEN";
-                statusPill.innerText = "PAYING WINNER";
-                statusPill.style.borderColor = "var(--border)";
-                statusPill.style.color = "var(--muted)";
-                suddenDeathBox.style.display = 'none';
+                document.getElementById('timer').innerText = "SNAPSHOT TAKEN";
                 return;
             }
 
@@ -652,7 +421,7 @@
             const m = Math.floor((diff / 1000 / 60) % 60);
             const s = Math.floor((diff / 1000) % 60);
 
-            timerDisplay.innerText = `${d}d ${h}h ${m}m ${s}s`;
+            document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s`;
         }
 
         setInterval(updateTimer, 1000);
