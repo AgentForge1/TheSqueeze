@@ -10,11 +10,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
+        /* DEFAULT DARK MODE VARIABLES */
         :root {
             --bg: #030303;
             --panel: #0a0a0a;
             --border: #1a1a1a;
-            --border-hover: #333;
             
             --white: #ffffff;
             --grey: #888888;
@@ -23,6 +23,25 @@
             --gold: #ffb800;
             --red: #ff3366;
             --blue: #3b82f6;
+            
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        /* LIGHT MODE VARIABLES */
+        body.light-mode {
+            --bg: #f8f9fa;
+            --panel: #ffffff;
+            --border: #e5e7eb;
+            
+            --white: #111827;
+            --grey: #6b7280;
+            
+            --green: #059669; /* Darker green for contrast */
+            --gold: #d97706;  /* Darker gold for contrast */
+            --red: #dc2626;
+            --blue: #2563eb;
+            
+            --shadow: rgba(0, 0, 0, 0.05);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -34,10 +53,38 @@
             padding: 20px;
             display: flex;
             justify-content: center;
+            transition: background 0.3s, color 0.3s;
             background-image: radial-gradient(circle at 50% 0%, rgba(255, 184, 0, 0.03) 0%, transparent 50%);
         }
 
-        .container { max-width: 1200px; width: 100%; margin-top: 40px; }
+        .container { max-width: 1200px; width: 100%; margin-top: 20px; }
+
+        /* HEADER & TOGGLE */
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+        .theme-toggle {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 8px 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-toggle:hover {
+            border-color: var(--grey);
+        }
 
         /* HERO SECTION */
         .hero { text-align: center; margin-bottom: 60px; }
@@ -77,7 +124,7 @@
             position: relative;
             transition: background 0.3s;
         }
-        .big-card:hover { background: #0f0f0f; }
+        .big-card:hover { background: var(--bg); }
         
         .big-label { color: var(--grey); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; font-weight: 600; }
         .big-value { font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 700; line-height: 1; }
@@ -117,6 +164,8 @@
             transform: translateY(-2px);
             box-shadow: 0 10px 30px rgba(255, 184, 0, 0.2);
         }
+        body.light-mode .btn-buy { background: #111827; color: #fff; }
+        body.light-mode .btn-buy:hover { background: var(--gold); color: #fff; }
 
         /* HOW IT WORKS */
         .how-it-works {
@@ -172,7 +221,7 @@
             align-items: center;
             transition: background 0.2s;
         }
-        .holder-item:hover { background: rgba(255,255,255,0.02); }
+        .holder-item:hover { background: var(--panel); }
         .holder-item.qualified { border-left: 2px solid var(--green); }
         .holder-item.not-qualified { border-left: 2px solid var(--red); opacity: 0.5; }
         
@@ -199,7 +248,7 @@
         .formula-box p { font-size: 0.85rem; color: var(--grey); line-height: 1.6; margin-bottom: 10px; }
         .formula-box code {
             display: block;
-            background: #000;
+            background: var(--bg);
             border: 1px solid var(--border);
             padding: 15px;
             color: var(--gold);
@@ -233,6 +282,7 @@
             justify-content: space-between;
             align-items: center;
         }
+        body.light-mode .ending-phase { background: rgba(220, 38, 38, 0.05); }
         .ending-phase h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--red); margin-bottom: 5px; }
         .ending-phase p { font-size: 0.9rem; color: var(--grey); }
         .ending-phase strong { color: var(--white); }
@@ -264,9 +314,8 @@
             border-color: rgba(255, 184, 0, 0.3);
             background: rgba(255, 184, 0, 0.02);
         }
-        .data-link.vault:hover {
-            border-color: var(--gold);
-        }
+        body.light-mode .data-link.vault { background: rgba(217, 119, 6, 0.05); }
+        .data-link.vault:hover { border-color: var(--gold); }
 
         /* LEGAL */
         details { border-top: 1px solid var(--border); padding-top: 20px; margin-bottom: 40px; }
@@ -290,6 +339,13 @@
 <body>
 
     <div class="container">
+        <!-- THEME TOGGLE -->
+        <div class="top-bar">
+            <button class="theme-toggle" id="themeToggle">
+                <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
+            </button>
+        </div>
+
         <div class="hero">
             <h1>The <span>Squeeze</span></h1>
             <p>Buy. Hold. Qualify. Win.</p>
@@ -447,6 +503,37 @@
     </div>
 
     <script>
+        // --- THEME TOGGLE LOGIC ---
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const body = document.body;
+
+        // Check for saved user preference, if any
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'light') {
+            body.classList.add('light-mode');
+            themeIcon.innerText = '🌙';
+            themeText.innerText = 'Dark Mode';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                // Switch to Light Mode
+                themeIcon.innerText = '🌙';
+                themeText.innerText = 'Dark Mode';
+                localStorage.setItem('theme', 'light');
+            } else {
+                // Switch to Dark Mode
+                themeIcon.innerText = '☀️';
+                themeText.innerText = 'Light Mode';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // --- COUNTDOWN TIMER LOGIC ---
         // Countdown to end of round (7 days from now for demo)
         const endDate = new Date();
         endDate.setDate(endDate.getDate() + 7); 
