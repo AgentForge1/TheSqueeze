@@ -14,7 +14,6 @@
             --bg: #030303;
             --panel: #0a0a0a;
             --border: #1a1a1a;
-            --border-hover: #333;
             
             --white: #ffffff;
             --grey: #888888;
@@ -71,7 +70,7 @@
         /* THE BIG THREE (Dashboard) */
         .big-three {
             display: grid; grid-template-columns: 1.5fr 1fr 1fr;
-            gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 40px;
+            gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 20px;
         }
         .big-card { background: var(--panel); padding: 40px 30px; display: flex; flex-direction: column; justify-content: center; position: relative; transition: background 0.3s; }
         .big-card:hover { background: var(--bg); }
@@ -87,6 +86,12 @@
         .big-value.timer { font-size: 3.5rem; font-variant-numeric: tabular-nums; }
         .big-value.cutoff { font-size: 3.5rem; color: var(--green); }
 
+        /* TOTAL BURNED (Under Jackpot) */
+        .burned-under {
+            margin-top: 15px; font-size: 0.9rem; color: var(--grey); font-family: 'Space Grotesk', sans-serif;
+        }
+        .burned-under strong { color: var(--red); font-size: 1.1rem; }
+
         /* ACTION BUTTON */
         .btn-buy {
             display: block; width: 100%; padding: 25px; background: var(--white); color: var(--bg);
@@ -98,7 +103,16 @@
         body.light-mode .btn-buy { background: #111827; color: #fff; }
         body.light-mode .btn-buy:hover { background: var(--gold); color: #fff; }
 
-        /* WALLET WIDGET (KILLER FEATURE) */
+        /* PROTOCOL STATS STRIP */
+        .protocol-stats {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border);
+            border: 1px solid var(--border); margin-bottom: 60px;
+        }
+        .stat-item { background: var(--panel); padding: 20px; text-align: center; }
+        .stat-item h4 { font-size: 0.7rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .stat-item p { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--white); }
+
+        /* WALLET WIDGET */
         .wallet-widget {
             background: linear-gradient(90deg, rgba(0, 255, 170, 0.1) 0%, rgba(10, 10, 10, 1) 100%);
             border: 1px solid var(--green);
@@ -167,6 +181,34 @@
         details.tech-details summary { font-size: 0.75rem; color: var(--grey); cursor: pointer; }
         details.tech-details code { display: block; background: var(--bg); padding: 10px; margin-top: 10px; color: var(--gold); font-family: monospace; text-align: center; }
 
+        /* PROTOCOL ECONOMICS */
+        .economics-section {
+            background: var(--panel); border: 1px solid var(--border); padding: 40px; margin-bottom: 60px;
+        }
+        .economics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .economics-text h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 20px; }
+        .economics-text p { font-size: 0.9rem; color: var(--grey); line-height: 1.8; margin-bottom: 20px; }
+        .econ-list { list-style: none; }
+        .econ-list li { margin-bottom: 15px; font-size: 0.9rem; color: var(--grey); display: flex; gap: 15px; }
+        .econ-list li strong { color: var(--white); display: block; margin-bottom: 2px; }
+        
+        .burn-flow {
+            background: var(--bg); border: 1px solid var(--border); padding: 25px; text-align: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .burn-flow h4 { font-size: 0.8rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .flow-step { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: var(--white); font-weight: 600; margin-bottom: 5px; }
+        .flow-arrow { color: var(--grey); font-size: 1.2rem; margin-bottom: 5px; }
+        .flow-end { color: var(--red); font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; margin-top: 10px; }
+
+        /* PREVIOUS WINNERS */
+        .previous-winners { margin-bottom: 60px; }
+        .winners-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .winner-card { background: var(--panel); border: 1px solid var(--border); padding: 20px; }
+        .winner-card h4 { font-size: 0.75rem; color: var(--grey); text-transform: uppercase; margin-bottom: 10px; }
+        .winner-card .address { font-family: 'Inter', monospace; font-size: 1rem; color: var(--white); margin-bottom: 5px; }
+        .winner-card .amount { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--gold); font-weight: 700; }
+
         /* FEE SPLIT */
         .fee-container { margin-bottom: 60px; }
         .fee-bar { display: flex; height: 8px; margin-bottom: 20px; }
@@ -181,49 +223,49 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .legend-desc { font-size: 0.8rem; color: var(--grey); }
 
-        /* PREVIOUS WINNERS */
-        .previous-winners { margin-bottom: 60px; }
-        .winners-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .winner-card { background: var(--panel); border: 1px solid var(--border); padding: 20px; }
-        .winner-card h4 { font-size: 0.75rem; color: var(--grey); text-transform: uppercase; margin-bottom: 10px; }
-        .winner-card .address { font-family: 'Inter', monospace; font-size: 1rem; color: var(--white); margin-bottom: 5px; }
-        .winner-card .amount { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--gold); font-weight: 700; }
+        /* ON-CHAIN EXPLAINER CARDS */
+        .on-chain-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 60px;
+        }
+        .explainer-card {
+            background: var(--panel); border: 1px solid var(--border); padding: 25px; display: flex; flex-direction: column;
+        }
+        .explainer-card h4 { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; color: var(--white); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .explainer-card p { font-size: 0.85rem; color: var(--grey); line-height: 1.6; margin-bottom: 20px; flex-grow: 1; }
+        .explainer-card a {
+            display: inline-block; font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; font-weight: 700;
+            color: var(--white); text-decoration: none; border: 1px solid var(--border); padding: 10px 15px; transition: all 0.2s;
+        }
+        .explainer-card a:hover { border-color: var(--white); background: var(--bg); }
+        
+        .explainer-card.jackpot-card { border-color: rgba(255, 184, 0, 0.3); }
+        .explainer-card.jackpot-card a:hover { border-color: var(--gold); color: var(--gold); }
 
-        /* ENDING PHASE ALERT */
-        .ending-phase { border: 1px solid var(--red); background: rgba(255, 51, 102, 0.05); padding: 25px; margin-bottom: 60px; display: flex; justify-content: space-between; align-items: center; }
-        body.light-mode .ending-phase { background: rgba(220, 38, 38, 0.05); }
-        .ending-phase h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--red); margin-bottom: 5px; }
-        .ending-phase p { font-size: 0.9rem; color: var(--grey); }
-        .ending-phase strong { color: var(--white); }
-
-        /* ON-CHAIN LINKS */
-        .on-chain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 60px; }
-        .data-link { display: flex; justify-content: space-between; padding: 20px; background: var(--panel); border: 1px solid var(--border); font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; color: var(--grey); text-decoration: none; transition: all 0.2s; }
-        .data-link:hover { border-color: var(--white); color: var(--white); }
-        .data-link span { color: var(--white); font-weight: 700; }
-        .data-link.vault { border-color: rgba(255, 184, 0, 0.3); background: rgba(255, 184, 0, 0.02); }
-        body.light-mode .data-link.vault { background: rgba(217, 119, 6, 0.05); }
-        .data-link.vault:hover { border-color: var(--gold); }
+        .explainer-card.creator-card { border-color: rgba(0, 255, 170, 0.3); }
+        .explainer-card.creator-card a:hover { border-color: var(--green); color: var(--green); }
 
         /* LEGAL */
         details.legal { border-top: 1px solid var(--border); padding-top: 20px; margin-bottom: 40px; }
         summary.legal-summary { cursor: pointer; font-size: 0.8rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; list-style: none; }
         summary.legal-summary::-webkit-details-marker { display: none; }
         .legal-content { padding-top: 20px; font-size: 0.8rem; color: var(--grey); line-height: 1.8; }
+        .legal-content strong { color: var(--white); }
 
         footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-bottom: 40px; letter-spacing: 1px; }
 
         @media (max-width: 900px) {
             .big-three { grid-template-columns: 1fr; }
+            .protocol-stats { grid-template-columns: 1fr 1fr; }
             .wallet-widget { flex-direction: column; align-items: flex-start; gap: 20px; }
             .widget-stats { text-align: left; }
             .how-it-works { grid-template-columns: 1fr 1fr; }
             .data-grid { grid-template-columns: 1fr; }
-            .on-chain-grid { grid-template-columns: 1fr 1fr; }
+            .on-chain-grid { grid-template-columns: 1fr; }
             .winners-grid { grid-template-columns: 1fr; }
             .fee-legend { grid-template-columns: 1fr 1fr; }
             .hero h1 { font-size: 3.5rem; }
             .ending-phase { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .economics-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -246,6 +288,7 @@
             <div class="big-card">
                 <div class="big-label">Current Jackpot</div>
                 <div class="big-value gold" id="jackpot">$8,450.00</div>
+                <div class="burned-under">Total Burned: <strong>14,300,000 SQZ</strong></div>
             </div>
             <div class="big-card">
                 <div class="big-label">Time Remaining</div>
@@ -259,7 +302,27 @@
 
         <a href="#" class="btn-buy" id="buyLink">Buy $SQZ</a>
 
-        <!-- KILLER FEATURE: WALLET WIDGET (Placeholder for connection) -->
+        <!-- PROTOCOL STATS STRIP -->
+        <div class="protocol-stats">
+            <div class="stat-item">
+                <h4>Rounds Completed</h4>
+                <p>12</p>
+            </div>
+            <div class="stat-item">
+                <h4>Total Paid Out</h4>
+                <p>$48,900</p>
+            </div>
+            <div class="stat-item">
+                <h4>Total Burned</h4>
+                <p>14.3M SQZ</p>
+            </div>
+            <div class="stat-item">
+                <h4>Current Participants</h4>
+                <p>438</p>
+            </div>
+        </div>
+
+        <!-- WALLET WIDGET -->
         <div class="wallet-widget">
             <div>
                 <h3>Your Wallet</h3>
@@ -384,6 +447,32 @@
             </div>
         </div>
 
+        <!-- PROTOCOL ECONOMICS -->
+        <div class="economics-section">
+            <div class="section-title">Why The Squeeze Works</div>
+            <div class="economics-grid">
+                <div class="economics-text">
+                    <h3>Every transaction distributes fees into four protocol destinations.</h3>
+                    <ul class="econ-list">
+                        <li><strong>50% → Weekly Jackpot</strong> Rewards the community and creates the prize.</li>
+                        <li><strong>20% → Creator Reward</strong> Funds the creator of the protocol. No presale, no team allocation, no hidden wallets. The creator earns only when the protocol is used.</li>
+                        <li><strong>20% → Buyback & Burn</strong> Permanently reduces supply, creating upward pressure on the token price.</li>
+                        <li><strong>10% → Liquidity Growth</strong> Strengthens the trading pool, allowing larger buys and sells with less price impact.</li>
+                    </ul>
+                </div>
+                <div class="burn-flow">
+                    <h4>How Buyback & Burn Works</h4>
+                    <div class="flow-step">Protocol Fees</div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step">Buys $SQZ from market</div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-step">Tokens sent to burn wallet</div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="flow-end">Supply Decreases Forever</div>
+                </div>
+            </div>
+        </div>
+
         <!-- PREVIOUS WINNERS -->
         <div class="previous-winners">
             <div class="section-title">Previous Winners</div>
@@ -422,7 +511,7 @@
                 </div>
                 <div class="legend-item">
                     <div class="legend-top"><div class="dot" style="background:var(--green)"></div> 20%</div>
-                    <div class="legend-desc">Creator Reward (Locked in Vault)</div>
+                    <div class="legend-desc">Creator Reward</div>
                 </div>
                 <div class="legend-item">
                     <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 20%</div>
@@ -435,22 +524,32 @@
             </div>
         </div>
 
-        <!-- ON-CHAIN DATA -->
-        <div class="section-title">Live On-Chain Data</div>
+        <!-- ON-CHAIN EXPLAINER CARDS -->
+        <div class="section-title">On-Chain Transparency</div>
         <div class="on-chain-grid">
-            <a href="#" class="data-link" target="_blank"><span>Token Contract</span> →</a>
+            <div class="explainer-card jackpot-card">
+                <h4>Jackpot Vault</h4>
+                <p>50% of all protocol fees are sent here. At the end of each round, the entire jackpot is paid automatically to the winning wallet.</p>
+                <a href="#" target="_blank">View Jackpot Vault →</a>
+            </div>
             
-            <!-- SEPARATED VAULT LINKS -->
-            <a href="#" class="data-link vault" target="_blank">
-                <span>Jackpot Vault</span> <span style="color: var(--gold);">🔒</span>
-            </a>
-            <a href="#" class="data-link vault" target="_blank">
-                <span>Creator Vault</span> <span style="color: var(--green);">🔒</span>
-            </a>
-            
-            <a href="#" class="data-link" target="_blank"><span>Burn Wallet</span> →</a>
-            <a href="#" class="data-link" target="_blank"><span>Liquidity Pool</span> →</a>
-            <a href="#" class="data-link" target="_blank"><span>Last Burn Tx</span> →</a>
+            <div class="explainer-card creator-card">
+                <h4>Creator Vault</h4>
+                <p>20% of protocol fees are allocated to the creator of The Squeeze. The balance is visible on-chain. The creator earns only when the protocol is used.</p>
+                <a href="#" target="_blank">View Creator Vault →</a>
+            </div>
+
+            <div class="explainer-card">
+                <h4>Burn Wallet</h4>
+                <p>20% of fees are used to buy $SQZ from the open market. Purchased tokens are sent here and permanently removed from circulation.</p>
+                <a href="#" target="_blank">View Burn Wallet →</a>
+            </div>
+
+            <div class="explainer-card">
+                <h4>Liquidity Pool</h4>
+                <p>10% of fees strengthen the trading pool. Higher liquidity helps support larger buys and sells with reduced price impact.</p>
+                <a href="#" target="_blank">View Liquidity Pool →</a>
+            </div>
         </div>
 
         <!-- LEGAL -->
@@ -459,7 +558,7 @@
             <div class="legal-content">
                 <p>The Squeeze is an on-chain participation game. It is not a security, financial instrument, or investment product.</p>
                 <p>Participation may not be legal in all jurisdictions. Users are responsible for complying with their local laws and regulations before interacting with the protocol. Do not participate with funds you cannot afford to lose.</p>
-                <p>All prize pool and fee distributions are executed on-chain according to the published rules. The creator of the protocol does not guarantee any specific outcome or return.</p>
+                <p><strong>100% of wallet balances, leaderboards, winner selection, vault balances, and burns are publicly verifiable on-chain.</strong> The creator of the protocol does not guarantee any specific outcome or return.</p>
             </div>
         </details>
 
