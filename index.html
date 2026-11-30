@@ -209,19 +209,50 @@
         .winner-card .address { font-family: 'Inter', monospace; font-size: 1rem; color: var(--white); margin-bottom: 5px; }
         .winner-card .amount { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--gold); font-weight: 700; }
 
-        /* FEE SPLIT */
+        /* FEE SPLIT - FIXED ALIGNMENT */
         .fee-container { margin-bottom: 60px; }
-        .fee-bar { display: flex; height: 8px; margin-bottom: 20px; }
-        .fee-seg.jackpot { width: 50%; background: var(--gold); }
-        .fee-seg.creator { width: 20%; background: var(--green); }
-        .fee-seg.burn { width: 20%; background: var(--red); }
-        .fee-seg.liquidity { width: 10%; background: var(--blue); }
+        
+        .fee-bar { 
+            display: grid; 
+            grid-template-columns: 50% 20% 20% 10%; 
+            height: 12px; 
+            width: 100%;
+            margin-bottom: 25px; 
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .fee-seg { height: 100%; }
+        .fee-seg.jackpot { background: var(--gold); }
+        .fee-seg.creator { background: var(--green); }
+        .fee-seg.burn { background: var(--red); }
+        .fee-seg.liquidity { background: var(--blue); }
 
-        .fee-legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-        .legend-item { display: flex; flex-direction: column; }
-        .legend-top { display: flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 5px;}
+        .fee-legend { 
+            display: grid; 
+            grid-template-columns: 50% 20% 20% 10%; 
+            width: 100%;
+        }
+        
+        .legend-item { 
+            display: flex; 
+            flex-direction: column; 
+            padding-right: 10px;
+        }
+        
+        .legend-top { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-family: 'Space Grotesk', sans-serif; 
+            font-size: 1.2rem; 
+            font-weight: 700; 
+            margin-bottom: 5px;
+        }
+        
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-        .legend-desc { font-size: 0.8rem; color: var(--grey); }
+        .legend-desc { font-size: 0.85rem; color: var(--grey); }
+
 
         /* ON-CHAIN EXPLAINER CARDS */
         .on-chain-grid {
@@ -262,7 +293,7 @@
             .data-grid { grid-template-columns: 1fr; }
             .on-chain-grid { grid-template-columns: 1fr; }
             .winners-grid { grid-template-columns: 1fr; }
-            .fee-legend { grid-template-columns: 1fr 1fr; }
+            .fee-legend { grid-template-columns: 1fr 1fr; } /* Stack legend on mobile */
             .hero h1 { font-size: 3.5rem; }
             .ending-phase { flex-direction: column; align-items: flex-start; gap: 15px; }
             .economics-grid { grid-template-columns: 1fr; }
@@ -503,12 +534,16 @@
         <!-- FEE SPLIT -->
         <div class="fee-container">
             <div class="section-title">Fee Distribution</div>
+            
+            <!-- PERFECTLY ALIGNED FEE BAR -->
             <div class="fee-bar">
                 <div class="fee-seg jackpot"></div>
                 <div class="fee-seg creator"></div>
                 <div class="fee-seg burn"></div>
                 <div class="fee-seg liquidity"></div>
             </div>
+            
+            <!-- ALIGNED LEGEND -->
             <div class="fee-legend">
                 <div class="legend-item">
                     <div class="legend-top"><div class="dot" style="background:var(--gold)"></div> 50%</div>
