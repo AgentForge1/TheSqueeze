@@ -253,6 +253,21 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .legend-desc { font-size: 0.85rem; color: var(--grey); }
 
+        /* ENDING PHASE ALERT (Added missing CSS) */
+        .ending-phase {
+            border: 1px solid var(--red);
+            background: rgba(255, 51, 102, 0.05);
+            padding: 25px;
+            margin-bottom: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        body.light-mode .ending-phase { background: rgba(220, 38, 38, 0.05); }
+        .ending-phase h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--red); margin-bottom: 5px; }
+        .ending-phase p { font-size: 0.9rem; color: var(--grey); }
+        .ending-phase strong { color: var(--white); }
+
 
         /* ON-CHAIN EXPLAINER CARDS */
         .on-chain-grid {
@@ -293,7 +308,7 @@
             .data-grid { grid-template-columns: 1fr; }
             .on-chain-grid { grid-template-columns: 1fr; }
             .winners-grid { grid-template-columns: 1fr; }
-            .fee-legend { grid-template-columns: 1fr 1fr; } /* Stack legend on mobile */
+            .fee-legend { grid-template-columns: 1fr 1fr; } 
             .hero h1 { font-size: 3.5rem; }
             .ending-phase { flex-direction: column; align-items: flex-start; gap: 15px; }
             .economics-grid { grid-template-columns: 1fr; }
@@ -406,33 +421,13 @@
                     <span>Status</span>
                     <span>Trend</span>
                 </div>
-                <div class="holder-item qualified">
-                    <div class="rank">1</div><div class="wallet">0x1234...abcd</div><div class="score">8,420,000</div><div class="status yes">Yes</div><div class="movement up">↑</div>
-                </div>
-                <div class="holder-item qualified">
-                    <div class="rank">2</div><div class="wallet">0x5678...efgh</div><div class="score">7,100,500</div><div class="status yes">Yes</div><div class="movement down">↓</div>
-                </div>
-                <div class="holder-item qualified">
-                    <div class="rank">3</div><div class="wallet">0x9012...ijkl</div><div class="score">5,950,000</div><div class="status yes">Yes</div><div class="movement up">↑</div>
-                </div>
-                <div class="holder-item qualified">
-                    <div class="rank">4</div><div class="wallet">0x3456...mnop</div><div class="score">4,300,000</div><div class="status yes">Yes</div><div class="movement down">↓</div>
-                </div>
-                <div class="holder-item qualified">
-                    <div class="rank">5</div><div class="wallet">0x7890...qrst</div><div class="score">3,800,000</div><div class="status yes">Yes</div><div class="movement up">↑</div>
+                
+                <!-- THIS IS THE DOORWAY FOR APP.JS -->
+                <div class="holder-list">
+                    <!-- app.js will inject the rows here -->
+                    <div style="text-align: center; color: var(--grey); padding: 20px;">Loading live data from Elysium...</div>
                 </div>
                 
-                <div style="text-align: center; color: var(--grey); padding: 10px; font-size: 0.8rem;">...</div>
-
-                <div class="holder-item qualified">
-                    <div class="rank">19</div><div class="wallet">0xABCD...9876</div><div class="score">84,900</div><div class="status yes">Yes</div><div class="movement down">↓</div>
-                </div>
-                <div class="holder-item qualified">
-                    <div class="rank">20</div><div class="wallet">0x9876...5432</div><div class="score">84,500</div><div class="status yes">Yes</div><div class="movement up">↑</div>
-                </div>
-                <div class="holder-item not-qualified">
-                    <div class="rank">21</div><div class="wallet">0x4567...8901</div><div class="score">83,900</div><div class="status no">No</div><div class="movement down">↓</div>
-                </div>
             </div>
 
             <!-- SIDEBAR -->
@@ -659,5 +654,8 @@
         setInterval(updateTimer, 1000);
         updateTimer();
     </script>
+
+    <!-- THIS CONNECTS YOUR APP.JS ENGINE -->
+    <script src="app.js"></script>
 </body>
 </html>
