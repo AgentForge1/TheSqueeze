@@ -253,7 +253,7 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .legend-desc { font-size: 0.85rem; color: var(--grey); }
 
-        /* ENDING PHASE ALERT (Added missing CSS) */
+        /* ENDING PHASE ALERT */
         .ending-phase {
             border: 1px solid var(--red);
             background: rgba(255, 51, 102, 0.05);
@@ -267,7 +267,6 @@
         .ending-phase h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--red); margin-bottom: 5px; }
         .ending-phase p { font-size: 0.9rem; color: var(--grey); }
         .ending-phase strong { color: var(--white); }
-
 
         /* ON-CHAIN EXPLAINER CARDS */
         .on-chain-grid {
@@ -345,7 +344,7 @@
             </div>
             <div class="big-card">
                 <div class="big-label">Qualification Score</div>
-                <div class="big-value cutoff" id="cutoff">84,500</div>
+                <div class="big-value cutoff" id="cutoff">Loading...</div>
             </div>
         </div>
 
@@ -379,11 +378,11 @@
             </div>
             <div class="widget-stats">
                 <div class="widget-stat">
-                    <span>71,200</span>
+                    <span>--</span>
                     <small>Your Score</small>
                 </div>
                 <div class="widget-stat">
-                    <span style="color: var(--red);">13,300</span>
+                    <span style="color: var(--red);">--</span>
                     <small>Points Needed</small>
                 </div>
             </div>
@@ -397,7 +396,7 @@
             </div>
             <div class="step">
                 <div class="step-num">02</div>
-                <p>Earn Score <span>Tokens × Time Held.</span></p>
+                <p>Climb the Board <span>Buy more tokens to increase your score.</span></p>
             </div>
             <div class="step">
                 <div class="step-num">03</div>
@@ -434,16 +433,16 @@
             <div>
                 <div class="sidebar-box cutoff-box">
                     <h3>Qualification Score</h3>
-                    <div class="val" id="sidebarCutoff">84,500</div>
+                    <div class="val" id="sidebarCutoff">Loading...</div>
                     <p>Beat this score before the snapshot to enter the draw.</p>
                 </div>
 
                 <div class="sidebar-box conviction-box">
-                    <h3>Conviction Score</h3>
-                    <p>Score = Tokens Held × Time Held</p>
+                    <h3>Qualification Score</h3>
+                    <p>Score = Current Token Balance</p>
                     <ul>
                         <li><span class="check">✓</span> <strong>Buying More:</strong> Increases Score</li>
-                        <li><span class="cross">✗</span> <strong>Selling:</strong> Resets Score to Zero</li>
+                        <li><span class="cross">✗</span> <strong>Selling:</strong> Decreases Score</li>
                     </ul>
                 </div>
 
@@ -495,7 +494,7 @@
                     <div class="flow-arrow">↓</div>
                     <div class="flow-step">Winner Paid Automatically</div>
                     <div class="flow-arrow">↓</div>
-                    <div class="flow-step">Conviction Scores Reset</div>
+                    <div class="flow-step">Scores Reset</div>
                     <div class="flow-arrow">↓</div>
                     <div class="flow-step">New Round Begins</div>
                     <div class="flow-arrow">↓</div>
