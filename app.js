@@ -31,15 +31,22 @@ async function fetchLeaderboard() {
         validHolders.sort((a, b) => b.balance - a.balance);
         const top20 = validHolders.slice(0, 20);
 
-        // NEW: Update the big green Qualification Score number
         if (top20.length > 0) {
-            // Get the last person in the top 20 (Rank #20)
+            // Find the balance of Rank #20 (the last in the top 20 list)
             const cutoffScore = top20[top20.length - 1].balance;
             const formattedCutoff = cutoffScore.toLocaleString('en-US');
             
-            // Update the HTML
-            document.getElementById('cutoff').innerText = formattedCutoff;
-            document.querySelector('.cutoff-box .val').innerText = formattedCutoff;
+            // 1. Update the big number at the top
+            const topCutoffElement = document.getElementById('cutoff');
+            if (topCutoffElement) {
+                topCutoffElement.innerText = formattedCutoff;
+            }
+
+            // 2. Update the number in the sidebar box
+            const sidebarCutoffElement = document.querySelector('.cutoff-box .val');
+            if (sidebarCutoffElement) {
+                sidebarCutoffElement.innerText = formattedCutoff;
+            }
         }
 
         renderLeaderboard(top20);
@@ -51,6 +58,8 @@ async function fetchLeaderboard() {
 
 function renderLeaderboard(holders) {
     const container = document.querySelector('.holder-list');
+    if (!container) return;
+    
     container.innerHTML = ''; 
 
     holders.forEach((holder, index) => {
