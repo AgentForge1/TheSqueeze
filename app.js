@@ -8,26 +8,18 @@ const IGNORED_ADDRESSES = [
 ];
 
 async function fetchLeaderboard() {
-    console.log("Starting fetch for token:", TOKEN_CONTRACT);
-    
+    console.log("Starting fetch...");
     try {
         const url = `${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=50`;
-        console.log("Fetching URL:", url);
-        
         const response = await fetch(url);
-        console.log("Response status:", response.status);
         
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         
         const data = await response.json();
-        console.log("Data received:", data);
+        console.log("Raw Data from API:", data); // This will show us exactly what the API returns
 
-        // Process the data safely
         let validHolders = data.holders.map((holder) => {
             // Safely convert massive 18-decimal string to readable number
-            // We just slice off the last 18 characters
             let readableBalance = 0;
             if (holder.balance && holder.balance.length > 18) {
                 readableBalance = Number(holder.balance.slice(0, -18));
@@ -36,11 +28,14 @@ async function fetchLeaderboard() {
             }
             
             return {
-                wallet: holder.wallet,
+                // WE CHANGED THIS FROM holder.wallet TO holder.address
+                address: holder.address, 
                 balance: readableBalance
             };
         }).filter(holder => {
-            return !IGNORED_ADDRESSES.includes(holder.wallet.toLowerCase());
+            // If address is missing, filter it out to prevent crashes
+            if (!holder.address) return false;
+            return !IGNORED_ADDRESSES.includes(holder.address.toLowerCase());
         });
 
         // Sort highest to lowest
@@ -48,7 +43,6 @@ async function fetchLeaderboard() {
 
         // Keep Top 20
         const top20 = validHolders.slice(0, 20);
-        console.log("Processed Top 20:", top20);
 
         // Render
         renderLeaderboard(top20);
@@ -65,11 +59,6 @@ async function fetchLeaderboard() {
 
 function renderLeaderboard(holders) {
     const container = document.querySelector('.holder-list');
-    if (!container) {
-        console.error("Could not find .holder-list element in HTML!");
-        return;
-    }
-    
     container.innerHTML = ''; 
 
     if (holders.length === 0) {
@@ -78,7 +67,8 @@ function renderLeaderboard(holders) {
     }
 
     holders.forEach((holder, index) => {
-        const shortWallet = `${holder.wallet.slice(0, 6)}...${holder.wallet.slice(-4)}`;
+        // WE CHANGED THIS TO holder.address
+        const shortWallet = `${holder.address.slice(0, 6)}...${holder.address.slice(-4)}`;
         
         const formattedScore = holder.balance.toLocaleString('en-US', {
             minimumFractionDigits: 0,
