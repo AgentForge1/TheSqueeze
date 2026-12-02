@@ -231,16 +231,15 @@
         /* FEE SPLIT */
         .fee-container { margin-bottom: 60px; }
         .fee-bar { 
-            display: grid; grid-template-columns: 50% 20% 20% 10%; 
+            display: grid; grid-template-columns: 70% 20% 10%; 
             height: 12px; width: 100%; margin-bottom: 25px; border-radius: 4px; overflow: hidden;
         }
         .fee-seg { height: 100%; }
         .fee-seg.jackpot { background: var(--gold); }
         .fee-seg.creator { background: var(--green); }
         .fee-seg.burn { background: var(--red); }
-        .fee-seg.liquidity { background: var(--blue); }
 
-        .fee-legend { display: grid; grid-template-columns: 50% 20% 20% 10%; width: 100%; }
+        .fee-legend { display: grid; grid-template-columns: 70% 20% 10%; width: 100%; }
         .legend-item { display: flex; flex-direction: column; padding-right: 10px; }
         .legend-top { display: flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 5px;}
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -285,7 +284,7 @@
             .data-grid { grid-template-columns: 1fr; }
             .on-chain-grid { grid-template-columns: 1fr; }
             .winners-grid { grid-template-columns: 1fr; }
-            .fee-legend { grid-template-columns: 1fr 1fr; } 
+            .fee-legend { grid-template-columns: 1fr; } 
             .hero h1 { font-size: 3.5rem; }
             .ending-phase { flex-direction: column; align-items: flex-start; gap: 15px; }
             .economics-grid { grid-template-columns: 1fr; }
@@ -313,7 +312,7 @@
                 <div class="big-value gold" id="jackpot">$8,450.00</div>
                 <div class="under-jackpot">
                     <div class="burned-stat">Total Burned: <strong>14,300,000 SQZ</strong></div>
-                    <div class="winner-takes-all">Winner Takes 100% of Jackpot</div>
+                    <div class="winner-takes-all">Winner Takes 70% of Jackpot</div>
                 </div>
             </div>
             <div class="big-card">
@@ -331,20 +330,20 @@
         <!-- PROTOCOL STATS STRIP -->
         <div class="protocol-stats">
             <div class="stat-item">
-                <h4>Rounds Completed</h4>
-                <p>12</p>
+                <h4>Market Cap</h4>
+                <p>Loading...</p>
             </div>
             <div class="stat-item">
-                <h4>Total Paid Out</h4>
-                <p>$48,900</p>
-            </div>
-            <div class="stat-item">
-                <h4>Total Burned</h4>
-                <p>14.3M SQZ</p>
+                <h4>24h Volume</h4>
+                <p>Loading...</p>
             </div>
             <div class="stat-item">
                 <h4>Live Holders</h4>
                 <p>Loading...</p>
+            </div>
+            <div class="stat-item">
+                <h4>Total Burned</h4>
+                <p>14.3M</p>
             </div>
         </div>
 
@@ -396,9 +395,7 @@
                     <span>Trend</span>
                 </div>
                 
-                <!-- THIS IS THE DOORWAY FOR APP.JS -->
                 <div class="holder-list">
-                    <!-- app.js will inject the rows here -->
                     <div style="text-align: center; color: var(--grey); padding: 20px;">Loading live data from Elysium...</div>
                 </div>
                 
@@ -452,25 +449,24 @@
             <div class="section-title">Why The Squeeze Works</div>
             <div class="economics-grid">
                 <div class="economics-text">
-                    <h3>Every transaction distributes fees into four protocol destinations.</h3>
+                    <h3>Every transaction distributes fees into three protocol destinations.</h3>
                     <ul class="econ-list">
-                        <li><strong>50% → Weekly Jackpot</strong> Rewards the community and creates the prize.</li>
+                        <li><strong>70% → Weekly Jackpot</strong> Rewards the community and creates the prize.</li>
                         <li><strong>20% → Creator Reward</strong> Funds the creator of the protocol. No presale, no team allocation, no hidden wallets. The creator earns only when the protocol is used.</li>
-                        <li><strong>20% → Buyback & Burn</strong> Permanently reduces the circulating supply.</li>
-                        <li><strong>10% → Liquidity Growth</strong> Strengthens the trading pool, allowing larger buys and sells with less price impact.</li>
+                        <li><strong>10% → Buyback & Burn</strong> Permanently reduces the circulating supply.</li>
                     </ul>
                 </div>
                 <div class="flow-box">
                     <h4>Round Lifecycle</h4>
-                    <div class="flow-step">Round Ends</div>
+                    <div class="flow-step">Round Ends (Snapshot)</div>
                     <div class="flow-arrow">↓</div>
                     <div class="flow-step">Winner Paid Automatically</div>
                     <div class="flow-arrow">↓</div>
-                    <div class="flow-step">Scores Reset</div>
+                    <div class="flow-step">Leaderboard Continues</div>
                     <div class="flow-arrow">↓</div>
-                    <div class="flow-step">New Round Begins</div>
+                    <div class="flow-step">New Jackpot Begins</div>
                     <div class="flow-arrow">↓</div>
-                    <div class="flow-end">Jackpot Starts Growing Again</div>
+                    <div class="flow-end">Next Snapshot Next Week</div>
                 </div>
             </div>
         </div>
@@ -504,12 +500,11 @@
                 <div class="fee-seg jackpot"></div>
                 <div class="fee-seg creator"></div>
                 <div class="fee-seg burn"></div>
-                <div class="fee-seg liquidity"></div>
             </div>
             
             <div class="fee-legend">
                 <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--gold)"></div> 50%</div>
+                    <div class="legend-top"><div class="dot" style="background:var(--gold)"></div> 70%</div>
                     <div class="legend-desc">Weekly Jackpot</div>
                 </div>
                 <div class="legend-item">
@@ -517,12 +512,8 @@
                     <div class="legend-desc">Creator Reward</div>
                 </div>
                 <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 20%</div>
+                    <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 10%</div>
                     <div class="legend-desc">Buyback & Burn</div>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--blue)"></div> 10%</div>
-                    <div class="legend-desc">Liquidity Growth</div>
                 </div>
             </div>
         </div>
@@ -532,7 +523,7 @@
         <div class="on-chain-grid">
             <div class="explainer-card jackpot-card">
                 <h4>Jackpot Vault</h4>
-                <p>50% of all protocol fees are sent here. At the end of each round, the entire jackpot is paid automatically to the winning wallet.</p>
+                <p>70% of all protocol fees are sent here. At the end of each round, the entire jackpot is paid automatically to the winning wallet.</p>
                 <a href="#" target="_blank">View Jackpot Vault →</a>
             </div>
             
@@ -544,14 +535,8 @@
 
             <div class="explainer-card">
                 <h4>Burn Wallet</h4>
-                <p>20% of fees are used to buy $SQZ from the open market. Purchased tokens are sent here and permanently removed from circulation.</p>
+                <p>10% of fees are used to buy $SQZ from the open market. Purchased tokens are sent here and permanently removed from circulation.</p>
                 <a href="#" target="_blank">View Burn Wallet →</a>
-            </div>
-
-            <div class="explainer-card">
-                <h4>Liquidity Pool</h4>
-                <p>10% of fees strengthen the trading pool. Higher liquidity helps support larger buys and sells with reduced price impact.</p>
-                <a href="#" target="_blank">View Liquidity Pool →</a>
             </div>
         </div>
 
