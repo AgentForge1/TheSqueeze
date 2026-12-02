@@ -165,17 +165,12 @@
         }
         .holder-item:hover { background: var(--panel); }
         .holder-item.qualified { border-left: 2px solid var(--green); }
-        .holder-item.not-qualified { border-left: 2px solid var(--red); opacity: 0.5; }
         
         .rank { color: var(--grey); }
         .wallet { color: var(--white); font-family: 'Inter', monospace; }
         .score { color: var(--green); font-weight: 700; text-align: right; }
-        .status { text-align: right; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-        .status.yes { color: var(--green); }
-        .status.no { color: var(--red); }
-        .movement { text-align: right; font-size: 0.75rem; font-weight: 700; }
-        .movement.up { color: var(--green); }
-        .movement.down { color: var(--red); }
+        .status { text-align: right; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green); }
+        .movement { text-align: right; font-size: 0.75rem; font-weight: 700; color: var(--green); }
 
         /* SIDEBAR */
         .sidebar-box { background: var(--panel); border: 1px solid var(--border); padding: 25px; margin-bottom: 20px; }
@@ -194,39 +189,27 @@
 
         .winner-box ol { padding-left: 20px; font-size: 0.85rem; color: var(--grey); line-height: 1.8; margin-bottom: 15px;}
         .winner-box ol li strong { color: var(--white); }
-        
-        .coming-soon {
-            display: inline-block; background: rgba(255, 184, 0, 0.1); color: var(--gold);
-            padding: 5px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-top: 10px;
-        }
 
-        /* ROUND LIFECYCLE & ECONOMICS */
+        /* ROUND LIFECYCLE (Now inside sidebar) */
+        .lifecycle-box {
+            background: var(--bg); border: 1px solid var(--border); padding: 20px; text-align: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .lifecycle-box h4 { font-size: 0.75rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; }
+        .flow-step { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; color: var(--white); font-weight: 600; margin-bottom: 5px; }
+        .flow-arrow { color: var(--grey); font-size: 1rem; margin-bottom: 5px; }
+        .flow-end { color: var(--green); font-family: 'Space Grotesk', sans-serif; font-size: 0.95rem; font-weight: 700; margin-top: 5px; }
+
+        /* PROTOCOL ECONOMICS */
         .economics-section {
             background: var(--panel); border: 1px solid var(--border); padding: 40px; margin-bottom: 60px;
         }
-        .economics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .economics-grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
         .economics-text h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 20px; }
         .economics-text p { font-size: 0.9rem; color: var(--grey); line-height: 1.8; margin-bottom: 20px; }
         .econ-list { list-style: none; }
         .econ-list li { margin-bottom: 15px; font-size: 0.9rem; color: var(--grey); display: flex; gap: 15px; }
         .econ-list li strong { color: var(--white); display: block; margin-bottom: 2px; }
-        
-        .flow-box {
-            background: var(--bg); border: 1px solid var(--border); padding: 25px; text-align: center;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-        }
-        .flow-box h4 { font-size: 0.8rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
-        .flow-step { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: var(--white); font-weight: 600; margin-bottom: 5px; }
-        .flow-arrow { color: var(--grey); font-size: 1.2rem; margin-bottom: 5px; }
-        .flow-end { color: var(--green); font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; margin-top: 10px; }
-
-        /* PREVIOUS WINNERS */
-        .previous-winners { margin-bottom: 60px; }
-        .winners-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .winner-card { background: var(--panel); border: 1px solid var(--border); padding: 20px; }
-        .winner-card h4 { font-size: 0.75rem; color: var(--grey); text-transform: uppercase; margin-bottom: 10px; }
-        .winner-card .address { font-family: 'Inter', monospace; font-size: 1rem; color: var(--white); margin-bottom: 5px; }
-        .winner-card .amount { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--gold); font-weight: 700; }
 
         /* FEE SPLIT */
         .fee-container { margin-bottom: 60px; }
@@ -283,7 +266,6 @@
             .how-it-works { grid-template-columns: 1fr 1fr; }
             .data-grid { grid-template-columns: 1fr; }
             .on-chain-grid { grid-template-columns: 1fr; }
-            .winners-grid { grid-template-columns: 1fr; }
             .fee-legend { grid-template-columns: 1fr; } 
             .hero h1 { font-size: 3.5rem; }
             .ending-phase { flex-direction: column; align-items: flex-start; gap: 15px; }
@@ -418,6 +400,7 @@
                     </ul>
                 </div>
 
+                <!-- WINNER SELECTION & LIFECYCLE MOVED HERE -->
                 <div class="sidebar-box winner-box">
                     <h3>Winner Selection</h3>
                     <ol>
@@ -426,7 +409,17 @@
                         <li><strong>Random Number</strong> generated via Block Hash.</li>
                         <li><strong>One Wallet Wins</strong> automatically.</li>
                     </ol>
-                    <span class="coming-soon">Mechanism Coming Soon</span>
+
+                    <div class="lifecycle-box" style="margin-top: 20px;">
+                        <h4>Round Lifecycle</h4>
+                        <div class="flow-step">Snapshot Taken</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">Winner Paid</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-step">Leaderboard Continues</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-end">Next Jackpot Begins</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -444,7 +437,7 @@
             </div>
         </div>
 
-        <!-- PROTOCOL ECONOMICS & LIFECYCLE -->
+        <!-- PROTOCOL ECONOMICS -->
         <div class="economics-section">
             <div class="section-title">Why The Squeeze Works</div>
             <div class="economics-grid">
@@ -455,40 +448,6 @@
                         <li><strong>20% → Creator Reward</strong> Funds the creator of the protocol. No presale, no team allocation, no hidden wallets. The creator earns only when the protocol is used.</li>
                         <li><strong>10% → Buyback & Burn</strong> Permanently reduces the circulating supply.</li>
                     </ul>
-                </div>
-                <div class="flow-box">
-                    <h4>Round Lifecycle</h4>
-                    <div class="flow-step">Round Ends (Snapshot)</div>
-                    <div class="flow-arrow">↓</div>
-                    <div class="flow-step">Winner Paid Automatically</div>
-                    <div class="flow-arrow">↓</div>
-                    <div class="flow-step">Leaderboard Continues</div>
-                    <div class="flow-arrow">↓</div>
-                    <div class="flow-step">New Jackpot Begins</div>
-                    <div class="flow-arrow">↓</div>
-                    <div class="flow-end">Next Snapshot Next Week</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- PREVIOUS WINNERS -->
-        <div class="previous-winners">
-            <div class="section-title">Previous Winners</div>
-            <div class="winners-grid">
-                <div class="winner-card">
-                    <h4>Round 3</h4>
-                    <div class="address">0x9912...bca1</div>
-                    <div class="amount">$4,811</div>
-                </div>
-                <div class="winner-card">
-                    <h4>Round 2</h4>
-                    <div class="address">0x6754...dfg2</div>
-                    <div class="amount">$2,980</div>
-                </div>
-                <div class="winner-card">
-                    <h4>Round 1</h4>
-                    <div class="address">0x1234...abcd</div>
-                    <div class="amount">$1,432</div>
                 </div>
             </div>
         </div>
