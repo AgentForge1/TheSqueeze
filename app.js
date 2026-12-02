@@ -8,23 +8,35 @@ const IGNORED_ADDRESSES = [
 ];
 
 // --- V1 SCORE ENGINE ---
-// Later, you can change this to: return holder.balance * holder.daysHeld;
 function calculateScore(holder) {
     return holder.balance;
 }
 
-let globalHolders = []; // Store this so the search function can use it
+let globalHolders = []; 
 
 async function fetchDashboard() {
     try {
-        // 1. Fetch Token Data (For Holder Count)
+        // 1. Fetch Token Data (Market Cap, Volume, Holders)
         const tokenRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}`);
         const tokenData = await tokenRes.json();
         
-        if (tokenData && tokenData.holders) {
+        if (tokenData) {
+            // Update the 4 stat boxes at the top
             const statItems = document.querySelectorAll('.stat-item p');
             if (statItems.length >= 4) {
-                statItems[3].innerText = tokenData.holders.toLocaleString();
+                // 1. Market Cap
+                const mcap = tokenData.marketCapUsd ? Number(tokenData.marketCapUsd) : 0;
+                statItems[0].innerText = `$${mcap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+                
+                // 2. 24h Volume
+                const vol = tokenData.volume24hUsd ? Number(tokenData.volume24hUsd) : 0;
+                statItems[1].innerText = `$${vol.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+                
+                // 3. Live Holders
+                statItems[2].innerText = tokenData.holders ? tokenData.holders.toLocaleString() : "0";
+
+                // 4. Total Burned (Placeholder for now, as API doesn't easily expose it yet)
+                statItems[3].innerText = "14.3M"; 
             }
         }
 
@@ -32,11 +44,9 @@ async function fetchDashboard() {
         const holdersRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=100`);
         const holdersData = await holdersRes.json();
 
-        // 3. Process Data (Fixed the BigInt issue)
+        // 3. Process Data
         globalHolders = holdersData.holders.map((holder) => {
-            // Convert string to number safely and divide by 18 decimals
             const readableBalance = parseFloat(holder.balance) / 1e18;
-            
             return {
                 address: holder.address, 
                 balance: readableBalance
@@ -46,7 +56,7 @@ async function fetchDashboard() {
             return !IGNORED_ADDRESSES.includes(holder.address.toLowerCase());
         });
 
-        // Apply the Score Engine
+        // Apply Score Engine
         globalHolders.forEach(holder => {
             holder.score = calculateScore(holder);
         });
@@ -118,7 +128,6 @@ window.searchWallet = function() {
 
     resultDiv.innerHTML = "Searching...";
 
-    // Find the wallet in our stored global list
     const walletIndex = globalHolders.findIndex(h => h.address.toLowerCase() === input);
 
     if (walletIndex === -1) {
@@ -130,14 +139,12 @@ window.searchWallet = function() {
     const rank = walletIndex + 1;
     const currentScore = wallet.score;
     
-    // Get the cutoff score (Rank 20)
     let pointsNeeded = 0;
     if (rank > 20 && globalHolders.length >= 20) {
         const cutoff = globalHolders[19].score;
         pointsNeeded = cutoff - currentScore;
     }
 
-    // Build the result HTML
     let html = `
         <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
             <span style="color: var(--grey);">Your Rank:</span>
