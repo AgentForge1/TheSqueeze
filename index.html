@@ -294,7 +294,7 @@
                 <div class="big-value gold" id="jackpot">$8,450.00</div>
                 <div class="under-jackpot">
                     <div class="burned-stat">Total Burned: <strong>14,300,000 SQZ</strong></div>
-                    <div class="winner-takes-all">Winner Takes 70% of Jackpot</div>
+                    <div class="winner-takes-all">Winner Takes 80%. Top 20 Share 20%.</div>
                 </div>
             </div>
             <div class="big-card">
@@ -313,19 +313,19 @@
         <div class="protocol-stats">
             <div class="stat-item">
                 <h4>Market Cap</h4>
-                <p>Loading...</p>
+                <p id="marketCapValue">Loading...</p>
             </div>
             <div class="stat-item">
                 <h4>24h Volume</h4>
-                <p>Loading...</p>
+                <p id="volumeValue">Loading...</p>
             </div>
             <div class="stat-item">
                 <h4>Live Holders</h4>
-                <p>Loading...</p>
+                <p id="holdersValue">Loading...</p>
             </div>
             <div class="stat-item">
                 <h4>Total Burned</h4>
-                <p>14.3M</p>
+                <p id="burnedValue">14.3M</p>
             </div>
         </div>
 
@@ -400,7 +400,7 @@
                     </ul>
                 </div>
 
-                <!-- WINNER SELECTION & LIFECYCLE MOVED HERE -->
+                <!-- WINNER SELECTION & LIFECYCLE -->
                 <div class="sidebar-box winner-box">
                     <h3>Winner Selection</h3>
                     <ol>
@@ -414,9 +414,9 @@
                         <h4>Round Lifecycle</h4>
                         <div class="flow-step">Snapshot Taken</div>
                         <div class="flow-arrow">↓</div>
-                        <div class="flow-step">Winner Paid</div>
+                        <div class="flow-step">Winner Paid 80%</div>
                         <div class="flow-arrow">↓</div>
-                        <div class="flow-step">Leaderboard Continues</div>
+                        <div class="flow-step">Top 20 Share 20%</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-end">Next Jackpot Begins</div>
                     </div>
@@ -431,143 +431,3 @@
                 <p>When the clock hits <strong>5 minutes</strong>, every buy adds <strong>+1 second</strong>.</p>
                 <p>When the clock hits <strong>60 seconds</strong>, every buy adds <strong>+2 seconds</strong>.</p>
             </div>
-            <div style="text-align: right;">
-                <p>Max Extension:</p>
-                <strong style="font-size: 1.2rem; color: var(--red);">30 MINUTES</strong>
-            </div>
-        </div>
-
-        <!-- PROTOCOL ECONOMICS -->
-        <div class="economics-section">
-            <div class="section-title">Why The Squeeze Works</div>
-            <div class="economics-grid">
-                <div class="economics-text">
-                    <h3>Every transaction distributes fees into three protocol destinations.</h3>
-                    <ul class="econ-list">
-                        <li><strong>70% → Weekly Jackpot</strong> Rewards the community and creates the prize.</li>
-                        <li><strong>20% → Creator Reward</strong> Funds the creator of the protocol. No presale, no team allocation, no hidden wallets. The creator earns only when the protocol is used.</li>
-                        <li><strong>10% → Buyback & Burn</strong> Permanently reduces the circulating supply.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- FEE SPLIT -->
-        <div class="fee-container">
-            <div class="section-title">Fee Distribution</div>
-            <div class="fee-bar">
-                <div class="fee-seg jackpot"></div>
-                <div class="fee-seg creator"></div>
-                <div class="fee-seg burn"></div>
-            </div>
-            
-            <div class="fee-legend">
-                <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--gold)"></div> 70%</div>
-                    <div class="legend-desc">Weekly Jackpot</div>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--green)"></div> 20%</div>
-                    <div class="legend-desc">Creator Reward</div>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 10%</div>
-                    <div class="legend-desc">Buyback & Burn</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ON-CHAIN EXPLAINER CARDS -->
-        <div class="section-title">On-Chain Transparency</div>
-        <div class="on-chain-grid">
-            <div class="explainer-card jackpot-card">
-                <h4>Jackpot Vault</h4>
-                <p>70% of all protocol fees are sent here. At the end of each round, the entire jackpot is paid automatically to the winning wallet.</p>
-                <a href="#" target="_blank">View Jackpot Vault →</a>
-            </div>
-            
-            <div class="explainer-card creator-card">
-                <h4>Creator Vault</h4>
-                <p>20% of protocol fees are allocated to the creator of The Squeeze. The balance is visible on-chain. The creator earns only when the protocol is used.</p>
-                <a href="#" target="_blank">View Creator Vault →</a>
-            </div>
-
-            <div class="explainer-card">
-                <h4>Burn Wallet</h4>
-                <p>10% of fees are used to buy $SQZ from the open market. Purchased tokens are sent here and permanently removed from circulation.</p>
-                <a href="#" target="_blank">View Burn Wallet →</a>
-            </div>
-        </div>
-
-        <!-- LEGAL -->
-        <details class="legal">
-            <summary class="legal-summary">Legal & Disclaimer</summary>
-            <div class="legal-content">
-                <p>The Squeeze is an on-chain participation game. It is not a security, financial instrument, or investment product.</p>
-                <p>Participation may not be legal in all jurisdictions. Users are responsible for complying with their local laws and regulations before interacting with the protocol. Do not participate with funds you cannot afford to lose.</p>
-                <p><strong>100% of wallet balances, leaderboards, winner selection, vault balances, and burns are publicly verifiable on-chain.</strong> The creator of the protocol does not guarantee any specific outcome or return.</p>
-            </div>
-        </details>
-
-        <footer>
-            <p>© 2026 The Squeeze Experiment. Built on Elysium.</p>
-        </footer>
-    </div>
-
-    <script>
-        // --- THEME TOGGLE LOGIC ---
-        const themeToggle = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        const themeText = document.getElementById('themeText');
-        const body = document.body;
-
-        const currentTheme = localStorage.getItem('theme');
-        if (currentTheme === 'light') {
-            body.classList.add('light-mode');
-            themeIcon.innerText = '🌙';
-            themeText.innerText = 'Dark Mode';
-        }
-
-        themeToggle.addEventListener('click', () => {
-            body.classList.toggle('light-mode');
-            
-            if (body.classList.contains('light-mode')) {
-                themeIcon.innerText = '🌙';
-                themeText.innerText = 'Dark Mode';
-                localStorage.setItem('theme', 'light');
-            } else {
-                themeIcon.innerText = '☀️';
-                themeText.innerText = 'Light Mode';
-                localStorage.setItem('theme', 'dark');
-            }
-        });
-
-        // --- COUNTDOWN TIMER LOGIC ---
-        const endDate = new Date();
-        endDate.setDate(endDate.getDate() + 7); 
-
-        function updateTimer() {
-            const now = new Date();
-            let diff = endDate - now;
-
-            if (diff <= 0) {
-                document.getElementById('timer').innerText = "SNAPSHOT TAKEN";
-                return;
-            }
-
-            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const m = Math.floor((diff / 1000 / 60) % 60);
-            const s = Math.floor((diff / 1000) % 60);
-
-            document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s`;
-        }
-
-        setInterval(updateTimer, 1000);
-        updateTimer();
-    </script>
-
-    <!-- THIS CONNECTS YOUR APP.JS ENGINE -->
-    <script src="app.js"></script>
-</body>
-</html>
