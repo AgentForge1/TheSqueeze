@@ -7,6 +7,7 @@ const IGNORED_ADDRESSES = [
     "0x000000000000000000000000000000000000dead"
 ];
 
+// --- V1 SCORE ENGINE ---
 function calculateScore(holder) {
     return holder.balance;
 }
@@ -15,26 +16,29 @@ let globalHolders = [];
 
 async function fetchDashboard() {
     try {
+        // 1. Fetch Token Data
         const tokenRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}`);
         const tokenData = await tokenRes.json();
         
         if (tokenData) {
-            const statItems = document.querySelectorAll('.stat-item p');
-            if (statItems.length >= 4) {
-                const mcap = tokenData.marketCapUsd ? Number(tokenData.marketCapUsd) : 0;
-                statItems[0].innerText = `$${mcap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-                
-                const vol = tokenData.volume24hUsd ? Number(tokenData.volume24hUsd) : 0;
-                statItems[1].innerText = `$${vol.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-                
-                statItems[2].innerText = tokenData.holders ? tokenData.holders.toLocaleString() : "0";
-                statItems[3].innerText = "14.3M"; 
-            }
+            const mcap = tokenData.marketCapUsd ? Number(tokenData.marketCapUsd) : 0;
+            document.getElementById("marketCapValue").innerText = `$${mcap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+            
+            const vol = tokenData.volume24hUsd ? Number(tokenData.volume24hUsd) : 0;
+            document.getElementById("volumeValue").innerText = `$${vol.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+            
+            const holdersCount = tokenData.holders ? Number(tokenData.holders) : 0;
+            document.getElementById("holdersValue").innerText = holdersCount.toLocaleString();
+            
+            // Placeholder until API exposes burned amount
+            document.getElementById("burnedValue").innerText = "14.3M"; 
         }
 
+        // 2. Fetch Leaderboard Data
         const holdersRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=100`);
         const holdersData = await holdersRes.json();
 
+        // 3. Process Data
         globalHolders = holdersData.holders.map((holder) => {
             const readableBalance = parseFloat(holder.balance) / 1e18;
             return { address: holder.address, balance: readableBalance };
@@ -53,6 +57,7 @@ async function fetchDashboard() {
         
         renderLeaderboard(top20);
 
+        // 4. Update Cutoffs
         if (top20.length > 0) {
             const cutoffScore = top20[top20.length - 1].score;
             const formattedCutoff = cutoffScore.toLocaleString('en-US', { maximumFractionDigits: 0 });
