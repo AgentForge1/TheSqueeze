@@ -7,20 +7,37 @@ const IGNORED_ADDRESSES = [
     "0x000000000000000000000000000000000000dead"
 ];
 
-async function fetchLeaderboard() {
-    try {
-        // Fetch top 100 holders so we have enough after filtering
-        const url = `${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=100`; 
-        const response = await fetch(url);
-        
-        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-        
-        const data = await response.json();
+// --- V1 SCORE ENGINE ---
+// Right now, score is just the balance.
+// Later, you can change this to: return holder.balance * holder.daysHeld;
+function calculateScore(holder) {
+    return holder.balance;
+}
 
-        // 1. Map, format decimals, and filter ignored addresses
-        let validHolders = data.holders.map((holder) => {
+async function fetchDashboard() {
+    try {
+        // 1. Fetch Token Data (For Market Cap & Holder Count)
+        const tokenRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}`);
+        const tokenData = await tokenRes.json();
+        
+        // Update the Protocol Stats Strip
+        if (tokenData) {
+            // Find the stat items in HTML and update them
+            const statItems = document.querySelectorAll('.stat-item p');
+            if (statItems.length >= 4) {
+                // Assuming order: Rounds, Total Paid, Total Burned, Active Wallets
+                // We update the last one to be "Live Holders"
+                statItems[3].innerText = tokenData.holders ? tokenData.holders.toLocaleString() : "0";
+            }
+        }
+
+        // 2. Fetch Leaderboard Data
+        const holdersRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=100`);
+        const holdersData = await holdersRes.json();
+
+        // 3. Process Data
+        let validHolders = holdersData.holders.map((holder) => {
             let readableBalance = 0;
-            // Safely convert massive 18-decimal string
             if (holder.balance && holder.balance.length > 18) {
                 readableBalance = Number(holder.balance.slice(0, -18));
             }
@@ -33,35 +50,33 @@ async function fetchLeaderboard() {
             return !IGNORED_ADDRESSES.includes(holder.address.toLowerCase());
         });
 
-        // 2. Sort highest to lowest
-        validHolders.sort((a, b) => b.balance - a.balance);
+        // Apply the Score Engine
+        validHolders.forEach(holder => {
+            holder.score = calculateScore(holder);
+        });
+
+        // Sort by Score
+        validHolders.sort((a, b) => b.score - a.score);
         
-        // 3. Keep only the Top 20
         const top20 = validHolders.slice(0, 20);
         
-        // 4. Render the list to the HTML
+        // 4. Render Leaderboard
         renderLeaderboard(top20);
 
-        // 5. Update the Cutoff numbers on the page
+        // 5. Update Cutoff Numbers
         if (top20.length > 0) {
-            const cutoffScore = top20[top20.length - 1].balance; // The balance of Rank #20
-            const formattedCutoff = cutoffScore.toLocaleString('en-US');
+            const cutoffScore = top20[top20.length - 1].score;
+            const formattedCutoff = cutoffScore.toLocaleString('en-US', { maximumFractionDigits: 0 });
             
-            // Update big green box
             const topCutoffEl = document.getElementById('cutoff');
             if (topCutoffEl) topCutoffEl.innerText = formattedCutoff;
 
-            // Update sidebar green box
             const sideCutoffEl = document.getElementById('sidebarCutoff');
             if (sideCutoffEl) sideCutoffEl.innerText = formattedCutoff;
         }
 
     } catch (error) {
-        console.error("Error fetching leaderboard:", error);
-        const container = document.querySelector('.holder-list');
-        if (container) {
-            container.innerHTML = `<div style="color: var(--red); padding: 20px;">Failed to load live data. Check console.</div>`;
-        }
+        console.error("Error fetching dashboard data:", error);
     }
 }
 
@@ -78,10 +93,9 @@ function renderLeaderboard(holders) {
 
     holders.forEach((holder, index) => {
         const shortWallet = `${holder.address.slice(0, 6)}...${holder.address.slice(-4)}`;
-        const formattedScore = holder.balance.toLocaleString('en-US');
+        const formattedScore = holder.score.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
         const row = document.createElement('div');
-        // All items in this list are Top 20, so they are all "qualified"
         row.className = `holder-item qualified`;
         
         row.innerHTML = `
@@ -96,5 +110,10 @@ function renderLeaderboard(holders) {
     });
 }
 
-// Run the engine
-fetchLeaderboard();
+// --- INITIALIZATION & LOOP ---
+
+// 1. Run immediately on page load
+fetchDashboard();
+
+// 2. Refresh every 60 seconds so the site stays "Live"
+setInterval(fetchDashboard, 60000);
