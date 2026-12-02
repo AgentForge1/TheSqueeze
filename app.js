@@ -8,26 +8,23 @@ const IGNORED_ADDRESSES = [
 ];
 
 // --- V1 SCORE ENGINE ---
-// Right now, score is just the balance.
 // Later, you can change this to: return holder.balance * holder.daysHeld;
 function calculateScore(holder) {
     return holder.balance;
 }
 
+let globalHolders = []; // Store this so the search function can use it
+
 async function fetchDashboard() {
     try {
-        // 1. Fetch Token Data (For Market Cap & Holder Count)
+        // 1. Fetch Token Data (For Holder Count)
         const tokenRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}`);
         const tokenData = await tokenRes.json();
         
-        // Update the Protocol Stats Strip
-        if (tokenData) {
-            // Find the stat items in HTML and update them
+        if (tokenData && tokenData.holders) {
             const statItems = document.querySelectorAll('.stat-item p');
             if (statItems.length >= 4) {
-                // Assuming order: Rounds, Total Paid, Total Burned, Active Wallets
-                // We update the last one to be "Live Holders"
-                statItems[3].innerText = tokenData.holders ? tokenData.holders.toLocaleString() : "0";
+                statItems[3].innerText = tokenData.holders.toLocaleString();
             }
         }
 
@@ -35,12 +32,11 @@ async function fetchDashboard() {
         const holdersRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=100`);
         const holdersData = await holdersRes.json();
 
-        // 3. Process Data
-        let validHolders = holdersData.holders.map((holder) => {
-            let readableBalance = 0;
-            if (holder.balance && holder.balance.length > 18) {
-                readableBalance = Number(holder.balance.slice(0, -18));
-            }
+        // 3. Process Data (Fixed the BigInt issue)
+        globalHolders = holdersData.holders.map((holder) => {
+            // Convert string to number safely and divide by 18 decimals
+            const readableBalance = parseFloat(holder.balance) / 1e18;
+            
             return {
                 address: holder.address, 
                 balance: readableBalance
@@ -51,14 +47,14 @@ async function fetchDashboard() {
         });
 
         // Apply the Score Engine
-        validHolders.forEach(holder => {
+        globalHolders.forEach(holder => {
             holder.score = calculateScore(holder);
         });
 
         // Sort by Score
-        validHolders.sort((a, b) => b.score - a.score);
+        globalHolders.sort((a, b) => b.score - a.score);
         
-        const top20 = validHolders.slice(0, 20);
+        const top20 = globalHolders.slice(0, 20);
         
         // 4. Render Leaderboard
         renderLeaderboard(top20);
@@ -110,10 +106,70 @@ function renderLeaderboard(holders) {
     });
 }
 
-// --- INITIALIZATION & LOOP ---
+// --- WALLET SEARCH ENGINE ---
+window.searchWallet = function() {
+    const input = document.getElementById('walletInput').value.trim().toLowerCase();
+    const resultDiv = document.getElementById('walletResult');
+    
+    if (!input) {
+        resultDiv.innerHTML = "Please enter a wallet address.";
+        return;
+    }
 
-// 1. Run immediately on page load
+    resultDiv.innerHTML = "Searching...";
+
+    // Find the wallet in our stored global list
+    const walletIndex = globalHolders.findIndex(h => h.address.toLowerCase() === input);
+
+    if (walletIndex === -1) {
+        resultDiv.innerHTML = `<span style="color: var(--red);">Wallet not found in top 100. Buy more tokens to rank up!</span>`;
+        return;
+    }
+
+    const wallet = globalHolders[walletIndex];
+    const rank = walletIndex + 1;
+    const currentScore = wallet.score;
+    
+    // Get the cutoff score (Rank 20)
+    let pointsNeeded = 0;
+    if (rank > 20 && globalHolders.length >= 20) {
+        const cutoff = globalHolders[19].score;
+        pointsNeeded = cutoff - currentScore;
+    }
+
+    // Build the result HTML
+    let html = `
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span style="color: var(--grey);">Your Rank:</span>
+            <strong style="color: var(--white);">#${rank}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span style="color: var(--grey);">Current Score:</span>
+            <strong style="color: var(--green);">${currentScore.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+        </div>
+    `;
+
+    if (rank <= 20) {
+        html += `
+            <div style="margin-top: 15px; padding: 10px; background: rgba(0,255,170,0.1); border: 1px solid var(--green); color: var(--green); text-align: center; font-weight: bold;">
+                QUALIFIED
+            </div>
+        `;
+    } else {
+        html += `
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <span style="color: var(--grey);">Points Needed:</span>
+                <strong style="color: var(--red);">${pointsNeeded.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+            </div>
+            <div style="padding: 10px; background: rgba(255,51,102,0.1); border: 1px solid var(--red); color: var(--red); text-align: center; font-weight: bold;">
+                NOT QUALIFIED
+            </div>
+        `;
+    }
+
+    resultDiv.innerHTML = html;
+};
+
+// --- INITIALIZATION ---
 fetchDashboard();
-
-// 2. Refresh every 60 seconds so the site stays "Live"
 setInterval(fetchDashboard, 60000);
