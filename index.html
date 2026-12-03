@@ -11,7 +11,6 @@
     
     <style>
         :root {
-            /* Swapped harsh black for a deep, rich navy/slate */
             --bg: #0b0e14; 
             --panel: #12161f;
             --border: #1f2430;
@@ -61,7 +60,7 @@
         }
         .theme-toggle:hover { border-color: var(--grey); }
 
-        /* HERO SECTION WITH FADE-IN */
+        /* HERO SECTION */
         .hero { text-align: center; margin-bottom: 60px; animation: fadeInDown 1s ease-out; }
         .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 5rem; font-weight: 700; letter-spacing: -3px; line-height: 1; margin-bottom: 15px; }
         .hero h1 span { color: var(--gold); }
@@ -72,7 +71,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* THE NEW "HOW IT WORKS" SECTION */
+        /* HOW IT WORKS SECTION */
         .how-it-works-section {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -108,7 +107,6 @@
             animation: slideInRight 0.8s ease-out forwards;
         }
         
-        /* Stagger the animations for each step */
         .step:nth-child(1) { animation-delay: 0.2s; }
         .step:nth-child(2) { animation-delay: 0.4s; }
         .step:nth-child(3) { animation-delay: 0.6s; }
@@ -153,6 +151,23 @@
         .burned-stat { font-size: 0.85rem; color: var(--grey); font-family: 'Space Grotesk', sans-serif; }
         .burned-stat strong { color: var(--red); font-size: 1rem; }
         .winner-takes-all { font-size: 0.85rem; color: var(--white); font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* NEW: MASSIVE SCORE CALLOUT */
+        .score-callout {
+            background: rgba(0, 255, 170, 0.05);
+            border: 1px solid var(--green);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .score-callout .left h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--green); margin-bottom: 5px; }
+        .score-callout .left p { color: var(--grey); font-size: 0.9rem; }
+        .score-callout .right { text-align: right; font-family: 'Space Grotesk', sans-serif; }
+        .score-callout .right p { font-size: 1.1rem; color: var(--white); font-weight: 600; }
+        .score-callout .right p span { color: var(--green); }
 
         /* ACTION BUTTON */
         .btn-buy {
@@ -283,15 +298,14 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .legend-desc { font-size: 0.85rem; color: var(--grey); }
 
-        /* ENDING PHASE ALERT */
-        .ending-phase {
-            border: 1px solid var(--red); background: rgba(255, 51, 102, 0.05); padding: 25px; margin-bottom: 60px;
-            display: flex; justify-content: space-between; align-items: center; border-radius: 8px;
-        }
-        body.light-mode .ending-phase { background: rgba(220, 38, 38, 0.05); }
-        .ending-phase h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--red); margin-bottom: 5px; }
-        .ending-phase p { font-size: 0.9rem; color: var(--grey); }
-        .ending-phase strong { color: var(--white); }
+        /* FAQ */
+        .faq-section { margin-bottom: 60px; }
+        .faq-item { border-bottom: 1px solid var(--border); padding: 15px 0; }
+        .faq-item summary { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; color: var(--white); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: '+'; color: var(--grey); font-size: 1.2rem; }
+        .faq-item[open] summary::after { content: '-'; }
+        .faq-content { padding-top: 15px; font-size: 0.9rem; color: var(--grey); line-height: 1.8; }
 
         /* LEGAL */
         details.legal { border-top: 1px solid var(--border); padding-top: 20px; margin-bottom: 40px; }
@@ -310,7 +324,8 @@
             .data-grid { grid-template-columns: 1fr; }
             .fee-legend { grid-template-columns: 1fr; } 
             .hero h1 { font-size: 3.5rem; }
-            .ending-phase { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .score-callout { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .score-callout .right { text-align: left; }
             .economics-grid { grid-template-columns: 1fr; }
         }
     </style>
@@ -329,13 +344,13 @@
             <p>Buy. Hold. Qualify. Win.</p>
         </div>
 
-        <!-- NEW: Massive Visual "How It Works" Section -->
+        <!-- HOW IT WORKS -->
         <div class="how-it-works-section">
             <h2>How It Works</h2>
             <div class="steps-grid">
                 <div class="step">
                     <div class="step-num">01</div>
-                    <p>Buy & Hold <span>Every trade funds the jackpot.</span></p>
+                    <p>Buy & Hold SQZ <span>Your balance becomes your score.</span></p>
                 </div>
                 <div class="step">
                     <div class="step-num">02</div>
@@ -352,6 +367,18 @@
             </div>
         </div>
 
+        <!-- MASSIVE SCORE CALLOUT -->
+        <div class="score-callout">
+            <div class="left">
+                <h3>Score = Tokens Held</h3>
+                <p>Your score is your current $SQZ balance. It updates in real-time.</p>
+            </div>
+            <div class="right">
+                <p>Hold 10,000 SQZ = <span>Score 10,000</span></p>
+                <p>Hold 25,000 SQZ = <span>Score 25,000</span></p>
+            </div>
+        </div>
+
         <!-- THE BIG THREE (Dashboard) -->
         <div class="big-three">
             <div class="big-card">
@@ -359,7 +386,7 @@
                 <div class="big-value gold" id="jackpot">$8,450.00</div>
                 <div class="under-jackpot">
                     <div class="burned-stat">Total Burned: <strong>14,300,000 SQZ</strong></div>
-                    <div class="winner-takes-all">Top 20 Qualify. Winner Takes 80%. Top 19 Share 20%.</div>
+                    <div class="winner-takes-all">Top 20 Qualify. Winner Takes 80%. Ranks 2-20 Share 20%.</div>
                 </div>
             </div>
             <div class="big-card">
@@ -451,7 +478,7 @@
                     <ol>
                         <li><strong>Snapshot Taken</strong> at round end.</li>
                         <li><strong>Top 20 Qualify</strong> based on score.</li>
-                        <li><strong>Random Number</strong> generated via Block Hash.</li>
+                        <li><strong>Random Number</strong> generated via on-chain randomness.</li>
                         <li><strong>One Wallet Wins</strong> automatically.</li>
                     </ol>
 
@@ -461,24 +488,11 @@
                         <div class="flow-arrow">↓</div>
                         <div class="flow-step">Winner Paid 80%</div>
                         <div class="flow-arrow">↓</div>
-                        <div class="flow-step">Top 19 Share 20%</div>
+                        <div class="flow-step">Ranks 2-20 Share 20%</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-end">Next Jackpot Begins</div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- ENDING PHASE ALERT -->
-        <div class="ending-phase">
-            <div>
-                <h3>Ending Phase Mechanics</h3>
-                <p>When the clock hits <strong>5 minutes</strong>, every buy adds <strong>+1 second</strong>.</p>
-                <p>When the clock hits <strong>60 seconds</strong>, every buy adds <strong>+2 seconds</strong>.</p>
-            </div>
-            <div style="text-align: right;">
-                <p>Max Extension:</p>
-                <strong style="font-size: 1.2rem; color: var(--red);">30 MINUTES</strong>
             </div>
         </div>
 
@@ -497,8 +511,8 @@
                     <h3 style="margin-top: 40px;">Jackpot Distribution</h3>
                     <p>At the weekly snapshot, the Top 20 wallets on the leaderboard qualify.</p>
                     <ul class="econ-list">
-                        <li><strong>Winner (1st Place)</strong> Receives 80% of the jackpot.</li>
-                        <li><strong>Top 20 Qualifiers</strong> Share the remaining 20% of the jackpot equally.</li>
+                        <li><strong>Winner (Rank 1)</strong> Receives 80% of the jackpot.</li>
+                        <li><strong>Ranks 2 through 20</strong> Share the remaining 20% of the jackpot equally.</li>
                     </ul>
                 </div>
             </div>
@@ -527,6 +541,32 @@
                     <div class="legend-desc">Buy & Burn</div>
                 </div>
             </div>
+        </div>
+
+        <!-- FAQ (Ending Phase) -->
+        <div class="faq-section">
+            <div class="section-title">FAQ</div>
+            
+            <details class="faq-item">
+                <summary>What happens in the final 5 minutes?</summary>
+                <div class="faq-content">
+                    <p>When the clock hits 5 minutes, every buy adds +1 second to the timer. This ensures bots cannot snipe the final second.</p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>What happens in the final 60 seconds?</summary>
+                <div class="faq-content">
+                    <p>When the clock hits 60 seconds, every buy adds +2 seconds instead of +1. This makes the final minute a fast-paced bidding war.</p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary>Is there a maximum extension time?</summary>
+                <div class="faq-content">
+                    <p>Yes. The game can only be extended by a maximum of 30 minutes in total. This prevents infinite loops.</p>
+                </div>
+            </details>
         </div>
 
         <!-- LEGAL -->
