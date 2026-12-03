@@ -62,10 +62,34 @@
         .theme-toggle:hover { border-color: var(--grey); }
 
         /* HERO SECTION */
-        .hero { text-align: center; margin-bottom: 50px; }
+        .hero { text-align: center; margin-bottom: 40px; }
         .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 5rem; font-weight: 700; letter-spacing: -3px; line-height: 1; margin-bottom: 15px; }
         .hero h1 span { color: var(--gold); }
         .hero p { font-size: 1.2rem; color: var(--white); text-transform: uppercase; letter-spacing: 4px; font-weight: 600; opacity: 0.8; }
+
+        /* ANIMATED HOW IT WORKS (Now at the top) */
+        .how-it-works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 50px; }
+        .step { 
+            border-left: 2px solid var(--border); padding-left: 20px;
+            transition: all 0.3s ease;
+            animation: pulse-border 4s infinite alternate;
+        }
+        
+        /* Stagger the animations */
+        .step:nth-child(1) { animation-delay: 0s; }
+        .step:nth-child(2) { animation-delay: 1s; }
+        .step:nth-child(3) { animation-delay: 2s; }
+        .step:nth-child(4) { animation-delay: 3s; }
+
+        @keyframes pulse-border {
+            0% { border-left-color: var(--border); }
+            50% { border-left-color: var(--gold); transform: translateY(-2px); }
+            100% { border-left-color: var(--border); transform: translateY(0); }
+        }
+
+        .step-num { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: var(--gold); margin-bottom: 10px; font-weight: 700; }
+        .step p { font-size: 1rem; color: var(--white); line-height: 1.5; font-weight: 600; }
+        .step p span { display: block; color: var(--grey); font-size: 0.85rem; font-weight: 400; margin-top: 5px; }
 
         /* THE BIG THREE (Dashboard) */
         .big-three {
@@ -142,13 +166,6 @@
             margin-top: 5px;
         }
 
-        /* HOW IT WORKS */
-        .how-it-works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 60px; }
-        .step { border-left: 2px solid var(--border); padding-left: 20px; }
-        .step-num { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: var(--gold); margin-bottom: 10px; font-weight: 700; }
-        .step p { font-size: 1rem; color: var(--white); line-height: 1.5; font-weight: 600; }
-        .step p span { display: block; color: var(--grey); font-size: 0.85rem; font-weight: 400; margin-top: 5px; }
-
         /* DATA GRID */
         .data-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 40px; margin-bottom: 60px; }
         .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; color: var(--grey); margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
@@ -190,7 +207,7 @@
         .winner-box ol { padding-left: 20px; font-size: 0.85rem; color: var(--grey); line-height: 1.8; margin-bottom: 15px;}
         .winner-box ol li strong { color: var(--white); }
 
-        /* ROUND LIFECYCLE (Now inside sidebar) */
+        /* ROUND LIFECYCLE */
         .lifecycle-box {
             background: var(--bg); border: 1px solid var(--border); padding: 20px; text-align: center;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -249,9 +266,9 @@
 
         @media (max-width: 900px) {
             .big-three { grid-template-columns: 1fr; }
+            .how-it-works { grid-template-columns: 1fr 1fr; }
             .protocol-stats { grid-template-columns: 1fr 1fr; }
             .search-container { flex-direction: column; }
-            .how-it-works { grid-template-columns: 1fr 1fr; }
             .data-grid { grid-template-columns: 1fr; }
             .fee-legend { grid-template-columns: 1fr; } 
             .hero h1 { font-size: 3.5rem; }
@@ -272,6 +289,26 @@
         <div class="hero">
             <h1>The <span>Squeeze</span></h1>
             <p>Buy. Hold. Qualify. Win.</p>
+        </div>
+
+        <!-- ANIMATED HOW IT WORKS (Moved to top) -->
+        <div class="how-it-works">
+            <div class="step">
+                <div class="step-num">01</div>
+                <p>Buy & Hold <span>Every trade funds the jackpot.</span></p>
+            </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <p>Climb the Board <span>Buy more tokens to increase your score.</span></p>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <p>Qualify <span>Reach the Top 20 on the leaderboard.</span></p>
+            </div>
+            <div class="step">
+                <div class="step-num">04</div>
+                <p>Win <span>One qualifying wallet takes the jackpot.</span></p>
+            </div>
         </div>
 
         <!-- THE BIG THREE (Dashboard) -->
@@ -328,26 +365,6 @@
             </div>
             <div class="wallet-result" id="walletResult">
                 <!-- Results will appear here -->
-            </div>
-        </div>
-
-        <!-- HOW IT WORKS -->
-        <div class="how-it-works">
-            <div class="step">
-                <div class="step-num">01</div>
-                <p>Buy & Hold <span>Every trade funds the jackpot.</span></p>
-            </div>
-            <div class="step">
-                <div class="step-num">02</div>
-                <p>Climb the Board <span>Buy more tokens to increase your score.</span></p>
-            </div>
-            <div class="step">
-                <div class="step-num">03</div>
-                <p>Qualify <span>Reach the Top 20 on the leaderboard.</span></p>
-            </div>
-            <div class="step">
-                <div class="step-num">04</div>
-                <p>Win <span>One qualifying wallet takes the jackpot.</span></p>
             </div>
         </div>
 
