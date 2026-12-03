@@ -86,12 +86,12 @@ function renderLeaderboard(holders) {
         const row = document.createElement('div');
         row.className = `holder-item qualified`;
         
+        // Removed the fake trend arrow column
         row.innerHTML = `
             <div class="rank">${index + 1}</div>
             <div class="wallet">${shortWallet}</div>
             <div class="score">${formattedScore}</div>
             <div class="status yes">Yes</div>
-            <div class="movement up">↑</div>
         `;
         
         container.appendChild(row);
