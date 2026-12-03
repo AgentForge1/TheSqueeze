@@ -152,7 +152,6 @@
             border-radius: 8px; overflow: hidden;
         }
         
-        /* THE HOVER FIX IS HERE */
         .big-card { 
             background: var(--panel); 
             padding: 40px 30px; 
@@ -183,7 +182,23 @@
         .under-jackpot { margin-top: 15px; display: flex; flex-direction: column; gap: 5px; }
         .burned-stat { font-size: 0.85rem; color: var(--grey); font-family: 'Space Grotesk', sans-serif; }
         .burned-stat strong { color: var(--red); font-size: 1rem; }
-        .winner-takes-all { font-size: 0.85rem; color: var(--white); font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* NEW: Payput Banner */
+        .payout-banner {
+            background: rgba(255, 184, 0, 0.1);
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-top: 15px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.85rem;
+            color: var(--white);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.5;
+        }
+        .payout-banner span { color: var(--gold); }
 
         /* ACTION BUTTON */
         .btn-buy {
@@ -240,11 +255,11 @@
 
         /* LEADERBOARD */
         .leaderboard-header {
-            display: grid; grid-template-columns: 40px 1fr 120px 80px 50px;
+            display: grid; grid-template-columns: 40px 1fr 120px 80px;
             font-size: 0.75rem; color: var(--grey); text-transform: uppercase; padding: 0 15px 15px 15px; letter-spacing: 1px;
         }
         .holder-item {
-            display: grid; grid-template-columns: 40px 1fr 120px 80px 50px;
+            display: grid; grid-template-columns: 40px 1fr 120px 80px;
             padding: 15px; border-top: 1px solid var(--border); font-family: 'Space Grotesk', sans-serif;
             font-size: 0.95rem; align-items: center; transition: background 0.2s;
         }
@@ -255,7 +270,6 @@
         .wallet { color: var(--white); font-family: 'Inter', monospace; }
         .score { color: var(--green); font-weight: 700; text-align: right; }
         .status { text-align: right; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--green); }
-        .movement { text-align: right; font-size: 0.75rem; font-weight: 700; color: var(--green); }
 
         /* SIDEBAR */
         .sidebar-box { background: var(--panel); border: 1px solid var(--border); padding: 25px; margin-bottom: 20px; border-radius: 8px; }
@@ -377,7 +391,7 @@
                 </div>
                 <div class="step">
                     <div class="step-num">04</div>
-                    <p>Win <span>One qualifying wallet takes the jackpot.</span></p>
+                    <p>Win Rewards <span>Rank 1 receives 80%. Ranks 2-20 share 20%.</span></p>
                 </div>
             </div>
         </div>
@@ -399,9 +413,12 @@
             <div class="big-card">
                 <div class="big-label">Current Jackpot</div>
                 <div class="big-value gold" id="jackpot">$8,450.00</div>
-                <div class="under-jackpot">
-                    <div class="burned-stat">Total Burned: <strong>14,300,000 SQZ</strong></div>
-                    <div class="winner-takes-all">Top 20 Qualify. Winner Takes 80%. Ranks 2-20 Share 20%.</div>
+                
+                <!-- NEW: PAYOUT BANNER -->
+                <div class="payout-banner">
+                    TOP 20 QUALIFY<br>
+                    <span>#1 Wallet Wins 80%</span><br>
+                    Ranks 2-20 Share 20%
                 </div>
             </div>
             <div class="big-card">
@@ -409,7 +426,7 @@
                 <div class="big-value timer" id="timer">04d 13h 22m</div>
             </div>
             <div class="big-card">
-                <div class="big-label">Leaderboard Score</div>
+                <div class="big-label">Qualification Threshold</div>
                 <div class="big-value cutoff" id="cutoff">Loading...</div>
             </div>
         </div>
@@ -461,7 +478,6 @@
                     <span>Wallet</span>
                     <span>Score</span>
                     <span>Status</span>
-                    <span>Trend</span>
                 </div>
                 
                 <div class="holder-list">
@@ -473,7 +489,7 @@
             <!-- SIDEBAR -->
             <div>
                 <div class="sidebar-box cutoff-box">
-                    <h3>Leaderboard Score</h3>
+                    <h3>Qualification Threshold</h3>
                     <div class="val" id="sidebarCutoff">Loading...</div>
                     <p>Beat this score before the snapshot to enter the draw.</p>
                 </div>
@@ -519,7 +535,7 @@
                     <h3>Every buy and sell pays a 10% protocol fee.</h3>
                     <ul class="econ-list">
                         <li><strong>7% → Jackpot Fund</strong> Grows the weekly prize pool.</li>
-                        <li><strong>2% → Creator Reward</strong> Funds the development and operation of the protocol.</li>
+                        <li><strong>2% → Protocol Operations</strong> Funds the development and operation of the protocol.</li>
                         <li><strong>1% → Buy & Burn</strong> Permanently reduces the circulating supply.</li>
                     </ul>
                     
@@ -549,7 +565,7 @@
                 </div>
                 <div class="legend-item">
                     <div class="legend-top"><div class="dot" style="background:var(--green)"></div> 2%</div>
-                    <div class="legend-desc">Creator Reward</div>
+                    <div class="legend-desc">Protocol Operations</div>
                 </div>
                 <div class="legend-item">
                     <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 1%</div>
