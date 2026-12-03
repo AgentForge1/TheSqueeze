@@ -13,6 +13,7 @@
         :root {
             --bg: #0b0e14; 
             --panel: #12161f;
+            --panel-hover: #181d27;
             --border: #1f2430;
             
             --white: #ffffff;
@@ -27,6 +28,7 @@
         body.light-mode {
             --bg: #f8f9fa;
             --panel: #ffffff;
+            --panel-hover: #f1f3f5;
             --border: #e5e7eb;
             --white: #111827;
             --grey: #6b7280;
@@ -126,14 +128,45 @@
         .step p { font-size: 1.1rem; color: var(--white); line-height: 1.5; font-weight: 700; }
         .step p span { display: block; color: var(--grey); font-size: 0.9rem; font-weight: 400; margin-top: 5px; }
 
+        /* MASSIVE SCORE CALLOUT */
+        .score-callout {
+            background: rgba(0, 255, 170, 0.05);
+            border: 1px solid var(--green);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .score-callout .left h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--green); margin-bottom: 5px; }
+        .score-callout .left p { color: var(--grey); font-size: 0.9rem; }
+        .score-callout .right { text-align: right; font-family: 'Space Grotesk', sans-serif; }
+        .score-callout .right p { font-size: 1.1rem; color: var(--white); font-weight: 600; }
+        .score-callout .right p span { color: var(--green); }
+
         /* THE BIG THREE (Dashboard) */
         .big-three {
             display: grid; grid-template-columns: 1.5fr 1fr 1fr;
             gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 20px;
             border-radius: 8px; overflow: hidden;
         }
-        .big-card { background: var(--panel); padding: 40px 30px; display: flex; flex-direction: column; justify-content: center; position: relative; transition: background 0.3s; }
-        .big-card:hover { background: #181d27; }
+        
+        /* THE HOVER FIX IS HERE */
+        .big-card { 
+            background: var(--panel); 
+            padding: 40px 30px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            position: relative; 
+            transition: all 0.3s ease; 
+            border: 1px solid transparent;
+        }
+        .big-card:hover { 
+            background: var(--panel-hover); 
+            border-color: var(--border);
+        }
         
         .big-label { color: var(--grey); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; font-weight: 600; }
         .big-value { font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 700; line-height: 1; }
@@ -151,23 +184,6 @@
         .burned-stat { font-size: 0.85rem; color: var(--grey); font-family: 'Space Grotesk', sans-serif; }
         .burned-stat strong { color: var(--red); font-size: 1rem; }
         .winner-takes-all { font-size: 0.85rem; color: var(--white); font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* NEW: MASSIVE SCORE CALLOUT */
-        .score-callout {
-            background: rgba(0, 255, 170, 0.05);
-            border: 1px solid var(--green);
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .score-callout .left h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--green); margin-bottom: 5px; }
-        .score-callout .left p { color: var(--grey); font-size: 0.9rem; }
-        .score-callout .right { text-align: right; font-family: 'Space Grotesk', sans-serif; }
-        .score-callout .right p { font-size: 1.1rem; color: var(--white); font-weight: 600; }
-        .score-callout .right p span { color: var(--green); }
 
         /* ACTION BUTTON */
         .btn-buy {
@@ -191,11 +207,10 @@
 
         /* WALLET SEARCH WIDGET */
         .wallet-widget {
-            background: linear-gradient(90deg, rgba(0, 255, 170, 0.1) 0%, rgba(18, 22, 31, 1) 100%);
+            background: linear-gradient(90deg, rgba(0, 255, 170, 0.1) 0%, var(--panel) 100%);
             border: 1px solid var(--green);
             padding: 20px 30px; margin-bottom: 40px; display: flex; flex-direction: column; gap: 15px; border-radius: 8px;
         }
-        body.light-mode .wallet-widget { background: linear-gradient(90deg, rgba(5, 150, 105, 0.05) 0%, #ffffff 100%); }
         .wallet-widget h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--green); }
         .wallet-widget p { font-size: 0.9rem; color: var(--grey); }
         
@@ -233,7 +248,7 @@
             padding: 15px; border-top: 1px solid var(--border); font-family: 'Space Grotesk', sans-serif;
             font-size: 0.95rem; align-items: center; transition: background 0.2s;
         }
-        .holder-item:hover { background: var(--panel); }
+        .holder-item:hover { background: var(--panel-hover); }
         .holder-item.qualified { border-left: 2px solid var(--green); }
         
         .rank { color: var(--grey); }
