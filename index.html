@@ -238,18 +238,6 @@
         .ending-phase p { font-size: 0.9rem; color: var(--grey); }
         .ending-phase strong { color: var(--white); }
 
-        /* ON-CHAIN EXPLAINER CARDS */
-        .on-chain-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 60px; }
-        .explainer-card { background: var(--panel); border: 1px solid var(--border); padding: 25px; display: flex; flex-direction: column; }
-        .explainer-card h4 { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; color: var(--white); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-        .explainer-card p { font-size: 0.85rem; color: var(--grey); line-height: 1.6; margin-bottom: 20px; flex-grow: 1; }
-        .explainer-card a { display: inline-block; font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--white); text-decoration: none; border: 1px solid var(--border); padding: 10px 15px; transition: all 0.2s; }
-        .explainer-card a:hover { border-color: var(--white); background: var(--bg); }
-        .explainer-card.jackpot-card { border-color: rgba(255, 184, 0, 0.3); }
-        .explainer-card.jackpot-card a:hover { border-color: var(--gold); color: var(--gold); }
-        .explainer-card.creator-card { border-color: rgba(0, 255, 170, 0.3); }
-        .explainer-card.creator-card a:hover { border-color: var(--green); color: var(--green); }
-
         /* LEGAL */
         details.legal { border-top: 1px solid var(--border); padding-top: 20px; margin-bottom: 40px; }
         summary.legal-summary { cursor: pointer; font-size: 0.8rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; list-style: none; }
@@ -265,7 +253,6 @@
             .search-container { flex-direction: column; }
             .how-it-works { grid-template-columns: 1fr 1fr; }
             .data-grid { grid-template-columns: 1fr; }
-            .on-chain-grid { grid-template-columns: 1fr; }
             .fee-legend { grid-template-columns: 1fr; } 
             .hero h1 { font-size: 3.5rem; }
             .ending-phase { flex-direction: column; align-items: flex-start; gap: 15px; }
@@ -294,7 +281,7 @@
                 <div class="big-value gold" id="jackpot">$8,450.00</div>
                 <div class="under-jackpot">
                     <div class="burned-stat">Total Burned: <strong>14,300,000 SQZ</strong></div>
-                    <div class="winner-takes-all">Winner Takes 80%. Top 20 Share 20%.</div>
+                    <div class="winner-takes-all">Top 20 Qualify. Winner Takes 80%. Top 19 Share 20%.</div>
                 </div>
             </div>
             <div class="big-card">
@@ -416,7 +403,7 @@
                         <div class="flow-arrow">↓</div>
                         <div class="flow-step">Winner Paid 80%</div>
                         <div class="flow-arrow">↓</div>
-                        <div class="flow-step">Top 20 Share 20%</div>
+                        <div class="flow-step">Top 19 Share 20%</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-end">Next Jackpot Begins</div>
                     </div>
@@ -439,14 +426,21 @@
 
         <!-- PROTOCOL ECONOMICS -->
         <div class="economics-section">
-            <div class="section-title">Why The Squeeze Works</div>
+            <div class="section-title">How the Game Works</div>
             <div class="economics-grid">
                 <div class="economics-text">
-                    <h3>Every transaction distributes fees into three protocol destinations.</h3>
+                    <h3>Every buy and sell pays a 10% protocol fee.</h3>
                     <ul class="econ-list">
-                        <li><strong>70% → Weekly Jackpot</strong> Rewards the community and creates the prize.</li>
-                        <li><strong>20% → Creator Reward</strong> Funds the creator of the protocol. No presale, no team allocation, no hidden wallets. The creator earns only when the protocol is used.</li>
-                        <li><strong>10% → Buyback & Burn</strong> Permanently reduces the circulating supply.</li>
+                        <li><strong>7% → Jackpot Fund</strong> Grows the weekly prize pool.</li>
+                        <li><strong>2% → Creator Reward</strong> Funds the development and operation of the protocol.</li>
+                        <li><strong>1% → Buy & Burn</strong> Permanently reduces the circulating supply.</li>
+                    </ul>
+                    
+                    <h3 style="margin-top: 40px;">Jackpot Distribution</h3>
+                    <p>At the weekly snapshot, the Top 20 wallets on the leaderboard qualify.</p>
+                    <ul class="econ-list">
+                        <li><strong>Winner (1st Place)</strong> Receives 80% of the jackpot.</li>
+                        <li><strong>Top 20 Qualifiers</strong> Share the remaining 20% of the jackpot equally.</li>
                     </ul>
                 </div>
             </div>
@@ -463,39 +457,17 @@
             
             <div class="fee-legend">
                 <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--gold)"></div> 70%</div>
-                    <div class="legend-desc">Weekly Jackpot</div>
+                    <div class="legend-top"><div class="dot" style="background:var(--gold)"></div> 7%</div>
+                    <div class="legend-desc">Jackpot Fund</div>
                 </div>
                 <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--green)"></div> 20%</div>
+                    <div class="legend-top"><div class="dot" style="background:var(--green)"></div> 2%</div>
                     <div class="legend-desc">Creator Reward</div>
                 </div>
                 <div class="legend-item">
-                    <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 10%</div>
-                    <div class="legend-desc">Buyback & Burn</div>
+                    <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 1%</div>
+                    <div class="legend-desc">Buy & Burn</div>
                 </div>
-            </div>
-        </div>
-
-        <!-- ON-CHAIN EXPLAINER CARDS -->
-        <div class="section-title">On-Chain Transparency</div>
-        <div class="on-chain-grid">
-            <div class="explainer-card jackpot-card">
-                <h4>Jackpot Vault</h4>
-                <p>70% of all protocol fees are sent here. At the end of each round, the winner gets 80% and the Top 20 share the remaining 20%.</p>
-                <a href="#" target="_blank">View Jackpot Vault →</a>
-            </div>
-            
-            <div class="explainer-card creator-card">
-                <h4>Creator Vault</h4>
-                <p>20% of protocol fees are allocated to the creator of The Squeeze. The balance is visible on-chain. The creator earns only when the protocol is used.</p>
-                <a href="#" target="_blank">View Creator Vault →</a>
-            </div>
-
-            <div class="explainer-card">
-                <h4>Burn Wallet</h4>
-                <p>10% of fees are used to buy $SQZ from the open market. Purchased tokens are sent here and permanently removed from circulation.</p>
-                <a href="#" target="_blank">View Burn Wallet →</a>
             </div>
         </div>
 
