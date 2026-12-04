@@ -1,10 +1,13 @@
 const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819"; 
 const API_BASE = "https://api.montramarkets.xyz/api";
+const RPC_URL = "https://rpc.elysium.gg"; // Public Elysium RPC
+const JACKPOT_WALLET = "0xYourJackpotWalletAddressHere"; // REPLACE THIS
+const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
 
 const IGNORED_ADDRESSES = [
     TOKEN_CONTRACT.toLowerCase(),
     "0x0000000000000000000000000000000000000000",
-    "0x000000000000000000000000000000000000dead"
+    BURN_ADDRESS.toLowerCase()
 ];
 
 function calculateScore(holder) {
@@ -27,8 +30,6 @@ async function fetchDashboard() {
             
             const holdersCount = tokenData.holders ? Number(tokenData.holders) : 0;
             document.getElementById("holdersValue").innerText = holdersCount.toLocaleString();
-            
-            document.getElementById("burnedValue").innerText = "14.3M"; 
         }
 
         const holdersRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=100`);
@@ -67,6 +68,102 @@ async function fetchDashboard() {
         console.error("Error fetching dashboard data:", error);
     }
 }
+
+// --- FETCH REAL JACKPOT BALANCE VIA RPC ---
+async function fetchJackpotBalance() {
+    if (JACKPOT_WALLET === "0xYourJackpotWalletAddressHere") {
+        console.warn("Please set the JACKPOT_WALLET address in app.js");
+        return;
+    }
+
+    try {
+        // We use a standard eth_getBalance RPC call to get the HYPE balance
+        const response = await fetch(RPC_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                jsonrpc: "2.0",
+                method: "eth_getBalance",
+                params: [JACKPOT_WALLET, "latest"],
+                id: 1
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.result) {
+            // Convert hex to decimal
+            const wei = parseInt(data.result, 16);
+            const hype = wei / 1e18;
+            
+            // Assuming 1 HYPE = $X, you can fetch this from an oracle or hardcode it for now
+            const hypePrice = 25; // Placeholder price
+            
+            document.getElementById("jackpot").innerText = `$${(hype * hypePrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+    } catch (error) {
+        console.error("Error fetching jackpot balance:", error);
+    }
+}
+
+// --- FETCH REAL BURNED TOKEN AMOUNT VIA RPC ---
+async function fetchBurnedAmount() {
+    try {
+        // We use a standard eth_call to get the ERC20 balanceOf the burn address
+        const response = await fetch(RPC_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                jsonrpc: "2.0",
+                method: "eth_call",
+                params: [{
+                    to: TOKEN_CONTRACT,
+                    data: "0x70a08231" + "000000000000000000000000" + BURN_ADDRESS.substring(2) // balanceOf(address) function signature
+                }, "latest"],
+                id: 1
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.result) {
+            const burnedWei = BigInt(data.result);
+            const burnedTokens = Number(burnedWei) / 1e18;
+            
+            // Format as "14.3M" or similar
+            let formattedBurned = burnedTokens.toString();
+            if (burnedTokens > 1000000) {
+                formattedBurned = (burnedTokens / 1000000).toFixed(1) + "M";
+            } else if (burnedTokens > 1000) {
+                formattedBurned = (burnedTokens / 1000).toFixed(1) + "K";
+            }
+            
+            document.getElementById("burnedValue").innerText = formattedBurned;
+            document.querySelector('.burned-stat strong').innerText = `${formattedBurned} SQZ`;
+        }
+    } catch (error) {
+        console.error("Error fetching burned amount:", error);
+    }
+}
+
+// --- CONNECT WALLET LOGIC ---
+window.connectWallet = async function() {
+    if (window.ethereum) {
+        try {
+            const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+            const walletAddress = accounts[0];
+            
+            // Auto-fill the input and trigger the search
+            document.getElementById('walletInput').value = walletAddress;
+            window.searchWallet();
+            
+        } catch (error) {
+            console.error("User rejected the request.");
+        }
+    } else {
+        alert("Please install MetaMask or Rabby to use this feature.");
+    }
+};
 
 function renderLeaderboard(holders) {
     const container = document.querySelector('.holder-list');
@@ -133,7 +230,7 @@ window.searchWallet = async function() {
 
             if (globalHolders.length > 0) {
                 const lowestHolderScore = globalHolders[globalHolders.length - 1].score;
-                rank = (currentScore < lowestHolderScore) ? "100+" : "~100";
+                rank = (currentScore < lowestHolderScore) ? "Outside Top 20" : "Near Top 100";
             }
         }
 
@@ -177,4 +274,10 @@ window.searchWallet = async function() {
 };
 
 fetchDashboard();
-setInterval(fetchDashboard, 60000);
+fetchJackpotBalance();
+fetchBurnedAmount();
+setInterval(() => {
+    fetchDashboard();
+    fetchJackpotBalance();
+    fetchBurnedAmount();
+}, 60000);
