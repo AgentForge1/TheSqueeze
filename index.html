@@ -241,6 +241,14 @@
         }
         .search-container button:hover { background: #00cc88; }
 
+        /* CONNECT WALLET BUTTON */
+        .btn-connect {
+            background: var(--green); color: #000; border: none; padding: 10px 20px;
+            font-family: 'Space Grotesk', sans-serif; font-weight: 700; cursor: pointer;
+            border-radius: 4px; margin-top: 10px; align-self: flex-start;
+        }
+        .btn-connect:hover { background: #00cc88; }
+
         .wallet-result {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 0.95rem;
@@ -411,7 +419,7 @@
         <div class="big-three">
             <div class="big-card">
                 <div class="big-label">Current Jackpot</div>
-                <div class="big-value gold" id="jackpot">$8,450.00</div>
+                <div class="big-value gold" id="jackpot">Loading...</div>
                 
                 <div class="payout-banner">
                     TOP 20 QUALIFY<br>
@@ -447,7 +455,7 @@
             </div>
             <div class="stat-item">
                 <h4>Total Burned</h4>
-                <p id="burnedValue">14.3M</p>
+                <p id="burnedValue">Loading...</p>
             </div>
         </div>
 
@@ -461,6 +469,10 @@
                 <input type="text" id="walletInput" placeholder="0x..." autocomplete="off" spellcheck="false">
                 <button onclick="searchWallet()">Check Rank</button>
             </div>
+            
+            <!-- CONNECT WALLET BUTTON -->
+            <button class="btn-connect" onclick="connectWallet()">Connect Wallet</button>
+
             <div class="wallet-result" id="walletResult">
                 <!-- Results will appear here -->
             </div>
@@ -470,7 +482,7 @@
         <div class="data-grid">
             <!-- LEADERBOARD -->
             <div>
-                <div class="section-title">Top Qualifiers</div>
+                <div class="section-title">Live Top 20</div>
                 <div class="leaderboard-header">
                     <span>Rank</span>
                     <span>Wallet</span>
