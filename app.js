@@ -86,18 +86,18 @@ function renderLeaderboard(holders) {
         const row = document.createElement('div');
         row.className = `holder-item qualified`;
         
+        // Removed the "Yes" status column as it's redundant
         row.innerHTML = `
             <div class="rank">${index + 1}</div>
             <div class="wallet">${shortWallet}</div>
             <div class="score">${formattedScore}</div>
-            <div class="status yes">Yes</div>
         `;
         
         container.appendChild(row);
     });
 }
 
-// --- RE-WRITTEN WALLET SEARCH ENGINE ---
+// --- FIXED WALLET SEARCH ENGINE ---
 window.searchWallet = async function() {
     const input = document.getElementById('walletInput').value.trim().toLowerCase();
     const resultDiv = document.getElementById('walletResult');
@@ -110,18 +110,16 @@ window.searchWallet = async function() {
     resultDiv.innerHTML = "Searching blockchain...";
 
     try {
-        // 1. Check if they are in our local top 100 list
         const localIndex = globalHolders.findIndex(h => h.address.toLowerCase() === input);
         
         let currentScore = 0;
         let rank = 0;
 
         if (localIndex !== -1) {
-            // They are in the top 100
             rank = localIndex + 1;
             currentScore = globalHolders[localIndex].score;
         } else {
-            // 2. If not, ping the API directly for their specific balance
+            // Direct API call for wallets outside top 100
             const posRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/position/${input}`);
             
             if (posRes.ok) {
@@ -131,48 +129,47 @@ window.searchWallet = async function() {
                 }
             }
             
-            // If their score is 0, they don't hold the token
             if (currentScore <= 0) {
                 resultDiv.innerHTML = `<span style="color: var(--red);">This wallet does not hold any $SQZ tokens.</span>`;
                 return;
             }
 
-            // Estimate their rank based on the 100th place holder
+            // Calculate estimated rank (string format to prevent math errors)
             if (globalHolders.length > 0) {
                 const lowestHolderScore = globalHolders[globalHolders.length - 1].score;
-                if (currentScore < lowestHolderScore) {
-                    rank = "100+"; // They are outside the top 100
-                } else {
-                    rank = "~100"; // Edge case
-                }
+                rank = (currentScore < lowestHolderScore) ? "100+" : "~100";
             }
         }
 
-        // 3. Display the result
-        let pointsNeeded = 0;
-        if (rank > 20 && globalHolders.length >= 20) {
-            const cutoff = globalHolders[19].score;
-            pointsNeeded = cutoff - currentScore;
-        }
+        // Calculate points needed safely (never negative)
+        const cutoff = (globalHolders.length >= 20) ? globalHolders[19].score : 0;
+        const pointsNeeded = Math.max(0, cutoff - currentScore);
+
+        // Determine if qualified using a boolean, not string math
+        const isQualified = (typeof rank === "number" && rank <= 20);
 
         let html = `
             <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                <span style="color: var(--grey);">Your Rank:</span>
-                <strong style="color: var(--white);">#${rank}</strong>
+                <span style="color: var(--grey);">Rank:</span>
+                <strong style="color: var(--white);">${typeof rank === 'number' ? '#' + rank : rank}</strong>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                <span style="color: var(--grey);">Current Score:</span>
+                <span style="color: var(--grey);">Your Score:</span>
                 <strong style="color: var(--green);">${currentScore.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <span style="color: var(--grey);">Threshold:</span>
+                <strong style="color: var(--grey);">${cutoff.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
             </div>
         `;
 
-        if (rank <= 20) {
-            html += `<div style="margin-top: 15px; padding: 10px; background: rgba(0,255,170,0.1); border: 1px solid var(--green); color: var(--green); text-align: center; font-weight: bold;">QUALIFIED</div>`;
+        if (isQualified) {
+            html += `<div style="padding: 10px; background: rgba(0,255,170,0.1); border: 1px solid var(--green); color: var(--green); text-align: center; font-weight: bold;">QUALIFIED</div>`;
         } else {
             html += `
                 <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-                    <span style="color: var(--grey);">Points Needed:</span>
-                    <strong style="color: var(--red);">${pointsNeeded.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>
+                    <span style="color: var(--grey);">You Need:</span>
+                    <strong style="color: var(--red);">${pointsNeeded.toLocaleString('en-US', { maximumFractionDigits: 0 })} more</strong>
                 </div>
                 <div style="padding: 10px; background: rgba(255,51,102,0.1); border: 1px solid var(--red); color: var(--red); text-align: center; font-weight: bold;">NOT QUALIFIED</div>
             `;
