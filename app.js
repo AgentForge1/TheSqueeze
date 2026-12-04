@@ -86,7 +86,6 @@ function renderLeaderboard(holders) {
         const row = document.createElement('div');
         row.className = `holder-item qualified`;
         
-        // Removed the "Yes" status column as it's redundant
         row.innerHTML = `
             <div class="rank">${index + 1}</div>
             <div class="wallet">${shortWallet}</div>
@@ -97,7 +96,6 @@ function renderLeaderboard(holders) {
     });
 }
 
-// --- FIXED WALLET SEARCH ENGINE ---
 window.searchWallet = async function() {
     const input = document.getElementById('walletInput').value.trim().toLowerCase();
     const resultDiv = document.getElementById('walletResult');
@@ -119,7 +117,6 @@ window.searchWallet = async function() {
             rank = localIndex + 1;
             currentScore = globalHolders[localIndex].score;
         } else {
-            // Direct API call for wallets outside top 100
             const posRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/position/${input}`);
             
             if (posRes.ok) {
@@ -134,18 +131,14 @@ window.searchWallet = async function() {
                 return;
             }
 
-            // Calculate estimated rank (string format to prevent math errors)
             if (globalHolders.length > 0) {
                 const lowestHolderScore = globalHolders[globalHolders.length - 1].score;
                 rank = (currentScore < lowestHolderScore) ? "100+" : "~100";
             }
         }
 
-        // Calculate points needed safely (never negative)
         const cutoff = (globalHolders.length >= 20) ? globalHolders[19].score : 0;
         const pointsNeeded = Math.max(0, cutoff - currentScore);
-
-        // Determine if qualified using a boolean, not string math
         const isQualified = (typeof rank === "number" && rank <= 20);
 
         let html = `
