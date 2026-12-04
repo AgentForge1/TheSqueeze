@@ -1,6 +1,6 @@
 const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819"; 
 const API_BASE = "https://api.montramarkets.xyz/api";
-const RPC_URL = "https://rpc.elysium.gg"; // Public Elysium RPC
+const RPC_URL = "https://rpc.elysium.gg"; 
 const JACKPOT_WALLET = "0xYourJackpotWalletAddressHere"; // REPLACE THIS
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
 
@@ -69,7 +69,7 @@ async function fetchDashboard() {
     }
 }
 
-// --- FETCH REAL JACKPOT BALANCE VIA RPC ---
+// --- REAL JACKPOT BALANCE IN HYPE (NO USD HARDCODING) ---
 async function fetchJackpotBalance() {
     if (JACKPOT_WALLET === "0xYourJackpotWalletAddressHere") {
         console.warn("Please set the JACKPOT_WALLET address in app.js");
@@ -77,7 +77,6 @@ async function fetchJackpotBalance() {
     }
 
     try {
-        // We use a standard eth_getBalance RPC call to get the HYPE balance
         const response = await fetch(RPC_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -92,24 +91,21 @@ async function fetchJackpotBalance() {
         const data = await response.json();
         
         if (data.result) {
-            // Convert hex to decimal
-            const wei = parseInt(data.result, 16);
-            const hype = wei / 1e18;
+            const wei = BigInt(data.result);
+            // Use BigInt division to prevent overflow
+            const hype = Number(wei / 1000000000000000000n);
             
-            // Assuming 1 HYPE = $X, you can fetch this from an oracle or hardcode it for now
-            const hypePrice = 25; // Placeholder price
-            
-            document.getElementById("jackpot").innerText = `$${(hype * hypePrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            // Display as HYPE, not USD
+            document.getElementById("jackpot").innerText = `${hype.toLocaleString('en-US')} HYPE`;
         }
     } catch (error) {
         console.error("Error fetching jackpot balance:", error);
     }
 }
 
-// --- FETCH REAL BURNED TOKEN AMOUNT VIA RPC ---
+// --- REAL BURNED AMOUNT (SAFE BIGINT) ---
 async function fetchBurnedAmount() {
     try {
-        // We use a standard eth_call to get the ERC20 balanceOf the burn address
         const response = await fetch(RPC_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -118,7 +114,7 @@ async function fetchBurnedAmount() {
                 method: "eth_call",
                 params: [{
                     to: TOKEN_CONTRACT,
-                    data: "0x70a08231" + "000000000000000000000000" + BURN_ADDRESS.substring(2) // balanceOf(address) function signature
+                    data: "0x70a08231" + "000000000000000000000000" + BURN_ADDRESS.substring(2) 
                 }, "latest"],
                 id: 1
             })
@@ -128,9 +124,9 @@ async function fetchBurnedAmount() {
         
         if (data.result) {
             const burnedWei = BigInt(data.result);
-            const burnedTokens = Number(burnedWei) / 1e18;
+            // Safe BigInt division to 18 decimals
+            const burnedTokens = Number(burnedWei / 1000000000000000000n);
             
-            // Format as "14.3M" or similar
             let formattedBurned = burnedTokens.toString();
             if (burnedTokens > 1000000) {
                 formattedBurned = (burnedTokens / 1000000).toFixed(1) + "M";
@@ -153,7 +149,6 @@ window.connectWallet = async function() {
             const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
             const walletAddress = accounts[0];
             
-            // Auto-fill the input and trigger the search
             document.getElementById('walletInput').value = walletAddress;
             window.searchWallet();
             
@@ -228,9 +223,10 @@ window.searchWallet = async function() {
                 return;
             }
 
+            // More accurate wording
             if (globalHolders.length > 0) {
                 const lowestHolderScore = globalHolders[globalHolders.length - 1].score;
-                rank = (currentScore < lowestHolderScore) ? "Outside Top 20" : "Near Top 100";
+                rank = (currentScore < lowestHolderScore) ? "Outside Top 100" : "Near Top 100";
             }
         }
 
