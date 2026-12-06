@@ -4,8 +4,8 @@ const RPC_URL = "https://rpc.elysium.gg";
 const JACKPOT_WALLET = "0xYourJackpotWalletAddressHere"; // REPLACE THIS
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
 
-// Elysium Chain ID (You will need to verify this, it's often 0x2323 or similar)
-const ELYSIUM_CHAIN_ID = "0x2323"; 
+// Elysium Chain ID - VERIFY THIS BEFORE USING (0x2323 is a placeholder)
+// const ELYSIUM_CHAIN_ID = "0x2323"; // Not used anymore since we removed wallet connect
 
 const IGNORED_ADDRESSES = [
     TOKEN_CONTRACT.toLowerCase(),
@@ -145,49 +145,6 @@ async function fetchBurnedAmount() {
         console.error("Error fetching burned amount:", error);
     }
 }
-
-// --- CONNECT WALLET LOGIC (WITH CHAIN CHECK) ---
-window.connectWallet = async function() {
-    if (!window.ethereum) {
-        alert("Please install MetaMask or Rabby to use this feature.");
-        return;
-    }
-
-    try {
-        // 1. Request accounts
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        const walletAddress = accounts[0];
-        
-        // 2. Check the current chain ID
-        const currentChainId = await window.ethereum.request({ method: 'eth_chainId' });
-        
-        if (currentChainId !== ELYSIUM_CHAIN_ID) {
-            // Wrong network
-            alert("Please switch your wallet to the Elysium Network to continue.");
-            
-            // Optionally, try to prompt the switch automatically
-            try {
-                await window.ethereum.request({
-                    method: 'wallet_switchEthereumChain',
-                    params: [{ chainId: ELYSIUM_CHAIN_ID }],
-                });
-            } catch (switchError) {
-                // This error code indicates that the chain has not been added to MetaMask
-                if (switchError.code === 4902) {
-                    alert("Please add the Elysium Network to your wallet manually.");
-                }
-            }
-            return; // Stop execution if wrong chain
-        }
-
-        // 3. If correct network, proceed to search
-        document.getElementById('walletInput').value = walletAddress;
-        window.searchWallet();
-        
-    } catch (error) {
-        console.error("User rejected the request or error connecting:", error);
-    }
-};
 
 function renderLeaderboard(holders) {
     const container = document.querySelector('.holder-list');
