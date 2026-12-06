@@ -4,6 +4,9 @@ const RPC_URL = "https://rpc.elysium.gg";
 const JACKPOT_WALLET = "0xYourJackpotWalletAddressHere"; // REPLACE THIS
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
 
+// Elysium Chain ID (You will need to verify this, it's often 0x2323 or similar)
+const ELYSIUM_CHAIN_ID = "0x2323"; 
+
 const IGNORED_ADDRESSES = [
     TOKEN_CONTRACT.toLowerCase(),
     "0x0000000000000000000000000000000000000000",
@@ -69,7 +72,7 @@ async function fetchDashboard() {
     }
 }
 
-// --- REAL JACKPOT BALANCE IN HYPE (NO USD HARDCODING) ---
+// --- REAL JACKPOT BALANCE IN HYPE (WITH DECIMALS) ---
 async function fetchJackpotBalance() {
     if (JACKPOT_WALLET === "0xYourJackpotWalletAddressHere") {
         console.warn("Please set the JACKPOT_WALLET address in app.js");
@@ -92,18 +95,16 @@ async function fetchJackpotBalance() {
         
         if (data.result) {
             const wei = BigInt(data.result);
-            // Use BigInt division to prevent overflow
-            const hype = Number(wei / 1000000000000000000n);
+            const hype = Number(wei) / 1e18;
             
-            // Display as HYPE, not USD
-            document.getElementById("jackpot").innerText = `${hype.toLocaleString('en-US')} HYPE`;
+            document.getElementById("jackpot").innerText = `${hype.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HYPE`;
         }
     } catch (error) {
         console.error("Error fetching jackpot balance:", error);
     }
 }
 
-// --- REAL BURNED AMOUNT (SAFE BIGINT) ---
+// --- REAL BURNED AMOUNT (DEFENSIVE CHECK) ---
 async function fetchBurnedAmount() {
     try {
         const response = await fetch(RPC_URL, {
@@ -124,7 +125,6 @@ async function fetchBurnedAmount() {
         
         if (data.result) {
             const burnedWei = BigInt(data.result);
-            // Safe BigInt division to 18 decimals
             const burnedTokens = Number(burnedWei / 1000000000000000000n);
             
             let formattedBurned = burnedTokens.toString();
@@ -135,28 +135,57 @@ async function fetchBurnedAmount() {
             }
             
             document.getElementById("burnedValue").innerText = formattedBurned;
-            document.querySelector('.burned-stat strong').innerText = `${formattedBurned} SQZ`;
+
+            const burnedStat = document.querySelector('.burned-stat strong');
+            if (burnedStat) {
+                burnedStat.innerText = `${formattedBurned} SQZ`;
+            }
         }
     } catch (error) {
         console.error("Error fetching burned amount:", error);
     }
 }
 
-// --- CONNECT WALLET LOGIC ---
+// --- CONNECT WALLET LOGIC (WITH CHAIN CHECK) ---
 window.connectWallet = async function() {
-    if (window.ethereum) {
-        try {
-            const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-            const walletAddress = accounts[0];
-            
-            document.getElementById('walletInput').value = walletAddress;
-            window.searchWallet();
-            
-        } catch (error) {
-            console.error("User rejected the request.");
-        }
-    } else {
+    if (!window.ethereum) {
         alert("Please install MetaMask or Rabby to use this feature.");
+        return;
+    }
+
+    try {
+        // 1. Request accounts
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const walletAddress = accounts[0];
+        
+        // 2. Check the current chain ID
+        const currentChainId = await window.ethereum.request({ method: 'eth_chainId' });
+        
+        if (currentChainId !== ELYSIUM_CHAIN_ID) {
+            // Wrong network
+            alert("Please switch your wallet to the Elysium Network to continue.");
+            
+            // Optionally, try to prompt the switch automatically
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: ELYSIUM_CHAIN_ID }],
+                });
+            } catch (switchError) {
+                // This error code indicates that the chain has not been added to MetaMask
+                if (switchError.code === 4902) {
+                    alert("Please add the Elysium Network to your wallet manually.");
+                }
+            }
+            return; // Stop execution if wrong chain
+        }
+
+        // 3. If correct network, proceed to search
+        document.getElementById('walletInput').value = walletAddress;
+        window.searchWallet();
+        
+    } catch (error) {
+        console.error("User rejected the request or error connecting:", error);
     }
 };
 
@@ -223,7 +252,6 @@ window.searchWallet = async function() {
                 return;
             }
 
-            // More accurate wording
             if (globalHolders.length > 0) {
                 const lowestHolderScore = globalHolders[globalHolders.length - 1].score;
                 rank = (currentScore < lowestHolderScore) ? "Outside Top 100" : "Near Top 100";
