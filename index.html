@@ -241,13 +241,8 @@
         }
         .search-container button:hover { background: #00cc88; }
 
-        /* CONNECT WALLET BUTTON */
-        .btn-connect {
-            background: var(--green); color: #000; border: none; padding: 10px 20px;
-            font-family: 'Space Grotesk', sans-serif; font-weight: 700; cursor: pointer;
-            border-radius: 4px; margin-top: 10px; align-self: flex-start;
-        }
-        .btn-connect:hover { background: #00cc88; }
+        /* CONNECT WALLET BUTTON (Now removed from HTML) */
+        /* .btn-connect { ... } */
 
         .wallet-result {
             font-family: 'Space Grotesk', sans-serif;
@@ -463,19 +458,18 @@
             </div>
         </div>
 
-        <!-- WALLET SEARCH WIDGET -->
+        <!-- WALLET SEARCH WIDGET (NO WALLET CONNECT) -->
         <div class="wallet-widget">
             <div>
                 <h3>Check Your Rank</h3>
-                <p>Paste any wallet address to see if it qualifies for the jackpot.</p>
+                <p>Paste any wallet address to see if it qualifies for the jackpot. We never request wallet access.</p>
             </div>
             <div class="search-container">
                 <input type="text" id="walletInput" placeholder="0x..." autocomplete="off" spellcheck="false">
                 <button onclick="searchWallet()">Check Rank</button>
             </div>
             
-            <!-- CONNECT WALLET BUTTON -->
-            <button class="btn-connect" onclick="connectWallet()">Connect Wallet</button>
+            <!-- Connect Wallet button removed entirely for security trust -->
 
             <div class="wallet-result" id="walletResult">
                 <!-- Results will appear here -->
@@ -530,7 +524,7 @@
                         <h4>Round Lifecycle</h4>
                         <div class="flow-step">Snapshot Taken</div>
                         <div class="flow-arrow">↓</div>
-                        <div class="flow-step">Winner Paid 80%</div>
+                        <div class="flow-step">First Prize Paid</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-step">Ranks 2-20 Share 20%</div>
                         <div class="flow-arrow">↓</div>
