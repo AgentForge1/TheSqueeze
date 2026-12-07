@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hall of Fame | The Squeeze</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0b0e14; 
+            --panel: #12161f;
+            --panel-hover: #181d27;
+            --border: #1f2430;
+            --white: #ffffff;
+            --grey: #8b949e;
+            --green: #00ffaa;
+            --gold: #ffb800;
+            --red: #ff3366;
+            --blue: #3b82f6;
+        }
+
+        body.light-mode {
+            --bg: #f8f9fa;
+            --panel: #ffffff;
+            --panel-hover: #f1f3f5;
+            --border: #e5e7eb;
+            --white: #111827;
+            --grey: #6b7280;
+            --green: #059669; 
+            --gold: #d97706;  
+            --red: #dc2626;
+            --blue: #2563eb;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container { max-width: 900px; width: 100%; margin-top: 20px; }
+
+        /* HEADER */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { color: var(--grey); text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--white); }
+        .nav-links a.active { color: var(--white); border-bottom: 2px solid var(--gold); }
+        
+        .theme-toggle {
+            background: var(--panel); border: 1px solid var(--border); color: var(--white);
+            padding: 8px 16px; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+            border-radius: 4px; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        .theme-toggle:hover { border-color: var(--grey); }
+
+        h1 { font-family: 'Space Grotesk', sans-serif; font-size: 3rem; margin-bottom: 20px; }
+        p.subtitle { color: var(--grey); line-height: 1.8; margin-bottom: 40px; font-size: 1rem; }
+        
+        .panel {
+            background: var(--panel); border: 1px solid var(--border); padding: 30px; border-radius: 8px; margin-bottom: 20px;
+        }
+
+        .empty-state {
+            text-align: center; padding: 60px 20px; color: var(--grey);
+        }
+        .empty-state h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; color: var(--white); margin-bottom: 10px; }
+        .empty-state p { font-size: 1rem; }
+
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
+        .data-table th { color: var(--grey); font-family: 'Space Grotesk', sans-serif; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+        .data-table td { font-family: 'Inter', monospace; color: var(--white); }
+        .data-table a { color: var(--green); text-decoration: none; }
+        .data-table a:hover { text-decoration: underline; }
+
+        footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-top: 60px; margin-bottom: 40px; letter-spacing: 1px; }
+
+        @media (max-width: 900px) {
+            h1 { font-size: 2.5rem; }
+            .top-bar { flex-direction: column; gap: 15px; }
+            .data-table th, .data-table td { padding: 10px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-bar">
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="hall-of-fame.html" class="active">Hall of Fame</a>
+                <a href="transparency.html">Transparency</a>
+            </div>
+            <button class="theme-toggle" id="themeToggle">
+                <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
+            </button>
+        </div>
+
+        <h1>Hall of Fame</h1>
+        <p class="subtitle">Every winner and every payout is recorded here. 12 Cycles. 12 Winners.</p>
+
+        <div class="panel">
+            <div class="empty-state">
+                <h2>Cycle 1 is in progress.</h2>
+                <p>The first winner will be recorded here after the Cycle 1 snapshot and payout.</p>
+                <p style="margin-top: 20px; font-size: 0.8rem;">Check back soon.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 The Squeeze Experiment. Built on Elysium.</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- THEME TOGGLE LOGIC ---
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const body = document.body;
+
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'light') {
+            body.classList.add('light-mode');
+            themeIcon.innerText = '🌙';
+            themeText.innerText = 'Dark Mode';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                themeIcon.innerText = '🌙';
+                themeText.innerText = 'Dark Mode';
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeIcon.innerText = '☀️';
+                themeText.innerText = 'Light Mode';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    </script>
+</body>
+</html>
