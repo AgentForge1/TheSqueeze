@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Squeeze | Buy. Hold. Qualify. Win.</title>
+    <title>The Squeeze | 12 Cycles. 1 Winner Per Cycle.</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +53,10 @@
         .container { max-width: 1200px; width: 100%; margin-top: 20px; }
 
         /* HEADER & TOGGLE */
-        .top-bar { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { color: var(--grey); text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--white); }
         .theme-toggle {
             background: var(--panel); border: 1px solid var(--border); color: var(--white);
             padding: 8px 16px; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem;
@@ -241,9 +244,6 @@
         }
         .search-container button:hover { background: #00cc88; }
 
-        /* CONNECT WALLET BUTTON (Now removed from HTML) */
-        /* .btn-connect { ... } */
-
         .wallet-result {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 0.95rem;
@@ -329,22 +329,11 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .legend-desc { font-size: 0.85rem; color: var(--grey); }
 
-        /* FAQ */
-        .faq-section { margin-bottom: 60px; }
-        .faq-item { border-bottom: 1px solid var(--border); padding: 15px 0; }
-        .faq-item summary { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; color: var(--white); list-style: none; display: flex; justify-content: space-between; align-items: center; }
-        .faq-item summary::-webkit-details-marker { display: none; }
-        .faq-item summary::after { content: '+'; color: var(--grey); font-size: 1.2rem; }
-        .faq-item[open] summary::after { content: '-'; }
-        .faq-content { padding-top: 15px; font-size: 0.9rem; color: var(--grey); line-height: 1.8; }
-
-        /* LEGAL */
-        details.legal { border-top: 1px solid var(--border); padding-top: 20px; margin-bottom: 40px; }
-        summary.legal-summary { cursor: pointer; font-size: 0.8rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; list-style: none; }
-        summary.legal-summary::-webkit-details-marker { display: none; }
-        .legal-content { padding-top: 20px; font-size: 0.8rem; color: var(--grey); line-height: 1.8; }
-        .legal-content strong { color: var(--white); }
-
+        /* LINKS & FOOTER */
+        .footer-links { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
+        .footer-links a { color: var(--grey); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--white); }
+        
         footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-bottom: 40px; letter-spacing: 1px; }
 
         @media (max-width: 900px) {
@@ -358,6 +347,9 @@
             .score-callout { flex-direction: column; align-items: flex-start; gap: 15px; }
             .score-callout .right { text-align: left; }
             .economics-grid { grid-template-columns: 1fr; }
+            .footer-links { flex-direction: column; gap: 15px; align-items: center; }
+            .top-bar { flex-direction: column; gap: 15px; }
+            .nav-links { flex-wrap: wrap; justify-content: center; }
         }
     </style>
 </head>
@@ -365,6 +357,11 @@
 
     <div class="container">
         <div class="top-bar">
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="hall-of-fame.html">Hall of Fame</a>
+                <a href="transparency.html">Transparency</a>
+            </div>
             <button class="theme-toggle" id="themeToggle">
                 <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
             </button>
@@ -372,7 +369,7 @@
 
         <div class="hero">
             <h1>The <span>Squeeze</span></h1>
-            <p>Buy. Hold. Qualify. Win.</p>
+            <p>12 Cycles. 1 Winner Per Cycle. 1 Year.</p>
         </div>
 
         <!-- HOW IT WORKS -->
@@ -413,7 +410,7 @@
         <!-- THE BIG THREE (Dashboard) -->
         <div class="big-three">
             <div class="big-card">
-                <div class="big-label">Current Jackpot</div>
+                <div class="big-label">Cycle 1 Jackpot</div>
                 <div class="big-value gold" id="jackpot">Loading...</div>
                 
                 <div class="under-jackpot">
@@ -427,8 +424,9 @@
                 </div>
             </div>
             <div class="big-card">
-                <div class="big-label">Time Remaining</div>
-                <div class="big-value timer" id="timer">04d 13h 22m</div>
+                <div class="big-label">Cycle 1 Ends In</div>
+                <div class="big-value timer" id="timer">30d 00h 00m</div>
+                <div style="font-size: 0.75rem; color: var(--grey); margin-top: 5px; font-family: 'Space Grotesk', sans-serif;">Cycle 1 of 12</div>
             </div>
             <div class="big-card">
                 <div class="big-label">Qualification Threshold</div>
@@ -468,9 +466,6 @@
                 <input type="text" id="walletInput" placeholder="0x..." autocomplete="off" spellcheck="false">
                 <button onclick="searchWallet()">Check Rank</button>
             </div>
-            
-            <!-- Connect Wallet button removed entirely for security trust -->
-
             <div class="wallet-result" id="walletResult">
                 <!-- Results will appear here -->
             </div>
@@ -514,21 +509,21 @@
                 <div class="sidebar-box winner-box">
                     <h3>Winner Selection</h3>
                     <ol>
-                        <li><strong>Snapshot Taken</strong> at round end.</li>
+                        <li><strong>Snapshot Taken</strong> at cycle end.</li>
                         <li><strong>Top 20 Qualify</strong> based on score.</li>
                         <li><strong>Random Number</strong> generated via on-chain randomness.</li>
                         <li><strong>One Qualified Wallet</strong> is selected at random for First Prize.</li>
                     </ol>
 
                     <div class="lifecycle-box" style="margin-top: 20px;">
-                        <h4>Round Lifecycle</h4>
+                        <h4>Cycle Lifecycle</h4>
                         <div class="flow-step">Snapshot Taken</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-step">First Prize Paid</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-step">Ranks 2-20 Share 20%</div>
                         <div class="flow-arrow">↓</div>
-                        <div class="flow-end">Next Jackpot Begins</div>
+                        <div class="flow-end">Next Cycle Begins</div>
                     </div>
                 </div>
             </div>
@@ -541,13 +536,13 @@
                 <div class="economics-text">
                     <h3>Every buy and sell pays a 10% protocol fee.</h3>
                     <ul class="econ-list">
-                        <li><strong>7% → Jackpot Fund</strong> Grows the weekly prize pool.</li>
+                        <li><strong>7% → Jackpot Fund</strong> Grows the cycle prize pool.</li>
                         <li><strong>2% → Protocol Operations</strong> Funds the development and operation of the protocol.</li>
                         <li><strong>1% → Buy & Burn</strong> Permanently reduces the circulating supply.</li>
                     </ul>
                     
                     <h3 style="margin-top: 40px;">Jackpot Distribution</h3>
-                    <p>At the weekly snapshot, the Top 20 wallets on the leaderboard qualify.</p>
+                    <p>At the cycle snapshot, the Top 20 wallets on the leaderboard qualify.</p>
                     <ul class="econ-list">
                         <li><strong>First Prize Winner</strong> Receives 80% of the jackpot.</li>
                         <li><strong>Remaining 19 Qualified Wallets</strong> Share the remaining 20% of the jackpot equally.</li>
@@ -581,30 +576,10 @@
             </div>
         </div>
 
-        <!-- FAQ (Ending Phase) -->
-        <div class="faq-section">
-            <div class="section-title">FAQ</div>
-            
-            <details class="faq-item">
-                <summary>What happens in the final 5 minutes?</summary>
-                <div class="faq-content">
-                    <p>When the clock hits 5 minutes, every buy adds +1 second to the timer. This ensures bots cannot snipe the final second.</p>
-                </div>
-            </details>
-
-            <details class="faq-item">
-                <summary>What happens in the final 60 seconds?</summary>
-                <div class="faq-content">
-                    <p>When the clock hits 60 seconds, every buy adds +2 seconds instead of +1. This makes the final minute a fast-paced bidding war.</p>
-                </div>
-            </details>
-
-            <details class="faq-item">
-                <summary>Is there a maximum extension time?</summary>
-                <div class="faq-content">
-                    <p>Yes. The game can only be extended by a maximum of 30 minutes in total. This prevents infinite loops.</p>
-                </div>
-            </details>
+        <!-- LINKS -->
+        <div class="footer-links">
+            <a href="hall-of-fame.html">Hall of Fame →</a>
+            <a href="transparency.html">Transparency & Rules →</a>
         </div>
 
         <!-- LEGAL -->
@@ -650,9 +625,9 @@
             }
         });
 
-        // --- COUNTDOWN TIMER LOGIC ---
+        // --- COUNTDOWN TIMER LOGIC (30 Days) ---
         const endDate = new Date();
-        endDate.setDate(endDate.getDate() + 7); 
+        endDate.setDate(endDate.getDate() + 30); 
 
         function updateTimer() {
             const now = new Date();
