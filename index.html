@@ -374,6 +374,16 @@
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .legend-desc { font-size: 0.85rem; color: var(--grey); }
 
+        /* TRUST BOX */
+        .trust-box {
+            display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; flex-wrap: wrap;
+            padding: 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            max-width: 700px; margin-left: auto; margin-right: auto;
+        }
+        .trust-item { text-align: center; }
+        .trust-check { color: var(--green); font-size: 1.2rem; margin-bottom: 5px; }
+        .trust-label { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 600; }
+
         /* LINKS & FOOTER */
         .footer-links { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
         .footer-links a { color: var(--grey); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
@@ -556,7 +566,7 @@
                     <ol>
                         <li><strong>Snapshot Taken</strong> at cycle end.</li>
                         <li><strong>Top 20 Qualify</strong> based on score.</li>
-                        <li><strong>Random Number</strong> generated via block hash.</li>
+                        <li><strong>Winner Selected</strong> using the snapshot block hash.</li>
                         <li><strong>One Qualified Wallet</strong> is selected at random for First Prize.</li>
                     </ol>
 
@@ -618,6 +628,34 @@
                     <div class="legend-top"><div class="dot" style="background:var(--red)"></div> 1%</div>
                     <div class="legend-desc">Buy & Burn</div>
                 </div>
+            </div>
+        </div>
+
+        <!-- TRUST BOX -->
+        <div class="trust-box">
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Fully Verifiable</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Leaderboard: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Winner Selection: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Payouts: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Burns: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Hall of Fame: Public</div>
             </div>
         </div>
 
