@@ -21,6 +21,7 @@
             
             --green: #00ffaa;
             --gold: #ffb800;
+            --orange: #ff8c00;
             --red: #ff3366;
             --blue: #3b82f6;
         }
@@ -34,6 +35,7 @@
             --grey: #6b7280;
             --green: #059669; 
             --gold: #d97706;  
+            --orange: #ea580c;
             --red: #dc2626;
             --blue: #2563eb;
         }
@@ -181,6 +183,48 @@
         }
         .big-value.timer { font-size: 3.5rem; font-variant-numeric: tabular-nums; }
         .big-value.cutoff { font-size: 3.5rem; color: var(--green); }
+
+        /* TIMER COLOR STATES */
+        .big-value.timer.warning {
+            color: var(--gold);
+            animation: pulse-slow 2s infinite alternate;
+        }
+        .big-value.timer.transition {
+            color: var(--orange);
+            animation: pulse-medium 1.5s infinite alternate;
+        }
+        .big-value.timer.danger {
+            color: var(--red);
+            animation: pulse-fast 1s infinite alternate;
+        }
+        .big-value.timer.critical {
+            color: var(--red);
+            animation: pulse-critical 0.5s infinite alternate;
+            text-shadow: 0 0 20px rgba(255, 51, 102, 0.6);
+        }
+
+        @keyframes pulse-slow {
+            0% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        @keyframes pulse-medium {
+            0% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        @keyframes pulse-fast {
+            0% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        @keyframes pulse-critical {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0.6; transform: scale(1.02); }
+        }
+
+        /* Card glow when critical */
+        .big-card.critical-glow {
+            box-shadow: 0 0 30px rgba(255, 51, 102, 0.2);
+            border-color: rgba(255, 51, 102, 0.3);
+        }
 
         /* TOTAL BURNED & WINNER TAKES ALL */
         .under-jackpot { margin-top: 15px; display: flex; flex-direction: column; gap: 5px; }
@@ -626,25 +670,47 @@
             }
         });
 
-        // --- COUNTDOWN TIMER LOGIC (REAL END DATE) ---
-        // CHANGE THIS TO YOUR ACTUAL CYCLE 1 END DATE
+        // --- COUNTDOWN TIMER LOGIC (REAL END DATE + COLOR STATES) ---
         const endDate = new Date("2027-01-01T00:00:00Z"); 
 
         function updateTimer() {
             const now = new Date();
             let diff = endDate - now;
 
+            const timerEl = document.getElementById('timer');
+            const timerCard = timerEl.closest('.big-card');
+
             if (diff <= 0) {
-                document.getElementById('timer').innerText = "SNAPSHOT TAKEN";
+                timerEl.innerText = "SNAPSHOT TAKEN";
+                timerEl.classList.remove('warning', 'transition', 'danger', 'critical');
+                timerCard.classList.remove('critical-glow');
                 return;
             }
+
+            // Remove all color states first
+            timerEl.classList.remove('warning', 'transition', 'danger', 'critical');
+            timerCard.classList.remove('critical-glow');
+
+            // Apply color states based on time remaining
+            if (diff <= 60 * 60 * 1000) {
+                // 1 hour or less: Critical (Red, fast pulse, card glow)
+                timerEl.classList.add('critical');
+                timerCard.classList.add('critical-glow');
+            } else if (diff <= 24 * 60 * 60 * 1000) {
+                // 1 day or less: Transition (Orange, medium pulse)
+                timerEl.classList.add('transition');
+            } else if (diff <= 7 * 24 * 60 * 60 * 1000) {
+                // 7 days or less: Warning (Yellow, slow pulse)
+                timerEl.classList.add('warning');
+            }
+            // Otherwise: Normal (White, no animation)
 
             const d = Math.floor(diff / (1000 * 60 * 60 * 24));
             const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
             const m = Math.floor((diff / 1000 / 60) % 60);
             const s = Math.floor((diff / 1000) % 60);
 
-            document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s`;
+            timerEl.innerText = `${d}d ${h}h ${m}m ${s}s`;
         }
 
         setInterval(updateTimer, 1000);
