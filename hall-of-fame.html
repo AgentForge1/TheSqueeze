@@ -85,6 +85,16 @@
         .data-table a { color: var(--green); text-decoration: none; }
         .data-table a:hover { text-decoration: underline; }
 
+        /* TRUST BOX */
+        .trust-box {
+            display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; flex-wrap: wrap;
+            padding: 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            max-width: 700px; margin-left: auto; margin-right: auto;
+        }
+        .trust-item { text-align: center; }
+        .trust-check { color: var(--green); font-size: 1.2rem; margin-bottom: 5px; }
+        .trust-label { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 600; }
+
         footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-top: 60px; margin-bottom: 40px; letter-spacing: 1px; }
 
         @media (max-width: 900px) {
@@ -116,6 +126,34 @@
                 <h2>Cycle 1 is in progress.</h2>
                 <p>The first winner will be recorded here after the Cycle 1 snapshot and payout.</p>
                 <p style="margin-top: 20px; font-size: 0.8rem;">Check back soon.</p>
+            </div>
+        </div>
+
+        <!-- TRUST BOX -->
+        <div class="trust-box">
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Fully Verifiable</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Leaderboard: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Winner Selection: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Payouts: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Burns: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Hall of Fame: Public</div>
             </div>
         </div>
 
