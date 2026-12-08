@@ -19,6 +19,7 @@
             --grey: #8b949e;
             --green: #00ffaa;
             --gold: #ffb800;
+            --orange: #ff8c00;
             --red: #ff3366;
             --blue: #3b82f6;
         }
@@ -32,6 +33,7 @@
             --grey: #6b7280;
             --green: #059669; 
             --gold: #d97706;  
+            --orange: #ea580c;
             --red: #dc2626;
             --blue: #2563eb;
         }
@@ -80,6 +82,13 @@
         .data-table a { color: var(--green); text-decoration: none; }
         .data-table a:hover { text-decoration: underline; }
 
+        .address-cell {
+            font-size: 0.7rem;
+            word-break: break-all;
+            max-width: 200px;
+            display: block;
+        }
+
         footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-top: 60px; margin-bottom: 40px; letter-spacing: 1px; }
 
         @media (max-width: 900px) {
@@ -116,6 +125,13 @@
             <h2>How Snapshots Work</h2>
             <p>At the exact moment the Cycle timer hits zero (or the Sudden Death extension concludes), a snapshot of all wallet balances is taken. The Top 20 wallets by token balance qualify.</p>
             <p>If you are not in the Top 20 at the exact moment of the snapshot, you do not qualify. There are no exceptions.</p>
+        </div>
+
+        <div class="panel">
+            <h2>Sudden Death & Extensions</h2>
+            <p>When the Cycle timer hits <strong>12 hours remaining</strong>, a Sudden Death phase begins. Every buy adds <strong>+1 minute</strong> to the timer. This ensures the final hours cannot be manipulated by last-second purchases.</p>
+            <p>When the timer hits <strong>1 hour remaining</strong>, every buy adds <strong>+2 minutes</strong> instead of +1. This makes the final hour more intense and rewards active participation.</p>
+            <p>The game can only be extended by a maximum of <strong>12 hours total</strong>. This prevents the game from dragging on indefinitely.</p>
         </div>
 
         <div class="panel">
@@ -156,7 +172,7 @@
                     </tr>
                     <tr>
                         <td>Burn Wallet</td>
-                        <td>0x000000000000000000000000000000000000dEaD</td>
+                        <td class="address-cell">0x000000000000000000000000000000000000dEaD</td>
                         <td><a href="https://explorer.elysium.gg/address/0x000000000000000000000000000000000000dEaD" target="_blank">View →</a></td>
                     </tr>
                 </tbody>
