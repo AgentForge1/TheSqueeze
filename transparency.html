@@ -108,7 +108,7 @@
 
         <div class="panel">
             <h2>The 12-Cycle Structure</h2>
-            <p>The Squeeze will run for exactly <strong>12 Cycles</strong> (approximately 1 year). Each Cycle lasts 30 days. After Cycle 12 concludes, the experiment ends.</p>
+            <p>The initial experiment consists of <strong>12 Cycles</strong> (approximately 1 year). Each Cycle lasts 30 days. After Cycle 12 concludes, the future of the experiment will be evaluated.</p>
             <p>At the end of each Cycle, the Top 20 wallets on the leaderboard qualify for the draw. One qualified wallet is selected at random for First Prize (80% of the jackpot). The remaining 19 qualified wallets share the remaining 20% equally.</p>
         </div>
 
@@ -120,15 +120,15 @@
 
         <div class="panel">
             <h2>How the Winner is Chosen</h2>
-            <p>We do not pick the winner manually. Once the snapshot is taken, a random number is generated using the block hash of the snapshot block. The formula is deterministic and 100% verifiable on-chain.</p>
-            <p><strong>Winner Index = BlockHash % 20</strong></p>
-            <p>If the result is 7, the wallet ranked #7 wins First Prize. If the result is 14, the wallet ranked #14 wins First Prize.</p>
+            <p>We do not pick the winner manually. Once the snapshot is taken, the qualifying wallets (Rank 1-20) are finalized. Then, a random number is generated using the block hash of the snapshot block. The formula is deterministic and 100% verifiable on-chain.</p>
+            <p><strong>Winner Rank = (Block Hash Modulo 20) + 1</strong></p>
+            <p>This formula produces a number between 1 and 20. If the result is 7, the wallet ranked #7 wins First Prize. If the result is 14, the wallet ranked #14 wins First Prize. There is no manual intervention.</p>
         </div>
 
         <div class="panel">
             <h2>Payout Rules</h2>
-            <p>Payouts are executed within 24 hours of the snapshot. The First Prize is paid in HYPE to the winning wallet. The remaining 20% is distributed equally among the other 19 qualified wallets.</p>
-            <p>All payouts are visible on the blockchain. We will post the transaction hashes in the Hall of Fame for every Cycle.</p>
+            <p>Payouts are processed manually within 24 hours of the snapshot. The First Prize is paid in HYPE to the winning wallet. The remaining 20% is distributed equally among the other 19 qualified wallets.</p>
+            <p>All payout transactions are published in the Hall of Fame and are visible on the blockchain.</p>
         </div>
 
         <div class="panel">
@@ -156,7 +156,7 @@
                     </tr>
                     <tr>
                         <td>Burn Wallet</td>
-                        <td>0x000...dEaD</td>
+                        <td>0x000000000000000000000000000000000000dEaD</td>
                         <td><a href="https://explorer.elysium.gg/address/0x000000000000000000000000000000000000dEaD" target="_blank">View →</a></td>
                     </tr>
                 </tbody>
