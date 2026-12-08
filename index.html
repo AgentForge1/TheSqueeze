@@ -57,6 +57,7 @@
         .nav-links { display: flex; gap: 20px; }
         .nav-links a { color: var(--grey); text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
         .nav-links a:hover { color: var(--white); }
+        .nav-links a.active { color: var(--white); border-bottom: 2px solid var(--gold); }
         .theme-toggle {
             background: var(--panel); border: 1px solid var(--border); color: var(--white);
             padding: 8px 16px; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem;
@@ -358,7 +359,7 @@
     <div class="container">
         <div class="top-bar">
             <div class="nav-links">
-                <a href="index.html">Home</a>
+                <a href="index.html" class="active">Home</a>
                 <a href="hall-of-fame.html">Hall of Fame</a>
                 <a href="transparency.html">Transparency</a>
             </div>
@@ -410,7 +411,7 @@
         <!-- THE BIG THREE (Dashboard) -->
         <div class="big-three">
             <div class="big-card">
-                <div class="big-label">Cycle 1 Jackpot</div>
+                <div class="big-label">Current Jackpot</div>
                 <div class="big-value gold" id="jackpot">Loading...</div>
                 
                 <div class="under-jackpot">
@@ -511,7 +512,7 @@
                     <ol>
                         <li><strong>Snapshot Taken</strong> at cycle end.</li>
                         <li><strong>Top 20 Qualify</strong> based on score.</li>
-                        <li><strong>Random Number</strong> generated via on-chain randomness.</li>
+                        <li><strong>Random Number</strong> generated via block hash.</li>
                         <li><strong>One Qualified Wallet</strong> is selected at random for First Prize.</li>
                     </ol>
 
@@ -625,9 +626,9 @@
             }
         });
 
-        // --- COUNTDOWN TIMER LOGIC (30 Days) ---
-        const endDate = new Date();
-        endDate.setDate(endDate.getDate() + 30); 
+        // --- COUNTDOWN TIMER LOGIC (REAL END DATE) ---
+        // CHANGE THIS TO YOUR ACTUAL CYCLE 1 END DATE
+        const endDate = new Date("2027-01-01T00:00:00Z"); 
 
         function updateTimer() {
             const now = new Date();
