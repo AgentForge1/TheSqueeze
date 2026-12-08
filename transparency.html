@@ -89,6 +89,16 @@
             display: block;
         }
 
+        /* TRUST BOX */
+        .trust-box {
+            display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; flex-wrap: wrap;
+            padding: 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+            max-width: 700px; margin-left: auto; margin-right: auto;
+        }
+        .trust-item { text-align: center; }
+        .trust-check { color: var(--green); font-size: 1.2rem; margin-bottom: 5px; }
+        .trust-label { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 600; }
+
         footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-top: 60px; margin-bottom: 40px; letter-spacing: 1px; }
 
         @media (max-width: 900px) {
@@ -145,6 +155,16 @@
             <h2>Payout Rules</h2>
             <p>Payouts are processed within 24 hours of the snapshot using a batch-distribution process. All payout transactions are publicly visible on-chain and recorded in the Hall of Fame.</p>
             <p>The First Prize is paid in HYPE to the winning wallet. The remaining 20% is distributed equally among the other 19 qualified wallets.</p>
+            
+            <h3 style="color: var(--gold); font-family: 'Space Grotesk', sans-serif; margin-top: 25px; margin-bottom: 15px; font-size: 1.1rem;">The Process, Step by Step</h3>
+            <ol style="color: var(--grey); line-height: 1.8; padding-left: 20px; margin-bottom: 20px;">
+                <li><strong>Snapshot taken</strong> at the exact Cycle end time.</li>
+                <li><strong>Top 20 wallets published</strong> in the Hall of Fame.</li>
+                <li><strong>Winner determined</strong> using the snapshot block hash.</li>
+                <li><strong>Payout batch executed</strong> within 24 hours.</li>
+                <li><strong>Transaction hashes added</strong> to the Hall of Fame for public verification.</li>
+            </ol>
+            <p>This order is fixed. The ranking is published before the winner is selected. No changes are made after the snapshot.</p>
         </div>
 
         <div class="panel">
@@ -177,6 +197,34 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <!-- TRUST BOX -->
+        <div class="trust-box">
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Fully Verifiable</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Leaderboard: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Winner Selection: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Payouts: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Burns: Public</div>
+            </div>
+            <div class="trust-item">
+                <div class="trust-check">✓</div>
+                <div class="trust-label">Hall of Fame: Public</div>
+            </div>
         </div>
 
         <footer>
