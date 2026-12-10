@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Squeeze | 12 Cycles. 1 Winner Per Cycle.</title>
+    <title>The Squeeze | Cycle 1: Launch Cycle</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,6 +70,10 @@
 
         /* HERO SECTION */
         .hero { text-align: center; margin-bottom: 60px; animation: fadeInDown 1s ease-out; }
+        
+        /* LOGO */
+        .logo-svg { width: 140px; height: 140px; margin: 0 auto 20px auto; display: block; }
+        
         .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 5rem; font-weight: 700; letter-spacing: -3px; line-height: 1; margin-bottom: 15px; }
         .hero h1 span { color: var(--gold); }
         .hero p { font-size: 1.2rem; color: var(--white); text-transform: uppercase; letter-spacing: 4px; font-weight: 600; opacity: 0.8; }
@@ -422,8 +426,18 @@
         </div>
 
         <div class="hero">
+            <!-- THE LOGO -->
+            <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+                <rect width="500" height="500" fill="#0b0e14" rx="80" />
+                <circle cx="250" cy="180" r="110" fill="none" stroke="#ffb800" stroke-width="8" 
+                        stroke-dasharray="24 10" stroke-dashoffset="0" transform="rotate(-90 250 180)" />
+                <polygon points="250,90 310,180 250,270 190,180" fill="none" stroke="#ffb800" stroke-width="6" stroke-linejoin="round" />
+                <polygon points="250,140 280,180 250,220 220,180" fill="#00c853" />
+                <text x="250" y="360" font-family="'Space Grotesk', sans-serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">THE SQUEEZE</text>
+            </svg>
+
             <h1>The <span>Squeeze</span></h1>
-            <p>12 Cycles. 1 Winner Per Cycle. 1 Year.</p>
+            <p>Cycle 1 (Launch Cycle): Dec 20 – Jan 1</p>
         </div>
 
         <!-- HOW IT WORKS -->
@@ -479,7 +493,7 @@
             </div>
             <div class="big-card">
                 <div class="big-label">Cycle 1 Ends In</div>
-                <div class="big-value timer" id="timer">30d 00h 00m</div>
+                <div class="big-value timer" id="timer">...</div>
                 <div style="font-size: 0.75rem; color: var(--grey); margin-top: 5px; font-family: 'Space Grotesk', sans-serif;">Cycle 1 of 12</div>
             </div>
             <div class="big-card">
@@ -708,7 +722,8 @@
         });
 
         // --- COUNTDOWN TIMER LOGIC (REAL END DATE + COLOR STATES) ---
-        const endDate = new Date("2027-01-01T00:00:00Z"); 
+        // Cycle 1 Launch Cycle ends on Jan 1st, 2027 at 23:59:59 UTC
+        const endDate = new Date("2027-01-01T23:59:59Z"); 
 
         function updateTimer() {
             const now = new Date();
@@ -748,6 +763,7 @@
         updateTimer();
     </script>
 
+    <!-- THIS CONNECTS YOUR APP.JS ENGINE -->
     <script src="app.js"></script>
 </body>
 </html>
