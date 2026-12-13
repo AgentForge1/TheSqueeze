@@ -1,11 +1,8 @@
 const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819"; 
 const API_BASE = "https://api.montramarkets.xyz/api";
 const RPC_URL = "https://rpc.elysium.gg"; 
-const JACKPOT_WALLET = "0xYourJackpotWalletAddressHere"; // REPLACE THIS
+const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef"; // UPDATED
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
-
-// Elysium Chain ID - VERIFY THIS BEFORE USING (0x2323 is a placeholder)
-// const ELYSIUM_CHAIN_ID = "0x2323"; // Not used anymore since we removed wallet connect
 
 const IGNORED_ADDRESSES = [
     TOKEN_CONTRACT.toLowerCase(),
@@ -72,7 +69,6 @@ async function fetchDashboard() {
     }
 }
 
-// --- REAL JACKPOT BALANCE IN HYPE (WITH DECIMALS) ---
 async function fetchJackpotBalance() {
     if (JACKPOT_WALLET === "0xYourJackpotWalletAddressHere") {
         console.warn("Please set the JACKPOT_WALLET address in app.js");
@@ -104,7 +100,6 @@ async function fetchJackpotBalance() {
     }
 }
 
-// --- REAL BURNED AMOUNT (DEFENSIVE CHECK) ---
 async function fetchBurnedAmount() {
     try {
         const response = await fetch(RPC_URL, {
