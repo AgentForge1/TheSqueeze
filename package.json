@@ -1,0 +1,12 @@
+{
+  "name": "the-squeeze-snapshot",
+  "version": "1.0.0",
+  "description": "Snapshot script for The Squeeze",
+  "main": "snapshot.js",
+  "scripts": {
+    "snapshot": "node snapshot.js"
+  },
+  "dependencies": {
+    "ethers": "^6.11.0"
+  }
+}
