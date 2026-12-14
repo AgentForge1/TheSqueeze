@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Squeeze | Cycle 1: Launch Cycle</title>
+    <title>The Squeeze | Genesis Round</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,10 +15,8 @@
             --panel: #12161f;
             --panel-hover: #181d27;
             --border: #1f2430;
-            
             --white: #ffffff;
             --grey: #8b949e;
-            
             --green: #00ffaa;
             --gold: #ffb800;
             --orange: #ff8c00;
@@ -54,7 +52,6 @@
 
         .container { max-width: 1200px; width: 100%; margin-top: 20px; }
 
-        /* HEADER & TOGGLE */
         .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .header-left { display: flex; align-items: center; }
         .logo-svg { width: 70px; height: 70px; }
@@ -71,7 +68,6 @@
         }
         .theme-toggle:hover { border-color: var(--grey); }
 
-        /* HERO SECTION */
         .hero { text-align: center; margin-bottom: 60px; animation: fadeInDown 1s ease-out; }
         .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: 5rem; font-weight: 700; letter-spacing: -3px; line-height: 1; margin-bottom: 15px; }
         .hero h1 span { color: var(--gold); }
@@ -82,7 +78,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* HOW IT WORKS SECTION */
         .how-it-works-section {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -91,12 +86,7 @@
             margin-bottom: 40px;
             animation: fadeIn 1.5s ease-out;
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .how-it-works-section h2 {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 1.5rem;
@@ -107,9 +97,7 @@
             border-bottom: 1px solid var(--border);
             padding-bottom: 10px;
         }
-
         .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-        
         .step { 
             border-left: 3px solid var(--border); 
             padding-left: 20px;
@@ -117,27 +105,19 @@
             opacity: 0;
             animation: slideInRight 0.8s ease-out forwards;
         }
-        
         .step:nth-child(1) { animation-delay: 0.2s; }
         .step:nth-child(2) { animation-delay: 0.4s; }
         .step:nth-child(3) { animation-delay: 0.6s; }
         .step:nth-child(4) { animation-delay: 0.8s; }
-
         @keyframes slideInRight {
             from { opacity: 0; transform: translateX(-20px); }
             to { opacity: 1; transform: translateX(0); }
         }
-
-        .step:hover {
-            border-left-color: var(--gold);
-            transform: translateX(5px);
-        }
-
+        .step:hover { border-left-color: var(--gold); transform: translateX(5px); }
         .step-num { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: var(--gold); margin-bottom: 10px; font-weight: 700; }
         .step p { font-size: 1.1rem; color: var(--white); line-height: 1.5; font-weight: 700; }
         .step p span { display: block; color: var(--grey); font-size: 0.9rem; font-weight: 400; margin-top: 5px; }
 
-        /* MASSIVE SCORE CALLOUT */
         .score-callout {
             background: rgba(0, 255, 170, 0.05);
             border: 1px solid var(--green);
@@ -154,13 +134,11 @@
         .score-callout .right p { font-size: 1.1rem; color: var(--white); font-weight: 600; }
         .score-callout .right p span { color: var(--green); }
 
-        /* THE BIG THREE (Dashboard) */
         .big-three {
             display: grid; grid-template-columns: 1.5fr 1fr 1fr;
             gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 20px;
             border-radius: 8px; overflow: hidden;
         }
-        
         .big-card { 
             background: var(--panel); 
             padding: 40px 30px; 
@@ -171,14 +149,9 @@
             transition: all 0.3s ease; 
             border: 1px solid transparent;
         }
-        .big-card:hover { 
-            background: var(--panel-hover); 
-            border-color: var(--border);
-        }
-        
+        .big-card:hover { background: var(--panel-hover); border-color: var(--border); }
         .big-label { color: var(--grey); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; font-weight: 600; }
         .big-value { font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 700; line-height: 1; }
-        
         .big-value.gold { color: var(--gold); text-shadow: 0 0 30px rgba(255, 184, 0, 0.2); animation: pulse-gold 3s infinite alternate; }
         @keyframes pulse-gold {
             0% { text-shadow: 0 0 20px rgba(255, 184, 0, 0.1); }
@@ -187,7 +160,6 @@
         .big-value.timer { font-size: 3.5rem; font-variant-numeric: tabular-nums; }
         .big-value.cutoff { font-size: 3.5rem; color: var(--green); }
 
-        /* TIMER COLOR STATES */
         .big-value.timer.warning { color: var(--gold); animation: pulse-slow 2s infinite alternate; }
         .big-value.timer.transition { color: var(--orange); animation: pulse-medium 1.5s infinite alternate; }
         .big-value.timer.danger { color: var(--red); animation: pulse-fast 1s infinite alternate; }
@@ -196,20 +168,15 @@
             animation: pulse-critical 0.5s infinite alternate;
             text-shadow: 0 0 20px rgba(255, 51, 102, 0.6);
         }
-
         @keyframes pulse-slow { 0% { opacity: 1; } 100% { opacity: 0.7; } }
         @keyframes pulse-medium { 0% { opacity: 1; } 100% { opacity: 0.6; } }
         @keyframes pulse-fast { 0% { opacity: 1; } 100% { opacity: 0.5; } }
         @keyframes pulse-critical { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0.6; transform: scale(1.02); } }
-
         .big-card.critical-glow { box-shadow: 0 0 30px rgba(255, 51, 102, 0.2); border-color: rgba(255, 51, 102, 0.3); }
 
-        /* TOTAL BURNED & WINNER TAKES ALL */
         .under-jackpot { margin-top: 15px; display: flex; flex-direction: column; gap: 5px; }
         .burned-stat { font-size: 0.85rem; color: var(--grey); font-family: 'Space Grotesk', sans-serif; }
         .burned-stat strong { color: var(--red); font-size: 1rem; }
-        
-        /* PAYOUT BANNER */
         .payout-banner {
             background: rgba(255, 184, 0, 0.1);
             border: 1px solid var(--gold);
@@ -226,7 +193,6 @@
         }
         .payout-banner span { color: var(--gold); }
 
-        /* ACTION BUTTON */
         .btn-buy {
             display: block; width: 100%; padding: 25px; background: var(--white); color: var(--bg);
             font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700;
@@ -237,7 +203,6 @@
         body.light-mode .btn-buy { background: #111827; color: #fff; }
         body.light-mode .btn-buy:hover { background: var(--gold); color: #fff; }
 
-        /* PROTOCOL STATS STRIP */
         .protocol-stats {
             display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border);
             border: 1px solid var(--border); margin-bottom: 60px; border-radius: 8px; overflow: hidden;
@@ -246,7 +211,6 @@
         .stat-item h4 { font-size: 0.7rem; color: var(--grey); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
         .stat-item p { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--white); }
 
-        /* WALLET SEARCH WIDGET */
         .wallet-widget {
             background: linear-gradient(90deg, rgba(0, 255, 170, 0.1) 0%, var(--panel) 100%);
             border: 1px solid var(--green);
@@ -254,7 +218,6 @@
         }
         .wallet-widget h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--green); }
         .wallet-widget p { font-size: 0.9rem; color: var(--grey); }
-        
         .search-container { display: flex; gap: 10px; }
         .search-container input {
             flex-grow: 1; padding: 15px; background: var(--bg); border: 1px solid var(--border);
@@ -275,11 +238,9 @@
             margin-top: 5px;
         }
 
-        /* DATA GRID */
         .data-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 40px; margin-bottom: 60px; }
         .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; color: var(--grey); margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
-        /* LEADERBOARD */
         .leaderboard-header {
             display: grid; grid-template-columns: 40px 1fr 120px;
             font-size: 0.75rem; color: var(--grey); text-transform: uppercase; padding: 0 15px 15px 15px; letter-spacing: 1px;
@@ -291,30 +252,24 @@
         }
         .holder-item:hover { background: var(--panel-hover); }
         .holder-item.qualified { border-left: 2px solid var(--green); }
-        
         .rank { color: var(--grey); }
         .wallet { color: var(--white); font-family: 'Inter', monospace; }
         .score { color: var(--green); font-weight: 700; text-align: right; }
 
-        /* SIDEBAR */
         .sidebar-box { background: var(--panel); border: 1px solid var(--border); padding: 25px; margin-bottom: 20px; border-radius: 8px; }
         .sidebar-box h3 { font-size: 0.85rem; color: var(--white); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
-        
         .conviction-box p { font-size: 0.85rem; color: var(--grey); line-height: 1.6; margin-bottom: 10px; }
         .conviction-box ul { list-style: none; padding-left: 0; margin-top: 10px; }
         .conviction-box li { font-size: 0.85rem; color: var(--grey); margin-bottom: 8px; display: flex; gap: 10px; align-items: center;}
         .conviction-box li strong { color: var(--white); }
         .check { color: var(--green); font-weight: bold; }
         .cross { color: var(--red); font-weight: bold; }
-
         .cutoff-box { text-align: center; }
         .cutoff-box .val { font-family: 'Space Grotesk', sans-serif; font-size: 2.5rem; color: var(--green); font-weight: 700; margin-bottom: 10px;}
         .cutoff-box p { font-size: 0.85rem; color: var(--grey); line-height: 1.5; }
-
         .winner-box ol { padding-left: 20px; font-size: 0.85rem; color: var(--grey); line-height: 1.8; margin-bottom: 15px;}
         .winner-box ol li strong { color: var(--white); }
 
-        /* ROUND LIFECYCLE */
         .lifecycle-box {
             background: var(--bg); border: 1px solid var(--border); padding: 20px; text-align: center;
             display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 8px;
@@ -324,7 +279,6 @@
         .flow-arrow { color: var(--grey); font-size: 1rem; margin-bottom: 5px; }
         .flow-end { color: var(--green); font-family: 'Space Grotesk', sans-serif; font-size: 0.95rem; font-weight: 700; margin-top: 5px; }
 
-        /* PROTOCOL ECONOMICS */
         .economics-section { background: var(--panel); border: 1px solid var(--border); padding: 40px; margin-bottom: 60px; border-radius: 8px; }
         .economics-grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
         .economics-text h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 20px; }
@@ -333,21 +287,18 @@
         .econ-list li { margin-bottom: 15px; font-size: 0.9rem; color: var(--grey); display: flex; gap: 15px; }
         .econ-list li strong { color: var(--white); display: block; margin-bottom: 2px; }
 
-        /* FEE SPLIT */
         .fee-container { margin-bottom: 60px; }
         .fee-bar { display: grid; grid-template-columns: 70% 20% 10%; height: 12px; width: 100%; margin-bottom: 25px; border-radius: 4px; overflow: hidden; }
         .fee-seg { height: 100%; }
         .fee-seg.jackpot { background: var(--gold); }
         .fee-seg.creator { background: var(--green); }
         .fee-seg.burn { background: var(--red); }
-
         .fee-legend { display: grid; grid-template-columns: 70% 20% 10%; width: 100%; }
         .legend-item { display: flex; flex-direction: column; padding-right: 10px; }
         .legend-top { display: flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 5px;}
         .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
         .legend-desc { font-size: 0.85rem; color: var(--grey); }
 
-        /* TRUST BOX */
         .trust-box {
             display: flex; justify-content: space-between; align-items: center; gap: 10px; 
             margin-bottom: 30px; padding: 15px 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
@@ -357,11 +308,9 @@
         .trust-check { color: var(--green); font-size: 1.1rem; }
         .trust-label { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 600; }
 
-        /* LINKS & FOOTER */
         .footer-links { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
         .footer-links a { color: var(--grey); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
         .footer-links a:hover { color: var(--white); }
-        
         footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-bottom: 40px; letter-spacing: 1px; }
 
         @media (max-width: 900px) {
@@ -406,7 +355,7 @@
 
         <div class="hero">
             <h1>The <span>Squeeze</span></h1>
-            <p>Cycle 1 (Launch Cycle): Dec 20 – Dec 31</p>
+            <p>Genesis Round: Dec 20 – Dec 31 · Cycle 1 begins Jan 1</p>
         </div>
 
         <!-- HOW IT WORKS -->
@@ -449,11 +398,9 @@
             <div class="big-card">
                 <div class="big-label">Current Jackpot</div>
                 <div class="big-value gold" id="jackpot">Loading...</div>
-                
                 <div class="under-jackpot">
                     <div class="burned-stat">Total Burned: <strong>--</strong></div>
                 </div>
-                
                 <div class="payout-banner">
                     TOP 20 QUALIFY<br>
                     <span>One Qualified Wallet Wins 80%</span><br>
@@ -461,9 +408,9 @@
                 </div>
             </div>
             <div class="big-card">
-                <div class="big-label">Cycle 1 Ends In</div>
+                <div class="big-label">Genesis Round Ends In</div>
                 <div class="big-value timer" id="timer">...</div>
-                <div id="cycleLabel" style="font-size: 0.75rem; color: var(--grey); margin-top: 5px; font-family: 'Space Grotesk', sans-serif;">Cycle 1 of 13</div>
+                <div id="cycleLabel" style="font-size: 0.75rem; color: var(--grey); margin-top: 5px; font-family: 'Space Grotesk', sans-serif;">Genesis Round · Cycle 1 of 12 begins Jan 1</div>
             </div>
             <div class="big-card">
                 <div class="big-label">Qualification Threshold</div>
@@ -503,14 +450,11 @@
                 <input type="text" id="walletInput" placeholder="0x..." autocomplete="off" spellcheck="false">
                 <button onclick="searchWallet()">Check Rank</button>
             </div>
-            <div class="wallet-result" id="walletResult">
-                <!-- Results will appear here -->
-            </div>
+            <div class="wallet-result" id="walletResult"></div>
         </div>
 
         <!-- DATA GRID -->
         <div class="data-grid">
-            <!-- LEADERBOARD -->
             <div>
                 <div class="section-title">Live Top 20</div>
                 <div class="leaderboard-header">
@@ -518,14 +462,11 @@
                     <span>Wallet</span>
                     <span>Score</span>
                 </div>
-                
                 <div class="holder-list">
                     <div style="text-align: center; color: var(--grey); padding: 20px;">Loading live data from Elysium...</div>
                 </div>
-                
             </div>
 
-            <!-- SIDEBAR -->
             <div>
                 <div class="sidebar-box cutoff-box">
                     <h3>Qualification Threshold</h3>
@@ -542,25 +483,24 @@
                     </ul>
                 </div>
 
-                <!-- WINNER SELECTION & LIFECYCLE -->
                 <div class="sidebar-box winner-box">
                     <h3>Winner Selection</h3>
                     <ol>
-                        <li><strong>Snapshot Taken</strong> at cycle end.</li>
+                        <li><strong>Snapshot Taken</strong> at round end.</li>
                         <li><strong>Top 20 Qualify</strong> based on score.</li>
                         <li><strong>Winner Selected</strong> using the snapshot block hash.</li>
                         <li><strong>One Qualified Wallet</strong> is selected at random for First Prize.</li>
                     </ol>
 
                     <div class="lifecycle-box" style="margin-top: 20px;">
-                        <h4>Cycle Lifecycle</h4>
+                        <h4>Round Lifecycle</h4>
                         <div class="flow-step">Snapshot Taken</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-step">First Prize Paid</div>
                         <div class="flow-arrow">↓</div>
                         <div class="flow-step">Ranks 2-20 Share 20%</div>
                         <div class="flow-arrow">↓</div>
-                        <div class="flow-end">Next Cycle Begins</div>
+                        <div class="flow-end">Next Round Begins</div>
                     </div>
                 </div>
             </div>
@@ -573,13 +513,13 @@
                 <div class="economics-text">
                     <h3>Every buy and sell pays a 10% protocol fee.</h3>
                     <ul class="econ-list">
-                        <li><strong>7% → Jackpot Fund</strong> Grows the cycle prize pool.</li>
+                        <li><strong>7% → Jackpot Fund</strong> Grows the prize pool.</li>
                         <li><strong>2% → Protocol Operations</strong> Funds the development and operation of the protocol.</li>
                         <li><strong>1% → Buy & Burn</strong> Permanently reduces the circulating supply.</li>
                     </ul>
                     
                     <h3 style="margin-top: 40px;">Jackpot Distribution</h3>
-                    <p>At the cycle snapshot, the Top 20 wallets on the leaderboard qualify.</p>
+                    <p>At each snapshot, the Top 20 wallets on the leaderboard qualify.</p>
                     <ul class="econ-list">
                         <li><strong>First Prize Winner</strong> Receives 80% of the jackpot.</li>
                         <li><strong>Remaining 19 Qualified Wallets</strong> Share the remaining 20% of the jackpot equally.</li>
@@ -596,7 +536,6 @@
                 <div class="fee-seg creator"></div>
                 <div class="fee-seg burn"></div>
             </div>
-            
             <div class="fee-legend">
                 <div class="legend-item">
                     <div class="legend-top"><div class="dot" style="background:var(--gold)"></div> 7%</div>
@@ -690,24 +629,24 @@
             }
         });
 
-        // --- 13-CYCLE SCHEDULE (UTC) ---
+        // --- SCHEDULE (UTC): GENESIS ROUND + CYCLES 1-12 ---
         const cycleSchedule = [
-            new Date("2026-12-31T23:59:59Z"), // Cycle 1 End
-            new Date("2027-01-31T23:59:59Z"), // Cycle 2 End
-            new Date("2027-02-28T23:59:59Z"), // Cycle 3 End
-            new Date("2027-03-31T23:59:59Z"), // Cycle 4 End
-            new Date("2027-04-30T23:59:59Z"), // Cycle 5 End
-            new Date("2027-05-31T23:59:59Z"), // Cycle 6 End
-            new Date("2027-06-30T23:59:59Z"), // Cycle 7 End
-            new Date("2027-07-31T23:59:59Z"), // Cycle 8 End
-            new Date("2027-08-31T23:59:59Z"), // Cycle 9 End
-            new Date("2027-09-30T23:59:59Z"), // Cycle 10 End
-            new Date("2027-10-31T23:59:59Z"), // Cycle 11 End
-            new Date("2027-11-30T23:59:59Z"), // Cycle 12 End
-            new Date("2027-12-31T23:59:59Z")  // Cycle 13 End
+            new Date("2026-12-31T23:59:59Z"), // Genesis Round End
+            new Date("2027-01-31T23:59:59Z"), // Cycle 1 End
+            new Date("2027-02-28T23:59:59Z"), // Cycle 2 End
+            new Date("2027-03-31T23:59:59Z"), // Cycle 3 End
+            new Date("2027-04-30T23:59:59Z"), // Cycle 4 End
+            new Date("2027-05-31T23:59:59Z"), // Cycle 5 End
+            new Date("2027-06-30T23:59:59Z"), // Cycle 6 End
+            new Date("2027-07-31T23:59:59Z"), // Cycle 7 End
+            new Date("2027-08-31T23:59:59Z"), // Cycle 8 End
+            new Date("2027-09-30T23:59:59Z"), // Cycle 9 End
+            new Date("2027-10-31T23:59:59Z"), // Cycle 10 End
+            new Date("2027-11-30T23:59:59Z"), // Cycle 11 End
+            new Date("2027-12-31T23:59:59Z")  // Cycle 12 End
         ];
 
-        let currentCycleIndex = 0; 
+        let currentCycleIndex = 0;
 
         function updateTimer() {
             const now = new Date();
@@ -716,12 +655,12 @@
 
             const timerEl = document.getElementById('timer');
             const timerCard = timerEl.closest('.big-card');
-            const cycleLabel = document.getElementById('cycleLabel'); 
+            const cycleLabel = document.getElementById('cycleLabel');
 
             if (diff <= 0) {
                 if (currentCycleIndex < cycleSchedule.length - 1) {
                     currentCycleIndex++;
-                    return updateTimer(); 
+                    return updateTimer();
                 } else {
                     timerEl.innerText = "EXPERIMENT COMPLETE";
                     timerEl.classList.remove('warning', 'transition', 'danger', 'critical');
@@ -730,8 +669,11 @@
                 }
             }
 
+            const isGenesis = currentCycleIndex === 0;
             if (cycleLabel) {
-                cycleLabel.innerText = `Cycle ${currentCycleIndex + 1} of 13`;
+                cycleLabel.innerText = isGenesis
+                    ? "Genesis Round · Cycle 1 of 12 begins Jan 1"
+                    : `Cycle ${currentCycleIndex} of 12`;
             }
 
             timerEl.classList.remove('warning', 'transition', 'danger', 'critical');
