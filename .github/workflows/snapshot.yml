@@ -1,42 +1,41 @@
 name: Take Snapshot
-
 on:
   workflow_dispatch:
     inputs:
-      snapshot_block:
-        description: 'Block number for the snapshot (required for manual/retrospective run)'
+      end_time_iso:
+        description: 'Cycle end time in UTC (e.g. 2026-12-31T23:59:59Z)'
         required: true
         type: string
-  # Optional: automated runs at the end of each round
-  # Uncomment and add cron entries for each round's end time
-  # schedule:
-  #   - cron: '1 0 1 1 *'  # Genesis Round: Jan 1 00:01 UTC
-  #   - cron: '1 0 1 2 *'  # Cycle 1: Feb 1 00:01 UTC
-  #   - cron: '1 0 1 3 *'  # Cycle 2: Mar 1 00:01 UTC
-  #   ... etc
+      creation_block:
+        description: 'Token creation block number'
+        required: true
+        type: string
+        default: '0'
+      dry_run:
+        description: 'Dry run (scan last 5000 blocks only)'
+        required: true
+        type: boolean
+        default: true
 
 jobs:
   snapshot:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Run snapshot script
+      - run: npm install
+      - name: Run snapshot
         env:
-          SNAPSHOT_BLOCK: ${{ github.event.inputs.snapshot_block }}
+          END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
+          CREATION_BLOCK: ${{ github.event.inputs.creation_block }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node snapshot.js
-
-      - name: Upload snapshot results
+      - name: Upload results
         uses: actions/upload-artifact@v4
         with:
           name: snapshot-results
-          path: cycle-results.json
+          path: |
+            cycle-results.json
+            cycle-results.csv
