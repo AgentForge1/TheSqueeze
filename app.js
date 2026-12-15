@@ -1,8 +1,9 @@
 const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819"; 
 const API_BASE = "https://api.montramarkets.xyz/api";
 const RPC_URL = "https://rpc.elysium.gg"; 
-const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef"; // UPDATED
+const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef";
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
+const GAS_RESERVE_HYPE = 0.05;
 
 const IGNORED_ADDRESSES = [
     TOKEN_CONTRACT.toLowerCase(),
@@ -70,11 +71,6 @@ async function fetchDashboard() {
 }
 
 async function fetchJackpotBalance() {
-    if (JACKPOT_WALLET === "0xYourJackpotWalletAddressHere") {
-        console.warn("Please set the JACKPOT_WALLET address in app.js");
-        return;
-    }
-
     try {
         const response = await fetch(RPC_URL, {
             method: 'POST',
@@ -92,8 +88,9 @@ async function fetchJackpotBalance() {
         if (data.result) {
             const wei = BigInt(data.result);
             const hype = Number(wei) / 1e18;
+            const displayed = Math.max(0, hype - GAS_RESERVE_HYPE);
             
-            document.getElementById("jackpot").innerText = `${hype.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HYPE`;
+            document.getElementById("jackpot").innerText = `${displayed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HYPE`;
         }
     } catch (error) {
         console.error("Error fetching jackpot balance:", error);
