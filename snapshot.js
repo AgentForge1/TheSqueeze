@@ -1,7 +1,7 @@
 const { ethers } = require("ethers");
 const fs = require("fs");
 
-const RPC_URL = process.env.RPC_URL || "https://rpc.elysium.gg";
+const RPC_URL = process.env.RPC_URL;
 const TOKEN_ADDRESS = process.env.TOKEN_ADDRESS;
 const JACKPOT_WALLET = process.env.JACKPOT_WALLET || "0x4f8537271bdca3746312b165f7960dcf89e205ef";
 const BURN = "0x000000000000000000000000000000000000dEaD";
