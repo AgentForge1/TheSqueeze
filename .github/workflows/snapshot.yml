@@ -1,4 +1,5 @@
 name: Take Snapshot
+
 on:
   workflow_dispatch:
     inputs:
@@ -17,17 +18,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+        with:
+          node-version: '20'
+
       - run: npm install
+
       - name: Run snapshot
-      env:
-        TOKEN_ADDRESS: ${{ secrets.TOKEN_ADDRESS }}
-        JACKPOT_WALLET: ${{ secrets.JACKPOT_WALLET }}
-        RPC_URL: ${{ secrets.RPC_URL }}
-        END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
-        DRY_RUN: ${{ github.event.inputs.dry_run }}
+        env:
+          TOKEN_ADDRESS: ${{ secrets.TOKEN_ADDRESS }}
+          JACKPOT_WALLET: ${{ secrets.JACKPOT_WALLET }}
+          RPC_URL: "https://rpc.elysium.kinetiq.xyz"
+          END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          NODE_TLS_REJECT_UNAUTHORIZED: "0"
         run: node snapshot.js
+
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
