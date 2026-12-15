@@ -21,11 +21,12 @@ jobs:
         with: { node-version: '20' }
       - run: npm install
       - name: Run snapshot
-        env:
-          TOKEN_ADDRESS: ${{ secrets.TOKEN_ADDRESS }}
-          JACKPOT_WALLET: ${{ secrets.JACKPOT_WALLET }}
-          END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
-          DRY_RUN: ${{ github.event.inputs.dry_run }}
+      env:
+        TOKEN_ADDRESS: ${{ secrets.TOKEN_ADDRESS }}
+        JACKPOT_WALLET: ${{ secrets.JACKPOT_WALLET }}
+        RPC_URL: ${{ secrets.RPC_URL }}
+        END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
+        DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node snapshot.js
       - name: Upload results
         uses: actions/upload-artifact@v4
