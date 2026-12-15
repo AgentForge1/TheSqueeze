@@ -3,16 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       end_time_iso:
-        description: 'Cycle end time in UTC (e.g. 2026-12-31T23:59:59Z)'
+        description: 'UTC end time (e.g. 2026-12-31T23:59:59Z)'
         required: true
         type: string
-      creation_block:
-        description: 'Token creation block number'
-        required: true
-        type: string
-        default: '0'
       dry_run:
-        description: 'Dry run (scan last 5000 blocks only)'
+        description: 'Dry run (scan last 5000 blocks)'
         required: true
         type: boolean
         default: true
@@ -23,13 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+        with: { node-version: '20' }
       - run: npm install
       - name: Run snapshot
         env:
+          TOKEN_ADDRESS: ${{ secrets.TOKEN_ADDRESS }}
+          JACKPOT_WALLET: ${{ secrets.JACKPOT_WALLET }}
           END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
-          CREATION_BLOCK: ${{ github.event.inputs.creation_block }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node snapshot.js
       - name: Upload results
