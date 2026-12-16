@@ -1,6 +1,6 @@
 const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819"; 
 const API_BASE = "https://api.montramarkets.xyz/api";
-const RPC_URL = "https://rpc.elysium.gg"; 
+const RPC_URL = "https://rpc.elysium.kinetiq.xyz"; 
 const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef";
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
 const GAS_RESERVE_HYPE = 0.05;
