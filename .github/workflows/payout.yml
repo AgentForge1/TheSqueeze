@@ -7,9 +7,14 @@ on:
         description: 'Type PAY to confirm real payouts will be sent'
         required: true
         type: string
+      snapshot_run_id:
+        description: 'Optional: Take Snapshot run ID to pull cycle-results.csv from'
+        required: false
+        type: string
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   payout:
@@ -24,14 +29,31 @@ jobs:
 
       - run: npm install
 
-      - name: Download latest snapshot results
+      - name: Resolve snapshot run ID
+        id: snapshot_run
+        run: |
+          if [ -n "${{ github.event.inputs.snapshot_run_id }}" ]; then
+            echo "run_id=${{ github.event.inputs.snapshot_run_id }}" >> $GITHUB_OUTPUT
+          else
+            RUN_ID=$(gh run list --workflow=snapshot.yml --status=success --limit=1 --json databaseId --jq '.[0].databaseId')
+            echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download snapshot results from that run
         uses: actions/download-artifact@v4
         with:
           name: snapshot-results
           path: .
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: ${{ github.run_id }}
+          run-id: ${{ steps.snapshot_run.outputs.run_id }}
+
+      - name: Verify snapshot files exist
+        run: |
+          test -f cycle-results.csv || (echo "cycle-results.csv missing" && exit 1)
+          test -f cycle-results.json || (echo "cycle-results.json missing" && exit 1)
 
       - name: Run payout
         env:
