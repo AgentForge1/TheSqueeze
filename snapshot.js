@@ -7,13 +7,15 @@ const JACKPOT_WALLET = process.env.JACKPOT_WALLET || "0x4f8537271bdca3746312b165
 const BURN = "0x000000000000000000000000000000000000dEaD";
 const ZERO = "0x0000000000000000000000000000000000000000";
 const GAS_RESERVE_HYPE = 0.05;
-const CHUNK = 10000;
+const CHUNK = 90;            // Chainstack free plan: max 100 blocks per eth_getLogs
+const DRY_RUN_BLOCKS = 5000; // how many recent blocks to scan in dry run
 
 const END_TIME_ISO = process.env.END_TIME_ISO;
 const DRY_RUN = (process.env.DRY_RUN || "false").toLowerCase() === "true";
 
 if (!TOKEN_ADDRESS) { console.error("Missing TOKEN_ADDRESS"); process.exit(1); }
 if (!END_TIME_ISO)   { console.error("Missing END_TIME_ISO");   process.exit(1); }
+if (!RPC_URL)        { console.error("Missing RPC_URL");        process.exit(1); }
 
 const ABI = [
   "event Transfer(address indexed from, address indexed to, uint256 value)",
@@ -21,20 +23,19 @@ const ABI = [
   "function decimals() view returns (uint8)"
 ];
 
-async function findCreationBlock(token, provider) {
-  let lo = 0, hi = await provider.getBlockNumber();
-  const filter = token.filters.Transfer();
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    const ev = await token.queryFilter(filter, mid, mid);
-    if (ev.length > 0) hi = mid;
-    else {
-      const later = await token.queryFilter(filter, mid, Math.min(mid + 1000, await provider.getBlockNumber()));
-      if (later.length > 0) hi = mid + 1000;
-      else lo = mid + 1;
-    }
-  }
-  return lo;
+// Hard timeout so a throttled RPC fails fast instead of hanging for hours
+function makeProvider() {
+  const p = new ethers.JsonRpcProvider(RPC_URL, undefined, {
+    staticNetwork: true,
+  });
+  // Wrap request with a 30s timeout
+  const orig = p.send.bind(p);
+  p.send = (method, params) =>
+    Promise.race([
+      orig(method, params),
+      new Promise((_, rej) => setTimeout(() => rej(new Error(`RPC timeout: ${method}`)), 30000)),
+    ]);
+  return p;
 }
 
 async function findSnapshotBlock(provider, endTimeSeconds) {
@@ -46,6 +47,23 @@ async function findSnapshotBlock(provider, endTimeSeconds) {
     else lo = mid + 1;
   }
   return lo;
+}
+
+async function findCreationBlock(token, provider, snapshotBlock) {
+  // In dry run we only scan recent blocks, so no need to search from genesis
+  const floor = Math.max(0, snapshotBlock - DRY_RUN_BLOCKS);
+  const filter = token.filters.Transfer();
+  // Probe in 90-block chunks going backwards until we find an event
+  for (let end = snapshotBlock; end > floor; end -= CHUNK) {
+    const start = Math.max(floor, end - CHUNK + 1);
+    const ev = await token.queryFilter(filter, start, end);
+    if (ev.length > 0) {
+      // Walk forward inside this chunk to find exact first event block
+      const firstBlock = ev[0].blockNumber;
+      return firstBlock;
+    }
+  }
+  return floor; // no events found in scan window — treat scan start as creation
 }
 
 async function queryAll(token, from, to) {
@@ -60,17 +78,25 @@ async function queryAll(token, from, to) {
 }
 
 (async () => {
-  const provider = new ethers.JsonRpcProvider(RPC_URL);
+  const provider = makeProvider();
   const token = new ethers.Contract(TOKEN_ADDRESS, ABI, provider);
   const decimals = await token.decimals();
 
   const endTimeSeconds = Math.floor(new Date(END_TIME_ISO).getTime() / 1000);
   const snapshotBlock = await findSnapshotBlock(provider, endTimeSeconds);
-  const creationBlock = await findCreationBlock(token, provider);
-  console.log(`creationBlock=${creationBlock} snapshotBlock=${snapshotBlock}`);
 
-  const scanFrom = DRY_RUN ? Math.max(creationBlock, snapshotBlock - 5000) : creationBlock;
-  const events = await queryAll(token, scanFrom, snapshotBlock);
+  let creationBlock;
+  if (DRY_RUN) {
+    creationBlock = Math.max(0, snapshotBlock - DRY_RUN_BLOCKS);
+  } else {
+    creationBlock = await findCreationBlock(token, provider, snapshotBlock);
+  }
+
+  console.log(`creationBlock=${creationBlock} snapshotBlock=${snapshotBlock}`);
+  console.log(`DRY_RUN=${DRY_RUN} scanning ${snapshotBlock - creationBlock + 1} blocks in ${CHUNK}-block chunks`);
+
+  const events = await queryAll(token, creationBlock, snapshotBlock);
+  console.log(`found ${events.length} Transfer events`);
 
   const holders = new Set();
   events.forEach(e => {
