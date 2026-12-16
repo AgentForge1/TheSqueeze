@@ -35,7 +35,6 @@ jobs:
           RPC_URL: "https://rpc.elysium.kinetiq.xyz"
           END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
-          NODE_TLS_REJECT_UNAUTHORIZED: "0"
         run: node snapshot.js
 
       - name: Commit cycle state
