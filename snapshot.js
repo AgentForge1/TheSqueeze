@@ -7,8 +7,9 @@ const JACKPOT_WALLET = process.env.JACKPOT_WALLET || "0x4f8537271bdca3746312b165
 const BURN = "0x000000000000000000000000000000000000dEaD";
 const ZERO = "0x0000000000000000000000000000000000000000";
 const GAS_RESERVE_HYPE = 0.05;
-const CHUNK = 90;            // Chainstack free plan: max 100 blocks per eth_getLogs
-const DRY_RUN_BLOCKS = 5000; // how many recent blocks to scan in dry run
+const CHUNK = 90;
+const DRY_RUN_BLOCKS = 5000;
+const STATE_FILE = "cycle-state.json";
 
 const END_TIME_ISO = process.env.END_TIME_ISO;
 const DRY_RUN = (process.env.DRY_RUN || "false").toLowerCase() === "true";
@@ -23,12 +24,8 @@ const ABI = [
   "function decimals() view returns (uint8)"
 ];
 
-// Hard timeout so a throttled RPC fails fast instead of hanging for hours
 function makeProvider() {
-  const p = new ethers.JsonRpcProvider(RPC_URL, undefined, {
-    staticNetwork: true,
-  });
-  // Wrap request with a 30s timeout
+  const p = new ethers.JsonRpcProvider(RPC_URL, undefined, { staticNetwork: true });
   const orig = p.send.bind(p);
   p.send = (method, params) =>
     Promise.race([
@@ -36,6 +33,33 @@ function makeProvider() {
       new Promise((_, rej) => setTimeout(() => rej(new Error(`RPC timeout: ${method}`)), 30000)),
     ]);
   return p;
+}
+
+function loadCycleStart(defaultStart) {
+  if (DRY_RUN) return defaultStart;
+  if (fs.existsSync(STATE_FILE)) {
+    try {
+      const s = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
+      if (typeof s.nextCycleStartBlock === "number") {
+        console.log(`Loaded nextCycleStartBlock=${s.nextCycleStartBlock} from ${STATE_FILE}`);
+        return s.nextCycleStartBlock;
+      }
+    } catch (e) {
+      console.warn(`Could not read ${STATE_FILE}, starting from default: ${e.message}`);
+    }
+  }
+  console.log(`No valid ${STATE_FILE}, starting from block ${defaultStart}`);
+  return defaultStart;
+}
+
+function saveCycleState(snapshotBlock) {
+  const state = {
+    lastSnapshotBlock: snapshotBlock,
+    nextCycleStartBlock: snapshotBlock + 1,
+    updatedAt: new Date().toISOString()
+  };
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  console.log(`Saved ${STATE_FILE}: nextCycleStartBlock=${state.nextCycleStartBlock}`);
 }
 
 async function findSnapshotBlock(provider, endTimeSeconds) {
@@ -49,30 +73,20 @@ async function findSnapshotBlock(provider, endTimeSeconds) {
   return lo;
 }
 
-async function findCreationBlock(token, provider, snapshotBlock) {
-  // In dry run we only scan recent blocks, so no need to search from genesis
-  const floor = Math.max(0, snapshotBlock - DRY_RUN_BLOCKS);
-  const filter = token.filters.Transfer();
-  // Probe in 90-block chunks going backwards until we find an event
-  for (let end = snapshotBlock; end > floor; end -= CHUNK) {
-    const start = Math.max(floor, end - CHUNK + 1);
-    const ev = await token.queryFilter(filter, start, end);
-    if (ev.length > 0) {
-      // Walk forward inside this chunk to find exact first event block
-      const firstBlock = ev[0].blockNumber;
-      return firstBlock;
-    }
-  }
-  return floor; // no events found in scan window — treat scan start as creation
-}
-
 async function queryAll(token, from, to) {
   const filter = token.filters.Transfer();
   const all = [];
+  let count = 0;
+  const total = to - from + 1;
   for (let s = from; s <= to; s += CHUNK) {
     const e = Math.min(s + CHUNK - 1, to);
     const chunk = await token.queryFilter(filter, s, e);
     all.push(...chunk);
+    count++;
+    if (count % 100 === 0) {
+      console.log(`  scanned ${count} chunks (${((s - from) / total * 100).toFixed(1)}%), ${all.length} events so far`);
+    }
+    await new Promise(r => setTimeout(r, 100));
   }
   return all;
 }
@@ -85,15 +99,11 @@ async function queryAll(token, from, to) {
   const endTimeSeconds = Math.floor(new Date(END_TIME_ISO).getTime() / 1000);
   const snapshotBlock = await findSnapshotBlock(provider, endTimeSeconds);
 
-  let creationBlock;
-  if (DRY_RUN) {
-    creationBlock = Math.max(0, snapshotBlock - DRY_RUN_BLOCKS);
-  } else {
-    creationBlock = await findCreationBlock(token, provider, snapshotBlock);
-  }
+  const defaultStart = DRY_RUN ? Math.max(0, snapshotBlock - DRY_RUN_BLOCKS) : 0;
+  const creationBlock = loadCycleStart(defaultStart);
 
-  console.log(`creationBlock=${creationBlock} snapshotBlock=${snapshotBlock}`);
-  console.log(`DRY_RUN=${DRY_RUN} scanning ${snapshotBlock - creationBlock + 1} blocks in ${CHUNK}-block chunks`);
+  console.log(`cycleStart=${creationBlock} snapshotBlock=${snapshotBlock} (${snapshotBlock - creationBlock + 1} blocks)`);
+  console.log(`DRY_RUN=${DRY_RUN}`);
 
   const events = await queryAll(token, creationBlock, snapshotBlock);
   console.log(`found ${events.length} Transfer events`);
@@ -159,6 +169,12 @@ async function queryAll(token, from, to) {
     ["rank,address,balance,is_winner,amount_hype",
      ...results.map(r => `${r.rank},${r.address},${r.balance},${r.isWinner},${r.amountHype}`)
     ].join("\n"));
+
+  if (!DRY_RUN) {
+    saveCycleState(snapshotBlock);
+  } else {
+    console.log("DRY_RUN: not updating cycle-state.json");
+  }
 
   console.log("\n=== SUMMARY ===");
   console.log(`snapshotBlock: ${snapshotBlock}`);
