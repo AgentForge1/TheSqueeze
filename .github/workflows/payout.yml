@@ -1,0 +1,51 @@
+name: Execute Payout
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type PAY to confirm real payouts will be sent'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  payout:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.confirm == 'PAY' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: npm install
+
+      - name: Download latest snapshot results
+        uses: actions/download-artifact@v4
+        with:
+          name: snapshot-results
+          path: .
+
+      - name: Run payout
+        env:
+          RPC_URL: "https://rpc.elysium.kinetiq.xyz"
+          JACKPOT_PRIVATE_KEY: ${{ secrets.JACKPOT_PRIVATE_KEY }}
+        run: node payout.js
+
+      - name: Commit payout txs
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add payout-txs.json
+          git diff --cached --quiet || git commit -m "Record payout txs [skip ci]"
+          git push
+
+      - name: Upload payout txs
+        uses: actions/upload-artifact@v4
+        with:
+          name: payout-txs
+          path: payout-txs.json
