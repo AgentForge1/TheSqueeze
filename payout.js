@@ -37,15 +37,17 @@ if (payoutRows.length === 0) {
 
 console.log(`Payout batch: ${payoutRows.length} recipients`);
 
-// 2. Load already-paid hashes (idempotency)
+// 2. Load already-paid addresses (idempotency across reruns)
+let existingTxs = [];
 let alreadyPaid = new Set();
 if (fs.existsSync("payout-txs.json")) {
   try {
-    const existing = JSON.parse(fs.readFileSync("payout-txs.json", "utf8"));
-    alreadyPaid = new Set(existing.map(x => x.address.toLowerCase()));
+    existingTxs = JSON.parse(fs.readFileSync("payout-txs.json", "utf8"));
+    alreadyPaid = new Set(existingTxs.map(x => x.address.toLowerCase()));
     console.log(`Found ${alreadyPaid.size} already-paid addresses in payout-txs.json, skipping them.`);
   } catch (e) {
     console.warn("Could not parse payout-txs.json, starting fresh.");
+    existingTxs = [];
   }
 }
 
@@ -68,7 +70,7 @@ if (fs.existsSync("payout-txs.json")) {
     process.exit(1);
   }
 
-  const txs = [];
+  const newTxs = [];
   for (const r of payoutRows) {
     if (alreadyPaid.has(r.address.toLowerCase())) {
       console.log(`Skipping rank ${r.rank} (${r.address}) — already paid.`);
@@ -87,20 +89,19 @@ if (fs.existsSync("payout-txs.json")) {
     const receipt = await tx.wait();
     console.log(`  confirmed in block ${receipt.blockNumber}`);
 
-    txs.push({
+    const record = {
       rank: r.rank,
       address: r.address,
       amountHype: r.amountHype,
       txHash: tx.hash,
       blockNumber: receipt.blockNumber
-    });
+    };
+    newTxs.push(record);
 
-    // Save after every successful tx so a crash never loses track of who was paid
-    const allTxs = [...(fs.existsSync("payout-txs.json")
-      ? JSON.parse(fs.readFileSync("payout-txs.json", "utf8"))
-      : []), ...txs.slice(-1)];
-    fs.writeFileSync("payout-txs.json", JSON.stringify(allTxs, null, 2));
+    // Merge and save after every successful tx so a crash never loses track
+    const merged = [...existingTxs, ...newTxs];
+    fs.writeFileSync("payout-txs.json", JSON.stringify(merged, null, 2));
   }
 
-  console.log(`\nAll ${txs.length} payouts confirmed. Saved to payout-txs.json`);
+  console.log(`\nAll ${newTxs.length} new payouts confirmed. Saved to payout-txs.json`);
 })().catch(e => { console.error(e); process.exit(1); });
