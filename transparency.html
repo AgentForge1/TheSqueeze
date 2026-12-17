@@ -176,15 +176,13 @@
             <h2>How the Winner is Chosen</h2>
             <p>We do not pick the winner manually. Once the snapshot is taken, the qualifying wallets (Rank 1–20) are finalized. The winner is selected using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block). The formula is deterministic and 100% verifiable on-chain.</p>
             <p><strong>Winner Rank = (Randomness Block Hash Modulo 20) + 1</strong></p>
-            <p>This formula produces a number between 1 and 20. If the result is 7, the wallet ranked #7 wins First Prize. If the result is 14, the wallet ranked #14 wins First Prize. There is no manual intervention.</p>
+            <p>This formula produces a number between 1 and 20. A remainder of 0 selects the wallet ranked #1; a remainder of 6 selects the wallet ranked #7; a remainder of 13 selects the wallet ranked #14. There is no manual intervention.</p>
         </div>
 
         <div class="panel">
             <h2>Payout Rules</h2>
             <p>Payouts are processed within 24 hours of the snapshot using a batch-distribution process. All payout transactions are publicly visible on-chain and recorded in the Hall of Fame.</p>
-            <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally between the other 19 qualifiers using full blockchain precision. The prize pool is the jackpot wallet balance at the snapshot block minus a <strong>0.05 HYPE gas reserve</strong>, which is retained to cover payout transaction fees.</p>
-            <p>Payouts are calculated using full blockchain precision and may contain decimal fractions. No rounding is applied to individual shares; the 20% share is split evenly across the 19 non-winning qualifiers.</p>
-            <p>The jackpot is funded 100% by protocol trading fees. No prize funding is provided by the creator.</p>
+            <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally between the other 19 qualifiers. Payout amounts are calculated and recorded to 6 decimal places of HYPE. The prize pool is the jackpot wallet balance at the snapshot block, less a <strong>0.05 HYPE gas reserve</strong> retained inside the jackpot wallet to cover payout transaction fees. The jackpot is funded 100% by protocol trading fees; no creator funding is used for payouts or gas.</p>
             
             <h3 style="color: var(--gold); font-family: 'Space Grotesk', sans-serif; margin-top: 25px; margin-bottom: 15px; font-size: 1.1rem;">The Process, Step by Step</h3>
             <ol style="color: var(--grey); line-height: 1.8; padding-left: 20px; margin-bottom: 20px;">
