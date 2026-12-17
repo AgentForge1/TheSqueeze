@@ -1,185 +1,184 @@
 const { ethers } = require("ethers");
 const fs = require("fs");
 
-const RPC_URL = process.env.RPC_URL;
+const RPC_URL = process.env.RPC_URL || "https://rpc.elysium.gg";
 const TOKEN_ADDRESS = process.env.TOKEN_ADDRESS;
-const JACKPOT_WALLET = process.env.JACKPOT_WALLET || "0x4f8537271bdca3746312b165f7960dcf89e205ef";
-const BURN = "0x000000000000000000000000000000000000dEaD";
-const ZERO = "0x0000000000000000000000000000000000000000";
-const GAS_RESERVE_HYPE = 0.05;
-const CHUNK = 90;
-const DRY_RUN_BLOCKS = 5000;
-const STATE_FILE = "cycle-state.json";
+const JACKPOT_WALLET = process.env.JACKPOT_WALLET;
+const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
 const END_TIME_ISO = process.env.END_TIME_ISO;
+const SNAPSHOT_BLOCK_OVERRIDE = process.env.SNAPSHOT_BLOCK || null;
+const CYCLE_ID = process.env.CYCLE_ID || "genesis";
 const DRY_RUN = (process.env.DRY_RUN || "false").toLowerCase() === "true";
 
-if (!TOKEN_ADDRESS) { console.error("Missing TOKEN_ADDRESS"); process.exit(1); }
-if (!END_TIME_ISO)   { console.error("Missing END_TIME_ISO");   process.exit(1); }
-if (!RPC_URL)        { console.error("Missing RPC_URL");        process.exit(1); }
+const GAS_RESERVE_HYPE = 0.05;
+const CHUNK = 10000;
+
+if (!TOKEN_ADDRESS) throw new Error("Missing TOKEN_ADDRESS");
+if (!END_TIME_ISO && !SNAPSHOT_BLOCK_OVERRIDE) throw new Error("Missing END_TIME_ISO or SNAPSHOT_BLOCK");
 
 const ABI = [
-  "event Transfer(address indexed from, address indexed to, uint256 value)",
-  "function balanceOf(address) view returns (uint256)",
-  "function decimals() view returns (uint8)"
+    "event Transfer(address indexed from, address indexed to, uint256 value)",
+    "function balanceOf(address) view returns (uint256)",
+    "function decimals() view returns (uint8)"
 ];
 
-function makeProvider() {
-  const p = new ethers.JsonRpcProvider(RPC_URL, undefined, { staticNetwork: true });
-  const orig = p.send.bind(p);
-  p.send = (method, params) =>
-    Promise.race([
-      orig(method, params),
-      new Promise((_, rej) => setTimeout(() => rej(new Error(`RPC timeout: ${method}`)), 30000)),
-    ]);
-  return p;
-}
+const HOLDER_REGISTRY_PATH = "holder-registry.json";
 
-function loadCycleStart(defaultStart) {
-  if (DRY_RUN) return defaultStart;
-  if (fs.existsSync(STATE_FILE)) {
+function loadRegistry() {
     try {
-      const s = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
-      if (typeof s.nextCycleStartBlock === "number") {
-        console.log(`Loaded nextCycleStartBlock=${s.nextCycleStartBlock} from ${STATE_FILE}`);
-        return s.nextCycleStartBlock;
-      }
-    } catch (e) {
-      console.warn(`Could not read ${STATE_FILE}, starting from default: ${e.message}`);
-    }
-  }
-  console.log(`No valid ${STATE_FILE}, starting from block ${defaultStart}`);
-  return defaultStart;
+        return new Set(JSON.parse(fs.readFileSync(HOLDER_REGISTRY_PATH, "utf8")));
+    } catch { return new Set(); }
 }
 
-function saveCycleState(snapshotBlock) {
-  const state = {
-    lastSnapshotBlock: snapshotBlock,
-    nextCycleStartBlock: snapshotBlock + 1,
-    updatedAt: new Date().toISOString()
-  };
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
-  console.log(`Saved ${STATE_FILE}: nextCycleStartBlock=${state.nextCycleStartBlock}`);
+function saveRegistry(set) {
+    fs.writeFileSync(HOLDER_REGISTRY_PATH, JSON.stringify([...set], null, 2));
+}
+
+async function findCreationBlock(token, provider) {
+    let lo = 0, hi = await provider.getBlockNumber();
+    const filter = token.filters.Transfer();
+    while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const ev = await token.queryFilter(filter, mid, mid);
+        if (ev.length > 0) hi = mid;
+        else {
+            const later = await token.queryFilter(filter, mid, Math.min(mid + 1000, await provider.getBlockNumber()));
+            if (later.length > 0) hi = mid + 1000;
+            else lo = mid + 1;
+        }
+    }
+    return lo;
 }
 
 async function findSnapshotBlock(provider, endTimeSeconds) {
-  let lo = 0, hi = await provider.getBlockNumber();
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    const b = await provider.getBlock(mid);
-    if (b.timestamp >= endTimeSeconds) hi = mid;
-    else lo = mid + 1;
-  }
-  return lo;
+    const latest = await provider.getBlockNumber();
+    if (endTimeSeconds * 1000 > Date.now()) {
+        throw new Error("END_TIME_ISO is in the future");
+    }
+    let lo = 0, hi = latest;
+    while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const b = await provider.getBlock(mid);
+        if (b.timestamp >= endTimeSeconds) hi = mid;
+        else lo = mid + 1;
+    }
+    const block = await provider.getBlock(lo);
+    if (block.timestamp < endTimeSeconds) {
+        throw new Error(`No block at or after ${END_TIME_ISO} (latest timestamp ${block.timestamp})`);
+    }
+    return lo;
 }
 
-async function queryAll(token, from, to) {
-  const filter = token.filters.Transfer();
-  const all = [];
-  let count = 0;
-  const total = to - from + 1;
-  for (let s = from; s <= to; s += CHUNK) {
-    const e = Math.min(s + CHUNK - 1, to);
-    const chunk = await token.queryFilter(filter, s, e);
-    all.push(...chunk);
-    count++;
-    if (count % 100 === 0) {
-      console.log(`  scanned ${count} chunks (${((s - from) / total * 100).toFixed(1)}%), ${all.length} events so far`);
+async function queryAllTransfers(token, from, to) {
+    const filter = token.filters.Transfer();
+    const all = [];
+    for (let s = from; s <= to; s += CHUNK) {
+        const e = Math.min(s + CHUNK - 1, to);
+        const chunk = await token.queryFilter(filter, s, e);
+        all.push(...chunk);
     }
-    await new Promise(r => setTimeout(r, 100));
-  }
-  return all;
+    return all;
 }
 
 (async () => {
-  const provider = makeProvider();
-  const token = new ethers.Contract(TOKEN_ADDRESS, ABI, provider);
-  const decimals = await token.decimals();
+    const provider = new ethers.JsonRpcProvider(RPC_URL);
+    const token = new ethers.Contract(TOKEN_ADDRESS, ABI, provider);
+    const decimals = await token.decimals();
 
-  const endTimeSeconds = Math.floor(new Date(END_TIME_ISO).getTime() / 1000);
-  const snapshotBlock = await findSnapshotBlock(provider, endTimeSeconds);
+    let snapshotBlock;
+    if (SNAPSHOT_BLOCK_OVERRIDE) {
+        snapshotBlock = parseInt(SNAPSHOT_BLOCK_OVERRIDE, 10);
+    } else {
+        const endTimeSeconds = Math.floor(new Date(END_TIME_ISO).getTime() / 1000);
+        snapshotBlock = await findSnapshotBlock(provider, endTimeSeconds);
+    }
 
-  const defaultStart = DRY_RUN ? Math.max(0, snapshotBlock - DRY_RUN_BLOCKS) : 0;
-  const creationBlock = loadCycleStart(defaultStart);
+    const creationBlock = await findCreationBlock(token, provider);
+    console.log(`creationBlock=${creationBlock} snapshotBlock=${snapshotBlock}`);
 
-  console.log(`cycleStart=${creationBlock} snapshotBlock=${snapshotBlock} (${snapshotBlock - creationBlock + 1} blocks)`);
-  console.log(`DRY_RUN=${DRY_RUN}`);
+    // CRITICAL 1 FIX: discover holders from the registry as well as current-cycle transfers
+    const registry = loadRegistry();
+    const scanFrom = DRY_RUN ? Math.max(creationBlock, snapshotBlock - 5000) : creationBlock;
+    const events = await queryAllTransfers(token, scanFrom, snapshotBlock);
 
-  const events = await queryAll(token, creationBlock, snapshotBlock);
-  console.log(`found ${events.length} Transfer events`);
+    const holders = new Set(registry);
+    events.forEach(e => {
+        if (e.args[0] !== ZERO_ADDRESS) holders.add(e.args[0]);
+        if (e.args[1] !== ZERO_ADDRESS) holders.add(e.args[1]);
+    });
 
-  const holders = new Set();
-  events.forEach(e => {
-    if (e.args[0] !== ZERO) holders.add(e.args[0]);
-    if (e.args[1] !== ZERO) holders.add(e.args[1]);
-  });
+    // Save the union so future cycles don't miss dormant holders
+    if (!DRY_RUN) saveRegistry(holders);
+    console.log(`Total holders considered: ${holders.size}`);
 
-  const balances = [];
-  for (const addr of holders) {
-    if (addr.toLowerCase() === BURN.toLowerCase()) continue;
-    const bal = await token.balanceOf(addr, { blockTag: snapshotBlock });
-    if (bal > 0n) balances.push({ address: addr, raw: bal, formatted: ethers.formatUnits(bal, decimals) });
-  }
+    // Exclude the token contract, burn address, zero
+    const excluded = new Set([TOKEN_ADDRESS.toLowerCase(), BURN_ADDRESS.toLowerCase(), ZERO_ADDRESS.toLowerCase()]);
 
-  balances.sort((a, b) => (b.raw > a.raw ? 1 : b.raw < a.raw ? -1 : 0));
-  const top20 = balances.slice(0, 20);
+    const balances = [];
+    for (const addr of holders) {
+        if (excluded.has(addr.toLowerCase())) continue;
+        const bal = await token.balanceOf(addr, { blockTag: snapshotBlock });
+        if (bal > 0n) balances.push({ address: addr, raw: bal });
+    }
 
-  const snap = await provider.getBlock(snapshotBlock);
-  const next = await provider.getBlock(snapshotBlock + 1);
-  const seed = BigInt(next.hash);
-  const winnerIdx = Number(seed % 20n);
+    balances.sort((a, b) => (b.raw > a.raw ? 1 : b.raw < a.raw ? -1 : 0));
+    const qualifierCount = Math.min(20, balances.length);
+    const top20 = balances.slice(0, qualifierCount);
 
-  const jackpotWei = await provider.getBalance(JACKPOT_WALLET, snapshotBlock);
-  const jackpotHype = Number(ethers.formatUnits(jackpotWei, 18));
-  const prizePool = Math.max(0, jackpotHype - GAS_RESERVE_HYPE);
+    const snap = await provider.getBlock(snapshotBlock);
+    const next = await provider.getBlock(snapshotBlock + 1);
+    const seed = BigInt(next.hash);
+    const winnerIdx = Number(seed % BigInt(qualifierCount));
 
-  const winnerAmount = prizePool * 0.8;
-  const otherAmount = (prizePool * 0.2) / 19;
+    // Integer math for payouts
+    const jackpotWei = await provider.getBalance(JACKPOT_WALLET, snapshotBlock);
+    const reserveWei = BigInt(Math.floor(GAS_RESERVE_HYPE * 1e18));
+    const poolWei = jackpotWei > reserveWei ? jackpotWei - reserveWei : 0n;
+    const winnerWei = (poolWei * 80n) / 100n;
+    const othersTotalWei = poolWei - winnerWei;
+    const othersCount = BigInt(Math.max(qualifierCount - 1, 1));
+    const eachOtherWei = othersTotalWei / othersCount;
 
-  const results = top20.map((h, i) => {
-    const isWinner = i === winnerIdx;
-    const amount = isWinner ? winnerAmount : otherAmount;
-    return {
-      rank: i + 1,
-      address: h.address,
-      balance: h.formatted,
-      isWinner,
-      amountHype: amount.toFixed(6)
+    const results = top20.map((h, i) => {
+        const isWinner = i === winnerIdx;
+        const amountWei = isWinner ? winnerWei : eachOtherWei;
+        return {
+            rank: i + 1,
+            address: h.address,
+            balance: ethers.formatUnits(h.raw, decimals),
+            isWinner,
+            amountWei: amountWei.toString(),
+            amountHype: ethers.formatUnits(amountWei, 18)
+        };
+    });
+
+    const winner = results.find(r => r.isWinner);
+
+    const out = {
+        cycleId: CYCLE_ID,
+        endTimeIso: END_TIME_ISO,
+        creationBlock,
+        snapshotBlock,
+        snapshotBlockHash: snap.hash,
+        randomnessBlockHash: next.hash,
+        randomSeed: seed.toString(),
+        winnerRank: winnerIdx + 1,
+        winnerAddress: winner ? winner.address : null,
+        qualifierCount,
+        jackpotWallet: JACKPOT_WALLET,
+        poolWei: poolWei.toString(),
+        poolHype: ethers.formatUnits(poolWei, 18),
+        top20: results
     };
-  });
 
-  const out = {
-    endTimeIso: END_TIME_ISO,
-    creationBlock,
-    snapshotBlock,
-    snapshotBlockHash: snap.hash,
-    randomnessBlockHash: next.hash,
-    randomSeed: seed.toString(),
-    jackpotWallet: JACKPOT_WALLET,
-    jackpotBalanceHype: jackpotHype.toFixed(6),
-    prizePoolHype: prizePool.toFixed(6),
-    winnerRank: winnerIdx + 1,
-    winnerAddress: top20[winnerIdx]?.address ?? "None",
-    holderCount: balances.length,
-    top20: results
-  };
+    fs.writeFileSync("cycle-results.json", JSON.stringify(out, null, 2));
+    fs.writeFileSync("cycle-results.csv",
+        ["cycle,rank,address,balance,is_winner,amount_wei,amount_hype",
+         ...results.map(r => `${CYCLE_ID},${r.rank},${r.address},${r.balance},${r.isWinner},${r.amountWei},${r.amountHype}`)
+        ].join("\n"));
 
-  fs.writeFileSync("cycle-results.json", JSON.stringify(out, null, 2));
-  fs.writeFileSync("cycle-results.csv",
-    ["rank,address,balance,is_winner,amount_hype",
-     ...results.map(r => `${r.rank},${r.address},${r.balance},${r.isWinner},${r.amountHype}`)
-    ].join("\n"));
-
-  if (!DRY_RUN) {
-    saveCycleState(snapshotBlock);
-  } else {
-    console.log("DRY_RUN: not updating cycle-state.json");
-  }
-
-  console.log("\n=== SUMMARY ===");
-  console.log(`snapshotBlock: ${snapshotBlock}`);
-  console.log(`jackpot: ${jackpotHype.toFixed(4)} HYPE (prize pool ${prizePool.toFixed(4)} after ${GAS_RESERVE_HYPE} reserve)`);
-  console.log(`winnerRank: ${winnerIdx + 1} → ${out.winnerAddress} (${winnerAmount.toFixed(4)} HYPE)`);
-  console.log(`19 others: ${otherAmount.toFixed(4)} HYPE each`);
-  console.log(`top20 length: ${results.length}`);
+    console.log(`winnerRank: ${winnerIdx + 1} → ${out.winnerAddress}`);
+    console.log(`qualifierCount: ${qualifierCount}`);
 })().catch(e => { console.error(e); process.exit(1); });
