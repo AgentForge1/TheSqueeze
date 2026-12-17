@@ -7,45 +7,34 @@ on:
         description: 'UTC end time (e.g. 2026-12-31T23:59:59Z)'
         required: true
         type: string
+      cycle_id:
+        description: 'Cycle ID (e.g. genesis, cycle-1)'
+        required: true
+        type: string
       dry_run:
         description: 'Dry run (scan last 5000 blocks)'
         required: true
         type: boolean
         default: true
 
-permissions:
-  contents: write
-
 jobs:
   snapshot:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - run: npm install
-
       - name: Run snapshot
         env:
+          RPC_URL: ${{ secrets.RPC_URL }}
           TOKEN_ADDRESS: ${{ secrets.TOKEN_ADDRESS }}
           JACKPOT_WALLET: ${{ secrets.JACKPOT_WALLET }}
-          RPC_URL: "https://rpc.elysium.kinetiq.xyz"
           END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
+          CYCLE_ID: ${{ github.event.inputs.cycle_id }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node snapshot.js
-
-      - name: Commit cycle state
-        if: ${{ github.event.inputs.dry_run == 'false' }}
-        run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add cycle-state.json
-          git diff --cached --quiet || git commit -m "Update cycle state [skip ci]"
-          git push
-
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
@@ -53,4 +42,12 @@ jobs:
           path: |
             cycle-results.json
             cycle-results.csv
-            cycle-state.json
+            holder-registry.json
+      - name: Commit holder registry
+        if: ${{ github.event.inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add holder-registry.json || true
+          git commit -m "holder registry: ${{ github.event.inputs.cycle_id }}" || true
+          git push || true
