@@ -1,76 +1,136 @@
-name: Execute Payout
+name: Payout
 
 on:
   workflow_dispatch:
     inputs:
-      confirm:
-        description: 'Type PAY to confirm real payouts will be sent'
+      cycle_id:
+        description: 'Cycle identifier (e.g. genesis, cycle-1)'
         required: true
         type: string
       snapshot_run_id:
-        description: 'Optional: Take Snapshot run ID to pull cycle-results.csv from'
-        required: false
+        description: 'Snapshot workflow run ID to pull CSV from'
+        required: true
         type: string
+      expected_snapshot_block:
+        description: 'Snapshot block number (must match artifact)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Dry run (check balance/plan only, send nothing)'
+        required: true
+        type: boolean
+        default: true
 
-permissions:
-  contents: write
-  actions: read
+# Prevent two payout runs from executing simultaneously
+concurrency:
+  group: payout-${{ github.event.inputs.cycle_id }}
+  cancel-in-progress: false
 
 jobs:
   payout:
     runs-on: ubuntu-latest
-    if: ${{ github.event.inputs.confirm == 'PAY' }}
-    steps:
-      - uses: actions/checkout@v4
+    permissions:
+      actions: read      # to download artifact from another run
+      contents: write    # to commit payout-ledger.json
 
-      - uses: actions/setup-node@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - run: npm install
+      - name: Install dependencies
+        run: npm install
 
-      - name: Resolve snapshot run ID
-        id: snapshot_run
-        run: |
-          if [ -n "${{ github.event.inputs.snapshot_run_id }}" ]; then
-            echo "run_id=${{ github.event.inputs.snapshot_run_id }}" >> $GITHUB_OUTPUT
-          else
-            RUN_ID=$(gh run list --workflow=snapshot.yml --status=success --limit=1 --json databaseId --jq '.[0].databaseId')
-            echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Download snapshot results from that run
+      - name: Download snapshot artifact
         uses: actions/download-artifact@v4
         with:
           name: snapshot-results
           path: .
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          run-id: ${{ steps.snapshot_run.outputs.run_id }}
+          run-id: ${{ github.event.inputs.snapshot_run_id }}
 
-      - name: Verify snapshot files exist
+      - name: Verify artifact integrity
         run: |
-          test -f cycle-results.csv || (echo "cycle-results.csv missing" && exit 1)
-          test -f cycle-results.json || (echo "cycle-results.json missing" && exit 1)
+          node -e "
+            const fs = require('fs');
+            const meta = JSON.parse(fs.readFileSync('cycle-results.json', 'utf8'));
+            const cycleId = '${{ github.event.inputs.cycle_id }}';
+            const expectedBlock = parseInt('${{ github.event.inputs.expected_snapshot_block }}', 10);
+
+            if (meta.dryRun === true) {
+              console.error('Refusing to pay: snapshot was a dry run.');
+              process.exit(1);
+            }
+            if (meta.cycleId !== cycleId) {
+              console.error('Refusing to pay: cycle mismatch. Artifact:', meta.cycleId, 'Expected:', cycleId);
+              process.exit(1);
+            }
+            if (meta.snapshotBlock !== expectedBlock) {
+              console.error('Refusing to pay: snapshot block mismatch. Artifact:', meta.snapshotBlock, 'Expected:', expectedBlock);
+              process.exit(1);
+            }
+            if (!meta.top20 || meta.top20.length === 0) {
+              console.error('Refusing to pay: top20 is empty.');
+              process.exit(1);
+            }
+            console.log('Artifact verified.');
+            console.log('cycleId:', meta.cycleId);
+            console.log('snapshotBlock:', meta.snapshotBlock);
+            console.log('winnerRank:', meta.winnerRank);
+            console.log('winnerAddress:', meta.winnerAddress);
+            console.log('qualifierCount:', meta.qualifierCount);
+          "
+
+      - name: Ensure ledger exists
+        run: |
+          if [ ! -f payout-ledger.json ]; then
+            echo '{}' > payout-ledger.json
+            echo "Created empty payout-ledger.json"
+          else
+            echo "payout-ledger.json exists"
+          fi
 
       - name: Run payout
         env:
-          RPC_URL: "https://rpc.elysium.kinetiq.xyz"
+          RPC_URL: ${{ secrets.RPC_URL }}
           JACKPOT_PRIVATE_KEY: ${{ secrets.JACKPOT_PRIVATE_KEY }}
+          CYCLE_ID: ${{ github.event.inputs.cycle_id }}
+          EXPECTED_SNAPSHOT_BLOCK: ${{ github.event.inputs.expected_snapshot_block }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node payout.js
 
-      - name: Commit payout txs
+      - name: Show ledger changes
+        if: always()
         run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add payout-txs.json
-          git diff --cached --quiet || git commit -m "Record payout txs [skip ci]"
-          git push
+          if [ -f payout-ledger.json ]; then
+            echo "=== payout-ledger.json ==="
+            cat payout-ledger.json
+          fi
 
-      - name: Upload payout txs
+      - name: Commit payout ledger
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -f payout-ledger.json ]; then
+            git add payout-ledger.json
+            if git diff --staged --quiet; then
+              echo "No ledger changes to commit"
+            else
+              git commit -m "payout ledger: ${{ github.event.inputs.cycle_id }} (dry_run=${{ github.event.inputs.dry_run }})"
+              git push
+              echo "Ledger committed"
+            fi
+          fi
+
+      - name: Upload payout ledger as artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: payout-txs
-          path: payout-txs.json
+          name: payout-ledger-${{ github.event.inputs.cycle_id }}
+          path: payout-ledger.json
+          if-no-files-found: ignore
