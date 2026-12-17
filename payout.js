@@ -1,107 +1,71 @@
-const { ethers } = require("ethers");
-const fs = require("fs");
+name: Payout
+on:
+  workflow_dispatch:
+    inputs:
+      cycle_id:
+        description: 'Cycle identifier (genesis, cycle-1, ...)'
+        required: true
+        type: string
+      expected_snapshot_block:
+        description: 'Snapshot block number (must match the artifact)'
+        required: true
+        type: string
+      snapshot_run_id:
+        description: 'Snapshot workflow run ID to pull the CSV from'
+        required: true
+        type: string
+      dry_run:
+        description: 'Dry run (no transactions)'
+        required: true
+        type: boolean
+        default: true
 
-const RPC_URL = process.env.RPC_URL;
-const PRIVATE_KEY = process.env.JACKPOT_PRIVATE_KEY;
+jobs:
+  payout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-if (!RPC_URL) { console.error("Missing RPC_URL"); process.exit(1); }
-if (!PRIVATE_KEY) { console.error("Missing JACKPOT_PRIVATE_KEY"); process.exit(1); }
-if (!fs.existsSync("cycle-results.csv")) {
-  console.error("Missing cycle-results.csv. Run the snapshot first and download the artifact.");
-  process.exit(1);
-}
+      - name: Download snapshot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: snapshot-results
+          path: .
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.inputs.snapshot_run_id }}
 
-// 1. Parse cycle-results.csv
-const csv = fs.readFileSync("cycle-results.csv", "utf8").trim().split("\n");
-const header = csv.shift();
-if (header !== "rank,address,balance,is_winner,amount_hype") {
-  console.error("Unexpected CSV header:", header);
-  process.exit(1);
-}
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
 
-const rows = csv.map(line => {
-  const [rank, address, balance, isWinner, amountHype] = line.split(",");
-  return {
-    rank: Number(rank),
-    address: address.trim(),
-    amountHype: amountHype.trim(),
-    isWinner: isWinner === "true"
-  };
-});
+      - run: npm install
 
-const payoutRows = rows.filter(r => Number(r.amountHype) > 0);
-if (payoutRows.length === 0) {
-  console.log("No positive payout amounts in cycle-results.csv. Nothing to send.");
-  process.exit(0);
-}
+      - name: Verify snapshot is not a dry run
+        run: |
+          node -e "
+            const meta = require('./cycle-results.json');
+            if (meta.dryRun) { console.error('Snapshot was a dry run. Refusing to pay.'); process.exit(1); }
+            if (meta.cycleId !== '${{ github.event.inputs.cycle_id }}') {
+              console.error('Cycle mismatch.'); process.exit(1);
+            }
+            if (meta.snapshotBlock !== ${{ github.event.inputs.expected_snapshot_block }}) {
+              console.error('Snapshot block mismatch.'); process.exit(1);
+            }
+          "
 
-console.log(`Payout batch: ${payoutRows.length} recipients`);
+      - name: Run payout
+        env:
+          RPC_URL: ${{ secrets.RPC_URL }}
+          JACKPOT_PRIVATE_KEY: ${{ secrets.JACKPOT_PRIVATE_KEY }}
+          CYCLE_ID: ${{ github.event.inputs.cycle_id }}
+          EXPECTED_SNAPSHOT_BLOCK: ${{ github.event.inputs.expected_snapshot_block }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: node payout.js
 
-// 2. Load already-paid addresses (idempotency across reruns)
-let existingTxs = [];
-let alreadyPaid = new Set();
-if (fs.existsSync("payout-txs.json")) {
-  try {
-    existingTxs = JSON.parse(fs.readFileSync("payout-txs.json", "utf8"));
-    alreadyPaid = new Set(existingTxs.map(x => x.address.toLowerCase()));
-    console.log(`Found ${alreadyPaid.size} already-paid addresses in payout-txs.json, skipping them.`);
-  } catch (e) {
-    console.warn("Could not parse payout-txs.json, starting fresh.");
-    existingTxs = [];
-  }
-}
-
-(async () => {
-  const provider = new ethers.JsonRpcProvider(RPC_URL);
-  const wallet = new ethers.Wallet(PRIVATE_KEY, provider);
-
-  const balanceWei = await provider.getBalance(wallet.address);
-  console.log(`Jackpot wallet address: ${wallet.address}`);
-  console.log(`Jackpot wallet balance: ${ethers.formatUnits(balanceWei, 18)} HYPE`);
-
-  const totalNeeded = payoutRows
-    .filter(r => !alreadyPaid.has(r.address.toLowerCase()))
-    .reduce((sum, r) => sum + ethers.parseUnits(r.amountHype, 18), 0n);
-
-  console.log(`Total needed for remaining payouts: ${ethers.formatUnits(totalNeeded, 18)} HYPE`);
-
-  if (balanceWei < totalNeeded) {
-    console.error("Insufficient balance in jackpot wallet to cover payouts + gas.");
-    process.exit(1);
-  }
-
-  const newTxs = [];
-  for (const r of payoutRows) {
-    if (alreadyPaid.has(r.address.toLowerCase())) {
-      console.log(`Skipping rank ${r.rank} (${r.address}) — already paid.`);
-      continue;
-    }
-
-    const value = ethers.parseUnits(r.amountHype, 18);
-    console.log(`Sending ${r.amountHype} HYPE to rank ${r.rank} (${r.address})...`);
-
-    const tx = await wallet.sendTransaction({
-      to: r.address,
-      value
-    });
-
-    console.log(`  tx sent: ${tx.hash}`);
-    const receipt = await tx.wait();
-    console.log(`  confirmed in block ${receipt.blockNumber}`);
-
-    const record = {
-      rank: r.rank,
-      address: r.address,
-      amountHype: r.amountHype,
-      txHash: tx.hash,
-      blockNumber: receipt.blockNumber
-    };
-    newTxs.push(record);
-
-    // Merge and save after every successful tx so a crash never loses track
-    const merged = [...existingTxs, ...newTxs];
-    fs.writeFileSync("payout-txs.json", JSON.stringify(merged, null, 2));
-  }
-
-  console.log(`\nAll ${newTxs.length} new payouts confirmed. Saved to payout-txs.json`);
-})().catch(e => { console.error(e); process.exit(1); });
+      - name: Commit ledger
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add payout-ledger.json || true
+          git commit -m "payout ledger: ${{ github.event.inputs.cycle_id }}" || true
+          git push || true
