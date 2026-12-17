@@ -8,11 +8,11 @@ on:
         required: true
         type: string
       cycle_id:
-        description: 'Cycle ID (e.g. genesis, cycle-1)'
+        description: 'Cycle ID (genesis, cycle-1, ...)'
         required: true
         type: string
       dry_run:
-        description: 'Dry run (scan last 5000 blocks)'
+        description: 'Dry run (scan last 5000 blocks, tolerate lookup failures)'
         required: true
         type: boolean
         default: true
@@ -26,15 +26,18 @@ jobs:
         with:
           node-version: '20'
       - run: npm install
+
       - name: Run snapshot
         env:
           RPC_URL: ${{ secrets.RPC_URL }}
           TOKEN_ADDRESS: ${{ secrets.TOKEN_ADDRESS }}
           JACKPOT_WALLET: ${{ secrets.JACKPOT_WALLET }}
+          CREATION_BLOCK: ${{ secrets.CREATION_BLOCK }}
           END_TIME_ISO: ${{ github.event.inputs.end_time_iso }}
           CYCLE_ID: ${{ github.event.inputs.cycle_id }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node snapshot.js
+
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
@@ -42,12 +45,22 @@ jobs:
           path: |
             cycle-results.json
             cycle-results.csv
-            holder-registry.json
-      - name: Commit holder registry
+
+      - name: Commit state files
         if: ${{ github.event.inputs.dry_run == 'false' }}
         run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add holder-registry.json || true
-          git commit -m "holder registry: ${{ github.event.inputs.cycle_id }}" || true
-          git push || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add holder-registry.json cycle-state.json
+          git commit -m "cycle state: ${{ github.event.inputs.cycle_id }}" || true
+          git push
+
+      - name: Upload registry and cycle state as artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-state
+          path: |
+            holder-registry.json
+            cycle-state.json
+          if-no-files-found: ignore
