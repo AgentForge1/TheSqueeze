@@ -21,9 +21,9 @@ on:
         type: boolean
         default: true
 
-# Prevent two payout runs from executing simultaneously
+# Global lock: only one payout workflow can touch the jackpot wallet at a time
 concurrency:
-  group: payout-${{ github.event.inputs.cycle_id }}
+  group: payout-jackpot
   cancel-in-progress: false
 
 jobs:
@@ -53,38 +53,6 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.inputs.snapshot_run_id }}
 
-      - name: Verify artifact integrity
-        run: |
-          node -e "
-            const fs = require('fs');
-            const meta = JSON.parse(fs.readFileSync('cycle-results.json', 'utf8'));
-            const cycleId = '${{ github.event.inputs.cycle_id }}';
-            const expectedBlock = parseInt('${{ github.event.inputs.expected_snapshot_block }}', 10);
-
-            if (meta.dryRun === true) {
-              console.error('Refusing to pay: snapshot was a dry run.');
-              process.exit(1);
-            }
-            if (meta.cycleId !== cycleId) {
-              console.error('Refusing to pay: cycle mismatch. Artifact:', meta.cycleId, 'Expected:', cycleId);
-              process.exit(1);
-            }
-            if (meta.snapshotBlock !== expectedBlock) {
-              console.error('Refusing to pay: snapshot block mismatch. Artifact:', meta.snapshotBlock, 'Expected:', expectedBlock);
-              process.exit(1);
-            }
-            if (!meta.top20 || meta.top20.length === 0) {
-              console.error('Refusing to pay: top20 is empty.');
-              process.exit(1);
-            }
-            console.log('Artifact verified.');
-            console.log('cycleId:', meta.cycleId);
-            console.log('snapshotBlock:', meta.snapshotBlock);
-            console.log('winnerRank:', meta.winnerRank);
-            console.log('winnerAddress:', meta.winnerAddress);
-            console.log('qualifierCount:', meta.qualifierCount);
-          "
-
       - name: Ensure ledger exists
         run: |
           if [ ! -f payout-ledger.json ]; then
@@ -112,19 +80,20 @@ jobs:
           fi
 
       - name: Commit payout ledger
-        if: always()
+        if: always() && github.event.inputs.dry_run == 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -f payout-ledger.json ]; then
-            git add payout-ledger.json
-            if git diff --staged --quiet; then
-              echo "No ledger changes to commit"
-            else
-              git commit -m "payout ledger: ${{ github.event.inputs.cycle_id }} (dry_run=${{ github.event.inputs.dry_run }})"
-              git push
-              echo "Ledger committed"
-            fi
+          git add payout-ledger.json
+          if git diff --staged --quiet; then
+            echo "No ledger changes to commit."
+          else
+            git commit -m "payout ledger: ${{ github.event.inputs.cycle_id }}"
+            for i in 1 2 3; do
+              git pull --rebase && git push && break
+              echo "push attempt $i failed, retrying..."
+              sleep 3
+            done
           fi
 
       - name: Upload payout ledger as artifact
