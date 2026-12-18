@@ -8,13 +8,14 @@ const CYCLE_ID = process.env.CYCLE_ID || "genesis";
 const EXPECTED_SNAPSHOT_BLOCK = process.env.EXPECTED_SNAPSHOT_BLOCK
   ? parseInt(process.env.EXPECTED_SNAPSHOT_BLOCK, 10)
   : null;
+const EXPECTED_END_TIME_ISO = process.env.EXPECTED_END_TIME_ISO || null;
 const DRY_RUN = (process.env.DRY_RUN || "false").toLowerCase() === "true";
 
 // --- CONSTANTS ---
 const CSV_PATH = "cycle-results.csv";
 const META_PATH = "cycle-results.json";
 const LEDGER_PATH = "payout-ledger.json";
-const RECONCILE_BLOCKS = 2000;
+const CONFIRMATION_TIMEOUT_MS = 90_000; // max wait per tx before treating as "still pending"
 
 // --- ENV CHECKS ---
 if (!RPC_URL) { console.error("Missing RPC_URL"); process.exit(1); }
@@ -25,16 +26,23 @@ if (!fs.existsSync(META_PATH)) { console.error(`Missing ${META_PATH}`); process.
 // --- LOAD META ---
 const meta = JSON.parse(fs.readFileSync(META_PATH, "utf8"));
 
-if (meta.dryRun === true) {
-  console.error("Refusing to pay: snapshot metadata says dryRun=true.");
+// Dry-run rules:
+//  - real payout (DRY_RUN=false) NEVER accepts a dry-run snapshot
+//  - dry-run payout (DRY_RUN=true) MAY accept a dry-run snapshot (for rehearsal)
+if (!DRY_RUN && meta.dryRun === true) {
+  console.error("Refusing to pay: snapshot metadata says dryRun=true and DRY_RUN=false.");
   process.exit(1);
 }
 if (meta.cycleId !== CYCLE_ID) {
-  console.error(`Refusing to pay: cycle mismatch. artifact=${meta.cycleId} env=${CYCLE_ID}`);
+  console.error(`Cycle mismatch. artifact=${meta.cycleId} env=${CYCLE_ID}`);
   process.exit(1);
 }
 if (EXPECTED_SNAPSHOT_BLOCK !== null && meta.snapshotBlock !== EXPECTED_SNAPSHOT_BLOCK) {
-  console.error(`Refusing to pay: snapshotBlock mismatch. artifact=${meta.snapshotBlock} env=${EXPECTED_SNAPSHOT_BLOCK}`);
+  console.error(`snapshotBlock mismatch. artifact=${meta.snapshotBlock} env=${EXPECTED_SNAPSHOT_BLOCK}`);
+  process.exit(1);
+}
+if (EXPECTED_END_TIME_ISO && meta.endTimeIso !== EXPECTED_END_TIME_ISO) {
+  console.error(`endTimeIso mismatch. artifact=${meta.endTimeIso} env=${EXPECTED_END_TIME_ISO}`);
   process.exit(1);
 }
 
@@ -51,10 +59,7 @@ if (header !== expectedHeader) {
 
 const rows = rawLines.map((line, i) => {
   const parts = line.split(",");
-  if (parts.length !== 7) {
-    console.error(`Row ${i + 2} has ${parts.length} columns, expected 7.`);
-    process.exit(1);
-  }
+  if (parts.length !== 7) { console.error(`Row ${i + 2} has ${parts.length} columns, expected 7.`); process.exit(1); }
   const [cycle, rank, address, balance, isWinner, amountWei, amountHype] = parts;
   return {
     cycle: cycle.trim(),
@@ -75,57 +80,47 @@ for (const r of rows) {
   if (r.amountWei < 0n) csvValidations.push(`Negative amount row ${r.rank}`);
 }
 
-// Must be exactly one winner
 const winners = rows.filter(r => r.isWinner);
-if (winners.length !== 1) {
-  csvValidations.push(`Expected exactly 1 winner in CSV, found ${winners.length}`);
-}
+if (winners.length !== 1) csvValidations.push(`Expected exactly 1 winner, found ${winners.length}`);
 
-// Ranks unique and consecutive 1..N
 const ranks = rows.map(r => r.rank).sort((a, b) => a - b);
 for (let i = 0; i < ranks.length; i++) {
-  if (ranks[i] !== i + 1) { csvValidations.push(`Ranks not consecutive starting at 1 (found ${ranks.join(",")})`); break; }
+  if (ranks[i] !== i + 1) { csvValidations.push(`Ranks not consecutive from 1`); break; }
 }
 
-// No duplicate addresses
 const seenAddresses = new Set();
 for (const r of rows) {
   const key = r.address.toLowerCase();
-  if (seenAddresses.has(key)) { csvValidations.push(`Duplicate address: ${r.address}`); }
+  if (seenAddresses.has(key)) csvValidations.push(`Duplicate address: ${r.address}`);
   seenAddresses.add(key);
 }
 
-// CSV and JSON must agree (recipients and amounts)
 if (!Array.isArray(meta.top20)) {
   csvValidations.push("meta.top20 missing");
+} else if (meta.top20.length !== rows.length) {
+  csvValidations.push(`top20 length ${meta.top20.length} != CSV rows ${rows.length}`);
 } else {
-  if (meta.top20.length !== rows.length) {
-    csvValidations.push(`top20 length ${meta.top20.length} != CSV rows ${rows.length}`);
-  } else {
-    for (let i = 0; i < rows.length; i++) {
-      const j = meta.top20[i];
-      if (!j) { csvValidations.push(`meta.top20[${i}] missing`); continue; }
-      if ((j.address || "").toLowerCase() !== rows[i].address.toLowerCase()) {
-        csvValidations.push(`Row ${i}: address mismatch CSV=${rows[i].address} JSON=${j.address}`);
-      }
-      if (BigInt(j.amountWei) !== rows[i].amountWei) {
-        csvValidations.push(`Row ${i}: amount mismatch CSV=${rows[i].amountWei} JSON=${j.amountWei}`);
-      }
-      if (Boolean(j.isWinner) !== Boolean(rows[i].isWinner)) {
-        csvValidations.push(`Row ${i}: isWinner mismatch`);
-      }
+  for (let i = 0; i < rows.length; i++) {
+    const j = meta.top20[i];
+    if (!j) { csvValidations.push(`meta.top20[${i}] missing`); continue; }
+    if ((j.address || "").toLowerCase() !== rows[i].address.toLowerCase()) {
+      csvValidations.push(`Row ${i}: address mismatch`);
+    }
+    if (BigInt(j.amountWei) !== rows[i].amountWei) {
+      csvValidations.push(`Row ${i}: amount mismatch`);
+    }
+    if (Boolean(j.isWinner) !== Boolean(rows[i].isWinner)) {
+      csvValidations.push(`Row ${i}: isWinner mismatch`);
     }
   }
 }
 
-// Total cannot exceed pool
 const csvTotalWei = rows.reduce((s, r) => s + r.amountWei, 0n);
 const snapshotPoolWei = BigInt(meta.poolWei || "0");
 if (snapshotPoolWei > 0n && csvTotalWei > snapshotPoolWei) {
   csvValidations.push(`CSV total ${csvTotalWei} > pool ${snapshotPoolWei}`);
 }
 
-// Jackpot wallet in meta must match the wallet the secret controls (checked later after wallet loads)
 if (csvValidations.length > 0) {
   console.error("CSV/META validation failed:");
   for (const v of csvValidations) console.error(" - " + v);
@@ -133,12 +128,9 @@ if (csvValidations.length > 0) {
 }
 
 const payouts = rows.filter(r => r.amountWei > 0n);
-if (payouts.length === 0) {
-  console.log("No positive payouts. Nothing to do.");
-  process.exit(0);
-}
+if (payouts.length === 0) { console.log("No positive payouts. Nothing to do."); process.exit(0); }
 
-// --- LEDGER ---
+// --- LEDGER: strict parse ---
 function ledgerKey(cycleId, address) {
   return `${cycleId}:${address.toLowerCase()}`;
 }
@@ -147,18 +139,16 @@ let ledger = {};
 if (fs.existsSync(LEDGER_PATH)) {
   try {
     ledger = JSON.parse(fs.readFileSync(LEDGER_PATH, "utf8"));
+    if (typeof ledger !== "object" || ledger === null) throw new Error("ledger is not an object");
     console.log(`Loaded ledger with ${Object.keys(ledger).length} entries.`);
   } catch (e) {
-    console.warn("Could not parse ledger, starting fresh.");
-    ledger = {};
+    console.error(`REFUSING: payout-ledger.json exists but cannot be parsed: ${e.message}`);
+    process.exit(1);
   }
 }
 
 function saveLedger() {
-  if (DRY_RUN) {
-    console.log("[DRY RUN] Skipping ledger save.");
-    return;
-  }
+  if (DRY_RUN) return;
   fs.writeFileSync(LEDGER_PATH, JSON.stringify(ledger, null, 2));
 }
 
@@ -177,80 +167,68 @@ function saveLedger() {
   const balanceWei = await provider.getBalance(walletAddress);
   console.log(`Balance: ${ethers.formatUnits(balanceWei, 18)} HYPE`);
 
-  // Which payouts still need sending (per ledger)?
+  // --- Pending payouts: reconcile any broadcast-but-unconfirmed ledger entries ---
   const pending = [];
+  const stillPending = []; // broadcast but not yet confirmed
   for (const p of payouts) {
     const key = ledgerKey(CYCLE_ID, p.address);
-    if (ledger[key]) {
-      console.log(`[skip] ${p.address} already in ledger for ${CYCLE_ID}: ${ledger[key].txHash}`);
+    const rec = ledger[key];
+
+    if (rec) {
+      if (rec.blockNumber) {
+        console.log(`[skip] ${p.address} already confirmed for ${CYCLE_ID} in block ${rec.blockNumber}: ${rec.txHash}`);
+        continue;
+      }
+      // Broadcast but not confirmed. Check chain.
+      if (!rec.txHash) {
+        console.error(`[ledger] ${p.address} has entry without txHash. Corrupted ledger entry. Refusing to continue.`);
+        process.exit(1);
+      }
+      console.log(`[ledger] ${p.address} broadcast tx ${rec.txHash}, checking chain...`);
+      const receipt = await provider.getTransactionReceipt(rec.txHash);
+      if (receipt && receipt.status === 1) {
+        ledger[key].blockNumber = receipt.blockNumber;
+        ledger[key].confirmedAt = Date.now();
+        saveLedger();
+        console.log(`[ledger] ${p.address} now confirmed in block ${receipt.blockNumber}.`);
+        continue;
+      }
+      if (receipt && receipt.status === 0) {
+        console.log(`[ledger] ${p.address} tx reverted. Clearing entry for retry.`);
+        delete ledger[key];
+        saveLedger();
+        pending.push(p);
+        continue;
+      }
+      // Still unconfirmed.
+      console.log(`[ledger] ${p.address} tx still pending. Will not re-send.`);
+      stillPending.push(p);
       continue;
     }
+
     pending.push(p);
   }
 
-  console.log(`Pending payouts: ${pending.length}`);
-
-  // --- ON-CHAIN RECONCILIATION (ethers v6 compatible) ---
-  if (pending.length > 0) {
-    console.log(`Reconciling ${pending.length} pending payouts against last ${RECONCILE_BLOCKS} blocks...`);
-    const latestBlock = await provider.getBlockNumber();
-    const fromBlock = Math.max(0, latestBlock - RECONCILE_BLOCKS);
-
-    // Collect confirmed transactions FROM the jackpot wallet in the range
-    // Each entry: { to, value, txHash, blockNumber }
-    const confirmedSends = [];
-    for (let b = fromBlock; b <= latestBlock; b++) {
-      const blk = await provider.getBlock(b, true); // ethers v6: prefetch txs
-      if (!blk || !blk.prefetchedTransactions) continue;
-      for (const tx of blk.prefetchedTransactions) {
-        if ((tx.from || "").toLowerCase() === walletAddress.toLowerCase()) {
-          confirmedSends.push({
-            to: (tx.to || "").toLowerCase(),
-            value: tx.value,
-            txHash: tx.hash,
-            blockNumber: blk.number
-          });
-        }
-      }
+  if (stillPending.length > 0) {
+    console.error(`\n${stillPending.length} payouts have broadcast-but-unconfirmed transactions:`);
+    for (const p of stillPending) {
+      console.error(`  ${p.address} tx=${ledger[ledgerKey(CYCLE_ID, p.address)].txHash}`);
     }
-    console.log(`Found ${confirmedSends.length} outgoing transactions in the last ${RECONCILE_BLOCKS} blocks.`);
-
-    for (const p of pending) {
-      const exact = confirmedSends.find(tx =>
-        tx.to === p.address.toLowerCase() && tx.value === p.amountWei
-      );
-      if (exact) {
-        // Double check the tx receipt confirms success
-        const receipt = await provider.getTransactionReceipt(exact.txHash);
-        if (receipt && receipt.status === 1) {
-          console.log(`[reconcile] ${p.address} matched by confirmed tx ${exact.txHash} (${ethers.formatUnits(exact.value, 18)} HYPE). Recording.`);
-          ledger[ledgerKey(CYCLE_ID, p.address)] = {
-            rank: p.rank,
-            address: p.address,
-            amountWei: p.amountWei.toString(),
-            amountHype: p.amountHype,
-            txHash: exact.txHash,
-            blockNumber: exact.blockNumber,
-            reconciled: true,
-            recordedAt: Date.now()
-          };
-          saveLedger();
-        } else {
-          console.warn(`[reconcile] tx ${exact.txHash} for ${p.address} has receipt status != 1; NOT marking paid.`);
-        }
-      }
+    console.error("These are NOT re-sent (to avoid double payment). Resolve them on-chain or by re-running once confirmed/reverted.");
+    if (!DRY_RUN) {
+      console.error("Exiting with failure status: payout run is INCOMPLETE.");
+      process.exit(1);
     }
   }
 
-  const remaining = pending.filter(p => !ledger[ledgerKey(CYCLE_ID, p.address)]);
-  console.log(`After reconciliation: ${remaining.length} payouts still to send`);
+  console.log(`Pending payouts to send: ${pending.length}`);
 
   // --- GAS-AWARE BALANCE CHECK ---
-  const totalNeededWei = remaining.reduce((s, p) => s + p.amountWei, 0n);
+  const totalNeededWei = pending.reduce((s, p) => s + p.amountWei, 0n);
   const feeData = await provider.getFeeData();
   const gasPrice = feeData.gasPrice ?? feeData.maxFeePerGas ?? 1_000_000_000n;
   const gasPerTx = 21_000n;
-  const gasHeadroomWei = gasPrice * gasPerTx * BigInt(remaining.length) * 2n;
+  const gasHeadroomWei = gasPrice * gasPerTx * BigInt(pending.length) * 2n;
   const totalRequiredWei = totalNeededWei + gasHeadroomWei;
 
   console.log(`Total payout:  ${ethers.formatUnits(totalNeededWei, 18)} HYPE`);
@@ -258,59 +236,83 @@ function saveLedger() {
   console.log(`Required:      ${ethers.formatUnits(totalRequiredWei, 18)} HYPE`);
   console.log(`Available:     ${ethers.formatUnits(balanceWei, 18)} HYPE`);
 
-  if (balanceWei < totalRequiredWei) {
+  if (!DRY_RUN && balanceWei < totalRequiredWei) {
     console.error("Insufficient balance in jackpot wallet.");
     process.exit(1);
   }
 
   if (DRY_RUN) {
     console.log("\n[DRY RUN] Not sending transactions. Would send:");
-    for (const p of remaining) {
+    for (const p of pending) {
       console.log(`  rank ${p.rank} → ${p.address} : ${p.amountHype} HYPE`);
     }
     return;
   }
 
   // --- SEND ---
-  let sent = 0;
+  let confirmed = 0;
   let failed = 0;
-  for (const p of remaining) {
+  let pendingAfterRun = 0;
+  for (const p of pending) {
+    const key = ledgerKey(CYCLE_ID, p.address);
     console.log(`\nSending ${p.amountHype} HYPE → rank ${p.rank} (${p.address})...`);
     try {
       const tx = await wallet.sendTransaction({ to: p.address, value: p.amountWei });
-      console.log(`  tx: ${tx.hash}`);
-      const receipt = await tx.wait();
-      console.log(`  confirmed block ${receipt.blockNumber}, status ${receipt.status}`);
+      console.log(`  broadcast: ${tx.hash}`);
 
-      if (receipt.status !== 1) {
-        console.error(`  tx FAILED on chain. Not recording.`);
-        failed++;
-        continue;
-      }
-
-      ledger[ledgerKey(CYCLE_ID, p.address)] = {
+      // Record BEFORE waiting for confirmation
+      ledger[key] = {
         rank: p.rank,
         address: p.address,
         amountWei: p.amountWei.toString(),
         amountHype: p.amountHype,
         txHash: tx.hash,
-        blockNumber: receipt.blockNumber,
-        recordedAt: Date.now()
+        blockNumber: null,
+        broadcastAt: Date.now()
       };
       saveLedger();
-      sent++;
+
+      // Wait with timeout
+      const receipt = await Promise.race([
+        tx.wait(),
+        new Promise(res => setTimeout(() => res("TIMEOUT"), CONFIRMATION_TIMEOUT_MS))
+      ]);
+
+      if (receipt === "TIMEOUT") {
+        console.error(`  CONFIRMATION TIMEOUT after ${CONFIRMATION_TIMEOUT_MS}ms. tx=${tx.hash}. Leaving broadcast record; a rerun will verify.`);
+        pendingAfterRun++;
+        continue;
+      }
+
+      console.log(`  confirmed block ${receipt.blockNumber}, status ${receipt.status}`);
+      if (receipt.status !== 1) {
+        console.error(`  tx REVERTED. Clearing broadcast record so it can be retried.`);
+        delete ledger[key];
+        saveLedger();
+        failed++;
+        continue;
+      }
+      ledger[key].blockNumber = receipt.blockNumber;
+      ledger[key].confirmedAt = Date.now();
+      saveLedger();
+      confirmed++;
     } catch (e) {
-      console.error(`  send failed: ${e.message}`);
+      console.error(`  send error: ${e.message}`);
       failed++;
     }
   }
 
-  console.log(`\nSent ${sent} / ${remaining.length}. Failed: ${failed}. Ledger updated.`);
+  console.log(`\nConfirmed: ${confirmed} / ${pending.length}. Failed: ${failed}. Still pending: ${pendingAfterRun}.`);
 
-  // --- EXIT CODE ---
-  if (failed > 0) {
-    console.error(`${failed} payouts failed. Rerun after fixing the cause.`);
+  // --- FINAL EXIT CODE ---
+  if (stillPending.length > 0 || pendingAfterRun > 0 || failed > 0) {
+    console.error("\nPayout run INCOMPLETE:");
+    if (stillPending.length > 0) console.error(`  ${stillPending.length} pre-existing unconfirmed transactions`);
+    if (pendingAfterRun > 0) console.error(`  ${pendingAfterRun} new transactions timed out waiting for confirmation`);
+    if (failed > 0) console.error(`  ${failed} transactions failed or errored`);
+    console.error("Rerun after confirming or resolving. Do NOT double-send.");
     process.exit(1);
   }
-  console.log("All payouts completed successfully.");
+
+  console.log("All payouts confirmed.");
 })().catch(e => { console.error(e); process.exit(1); });
