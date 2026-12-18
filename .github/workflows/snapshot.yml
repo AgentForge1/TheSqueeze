@@ -17,7 +17,6 @@ on:
         type: boolean
         default: true
 
-# Serialize snapshots so two cycles cannot advance state at once
 concurrency:
   group: snapshot-state
   cancel-in-progress: false
@@ -26,7 +25,7 @@ jobs:
   snapshot:
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # for committing holder-registry.json and cycle-state.json
+      contents: write
       actions: read
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +35,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+
       - run: npm install
 
       - name: Run snapshot
@@ -49,7 +49,36 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node snapshot.js
 
+      # --- COMMIT STATE FIRST, FAIL IF PUSH FAILS ---
+      - name: Commit state files
+        if: ${{ github.event.inputs.dry_run == 'false' }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add holder-registry.json cycle-state.json
+          if git diff --staged --quiet; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          git commit -m "cycle state: ${{ github.event.inputs.cycle_id }}"
+          PUSH_OK=0
+          for i in 1 2 3; do
+            if git pull --rebase && git push; then
+              PUSH_OK=1
+              break
+            fi
+            echo "push attempt $i failed, retrying..."
+            sleep 5
+          done
+          if [ "$PUSH_OK" -ne 1 ]; then
+            echo "::error::State commit failed after 3 attempts. Snapshot will not be published."
+            exit 1
+          fi
+
+      # --- ONLY PUBLISH ARTIFACT IF STATE IS SAFELY COMMITTED ---
       - name: Upload results
+        if: ${{ github.event.inputs.dry_run == 'false' }}
         uses: actions/upload-artifact@v4
         with:
           name: snapshot-results
@@ -57,24 +86,17 @@ jobs:
             cycle-results.json
             cycle-results.csv
 
-      - name: Commit state files
-        if: ${{ github.event.inputs.dry_run == 'false' }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add holder-registry.json cycle-state.json
-          if git diff --staged --quiet; then
-            echo "No state changes to commit."
-          else
-            git commit -m "cycle state: ${{ github.event.inputs.cycle_id }}"
-            for i in 1 2 3; do
-              git pull --rebase && git push && break
-              echo "push attempt $i failed, retrying..."
-              sleep 3
-            done
-          fi
+      # Dry runs still upload artifacts for inspection, but with a distinct name
+      - name: Upload dry-run results
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-results-dry-run
+          path: |
+            cycle-results.json
+            cycle-results.csv
 
-      - name: Upload registry and cycle state as artifacts
+      - name: Upload registry and cycle state as backup
         if: always()
         uses: actions/upload-artifact@v4
         with:
