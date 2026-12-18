@@ -15,13 +15,16 @@ on:
         description: 'Snapshot block number (must match artifact)'
         required: true
         type: string
+      expected_end_time_iso:
+        description: 'Expected round end time in UTC (must match artifact)'
+        required: true
+        type: string
       dry_run:
         description: 'Dry run (check balance/plan only, send nothing)'
         required: true
         type: boolean
         default: true
 
-# Global lock: only one payout workflow can touch the jackpot wallet at a time
 concurrency:
   group: payout-jackpot
   cancel-in-progress: false
@@ -30,20 +33,17 @@ jobs:
   payout:
     runs-on: ubuntu-latest
     permissions:
-      actions: read      # to download artifact from another run
-      contents: write    # to commit payout-ledger.json
+      actions: read
+      contents: write
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Install dependencies
-        run: npm install
+      - run: npm install
 
       - name: Download snapshot artifact
         uses: actions/download-artifact@v4
@@ -57,9 +57,6 @@ jobs:
         run: |
           if [ ! -f payout-ledger.json ]; then
             echo '{}' > payout-ledger.json
-            echo "Created empty payout-ledger.json"
-          else
-            echo "payout-ledger.json exists"
           fi
 
       - name: Run payout
@@ -68,10 +65,11 @@ jobs:
           JACKPOT_PRIVATE_KEY: ${{ secrets.JACKPOT_PRIVATE_KEY }}
           CYCLE_ID: ${{ github.event.inputs.cycle_id }}
           EXPECTED_SNAPSHOT_BLOCK: ${{ github.event.inputs.expected_snapshot_block }}
+          EXPECTED_END_TIME_ISO: ${{ github.event.inputs.expected_end_time_iso }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: node payout.js
 
-      - name: Show ledger changes
+      - name: Show ledger
         if: always()
         run: |
           if [ -f payout-ledger.json ]; then
@@ -79,24 +77,33 @@ jobs:
             cat payout-ledger.json
           fi
 
-      - name: Commit payout ledger
+      - name: Commit ledger
         if: always() && github.event.inputs.dry_run == 'false'
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add payout-ledger.json
           if git diff --staged --quiet; then
             echo "No ledger changes to commit."
-          else
-            git commit -m "payout ledger: ${{ github.event.inputs.cycle_id }}"
-            for i in 1 2 3; do
-              git pull --rebase && git push && break
-              echo "push attempt $i failed, retrying..."
-              sleep 3
-            done
+            exit 0
+          fi
+          git commit -m "payout ledger: ${{ github.event.inputs.cycle_id }}"
+          PUSH_OK=0
+          for i in 1 2 3; do
+            if git pull --rebase && git push; then
+              PUSH_OK=1
+              break
+            fi
+            echo "push attempt $i failed, retrying..."
+            sleep 5
+          done
+          if [ "$PUSH_OK" -ne 1 ]; then
+            echo "::error::Ledger commit failed after 3 attempts. Payouts may have been sent; ledger not saved to repo."
+            exit 1
           fi
 
-      - name: Upload payout ledger as artifact
+      - name: Upload ledger artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
