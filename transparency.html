@@ -133,9 +133,9 @@
             <p><strong>What happens on December 31:</strong></p>
             <ol style="color: var(--grey); line-height: 1.8; padding-left: 20px; margin-bottom: 20px;">
                 <li>The timer hits zero. The Genesis Round ends.</li>
-                <li>The qualifying balances are determined using the first Elysium block mined after the scheduled round end time.</li>
+                <li>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong> (the snapshot block).</li>
                 <li>The winner is calculated using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block).</li>
-                <li><strong>Payouts are sent within 24 hours.</strong> The First Prize gets 80%, and the other 19 qualifiers share 20% equally.</li>
+                <li><strong>Payouts are sent within 24 hours.</strong> The First Prize gets 80%, and the remaining qualifiers share 20% equally.</li>
                 <li><strong>Cycle 1 begins on January 1.</strong> The leaderboard recalculates from live balances. No reset. No buy-back required.</li>
             </ol>
             <p>This same payout process repeats at the end of every Cycle, across the full <strong>Genesis Round + 12 Cycles</strong> schedule.</p>
@@ -169,25 +169,27 @@
         <div class="panel">
             <h2>How Snapshots Work</h2>
             <p>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong>. The Top 20 wallets by token balance at that block qualify.</p>
-            <p>If you are not in the Top 20 at that exact block, you do not qualify. There are no exceptions.</p>
+            <p>If fewer than 20 wallets hold tokens, all holders qualify and the winner is selected from those who qualify.</p>
+            <p>If you are not in the qualifying set at that exact block, you do not qualify. There are no exceptions.</p>
         </div>
 
         <div class="panel">
             <h2>How the Winner is Chosen</h2>
-            <p>We do not pick the winner manually. Once the snapshot is taken, the qualifying wallets (Rank 1–20) are finalized. The winner is selected using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block). The formula is deterministic and 100% verifiable on-chain.</p>
-            <p><strong>Winner Rank = (Randomness Block Hash Modulo 20) + 1</strong></p>
-            <p>This formula produces a number between 1 and 20. A remainder of 0 selects the wallet ranked #1; a remainder of 6 selects the wallet ranked #7; a remainder of 13 selects the wallet ranked #14. There is no manual intervention.</p>
+            <p>We do not pick the winner manually. Once the snapshot is taken, the qualifying wallets are finalized. The winner is selected using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block). The formula is deterministic and 100% verifiable on-chain.</p>
+            <p><strong>Winner Rank = (Randomness Block Hash Modulo N) + 1</strong>, where N is the number of qualifying wallets (up to 20).</p>
+            <p>With a full Top 20, N = 20 and the result is between 1 and 20. A remainder of 0 selects the wallet ranked #1; a remainder of 6 selects the wallet ranked #7; a remainder of 13 selects the wallet ranked #14. If fewer than 20 wallets qualify, the modulus shrinks accordingly. There is no manual intervention.</p>
         </div>
 
         <div class="panel">
             <h2>Payout Rules</h2>
             <p>Payouts are processed within 24 hours of the snapshot using a batch-distribution process. All payout transactions are publicly visible on-chain and recorded in the Hall of Fame.</p>
-            <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally between the other 19 qualifiers. Payout amounts are calculated and recorded to 6 decimal places of HYPE. The prize pool is the jackpot wallet balance at the snapshot block, less a <strong>0.05 HYPE gas reserve</strong> retained inside the jackpot wallet to cover payout transaction fees. The jackpot is funded 100% by protocol trading fees.</p>
+            <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally among the other qualifiers. Payouts are calculated in integer wei and may contain fractional HYPE amounts. The prize pool is the jackpot wallet balance at the snapshot block, less a <strong>0.05 HYPE gas reserve</strong> retained inside the jackpot wallet to cover payout transaction fees. The jackpot is funded 100% by protocol trading fees.</p>
+            <p>If only one wallet qualifies, that wallet receives the entire prize pool.</p>
             
             <h3 style="color: var(--gold); font-family: 'Space Grotesk', sans-serif; margin-top: 25px; margin-bottom: 15px; font-size: 1.1rem;">The Process, Step by Step</h3>
             <ol style="color: var(--grey); line-height: 1.8; padding-left: 20px; margin-bottom: 20px;">
                 <li><strong>Snapshot taken</strong> at the exact round end time.</li>
-                <li><strong>Top 20 finalized and recorded.</strong></li>
+                <li><strong>Qualifiers finalized and recorded.</strong></li>
                 <li><strong>Winner calculated</strong> using the randomness block hash (block immediately after snapshot).</li>
                 <li><strong>Batch payout executed</strong> within 24 hours.</li>
                 <li><strong>Results published</strong> in the Hall of Fame.</li>
