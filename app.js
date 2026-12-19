@@ -2,7 +2,7 @@
 // Reads live data from Montra API + Elysium RPC.
 // Jackpot = wallet balance + splitter owed(jackpot) + 80% of hook-side creatorClaimable.
 
-const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819";
+const TOKEN_CONTRACT = ""; // Set to SQZ contract address immediately after deployment
 const API_BASE = "https://api.montramarkets.xyz/api";
 const RPC_URL = "https://rpc.elysium.kinetiq.xyz";
 const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef";
@@ -24,11 +24,6 @@ const IGNORED_ADDRESSES = [
 ];
 
 // ---- tiny ABI encoding helpers (no ethers in browser) ----
-// keccak256 selectors (precomputed):
-// owed(address)                      -> 0x...
-// creatorClaimable(address,bytes32)  -> 0x...
-// We compute them at runtime with a minimal keccak if available,
-// otherwise fall back to wallet-only jackpot.
 function padAddress(addr) {
     return addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 }
@@ -39,10 +34,7 @@ function encodeCall(selector, ...args) {
     return selector + args.map(a => a.replace(/^0x/, "").padStart(64, "0")).join("");
 }
 
-// keccak256("owed(address)") first 4 bytes = 0x...
-// keccak256("creatorClaimable(address,bytes32)") first 4 bytes = 0x...
-// We hardcode them here after computing with ethers offline.
-// (See note at bottom — replace with real selectors.)
+// Replace with real selectors after deployment
 const SEL_OWED = "0x00000000";              // TODO: replace
 const SEL_CREATOR_CLAIMABLE = "0x00000000"; // TODO: replace
 
@@ -83,7 +75,40 @@ function calculateScore(holder) {
 
 let globalHolders = [];
 
+function renderLaunchPlaceholders() {
+    const mcapEl = document.getElementById("marketCapValue");
+    if (mcapEl) mcapEl.innerText = "Awaiting launch";
+
+    const volEl = document.getElementById("volumeValue");
+    if (volEl) volEl.innerText = "Awaiting launch";
+
+    const holdersEl = document.getElementById("holdersValue");
+    if (holdersEl) holdersEl.innerText = "Awaiting launch";
+
+    const cutoffEl = document.getElementById("cutoff");
+    if (cutoffEl) cutoffEl.innerText = "Awaiting launch";
+
+    const sideCutoffEl = document.getElementById("sidebarCutoff");
+    if (sideCutoffEl) sideCutoffEl.innerText = "Awaiting launch";
+
+    const burnedEl = document.getElementById("burnedValue");
+    if (burnedEl) burnedEl.innerText = "Awaiting launch";
+
+    const burnedStat = document.querySelector('.burned-stat strong');
+    if (burnedStat) burnedStat.innerText = "Awaiting launch";
+
+    const container = document.querySelector('.holder-list');
+    if (container) {
+        container.innerHTML = '<div style="color: grey; padding: 20px;">Leaderboard awaiting launch.</div>';
+    }
+}
+
 async function fetchDashboard() {
+    if (!TOKEN_CONTRACT) {
+        renderLaunchPlaceholders();
+        return;
+    }
+
     try {
         const tokenRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}`);
         const tokenData = await tokenRes.json();
@@ -142,13 +167,11 @@ async function fetchDashboard() {
 // Jackpot = wallet balance + splitter owed(jackpot) + 80% * hook creatorClaimable
 async function fetchJackpotBalance() {
     try {
-        // 1. Wallet balance
         const walletWei = await ethGetBalance(JACKPOT_WALLET);
 
         let owedWei = 0n;
         let claimableWei = 0n;
 
-        // 2. Splitter owed(jackpot) — only if configured
         if (SPLITTER && SEL_OWED !== "0x00000000") {
             try {
                 owedWei = await ethCall(SPLITTER, encodeCall(SEL_OWED, padAddress(JACKPOT_WALLET)));
@@ -157,7 +180,6 @@ async function fetchJackpotBalance() {
             }
         }
 
-        // 3. Hook-side creatorClaimable(hook, poolId) — only if configured
         if (POOL_ID && SEL_CREATOR_CLAIMABLE !== "0x00000000") {
             try {
                 claimableWei = await ethCall(
@@ -169,7 +191,6 @@ async function fetchJackpotBalance() {
             }
         }
 
-        // 80% of hook-side claimable belongs to the jackpot
         const futureJackpotWei = (claimableWei * 80n) / 100n;
 
         const totalWei = walletWei + owedWei + futureJackpotWei;
@@ -187,6 +208,15 @@ async function fetchJackpotBalance() {
 }
 
 async function fetchBurnedAmount() {
+    if (!TOKEN_CONTRACT) {
+        const burnedEl = document.getElementById("burnedValue");
+        if (burnedEl) burnedEl.innerText = "Awaiting launch";
+
+        const burnedStat = document.querySelector('.burned-stat strong');
+        if (burnedStat) burnedStat.innerText = "Awaiting launch";
+        return;
+    }
+
     try {
         const response = await fetch(RPC_URL, {
             method: 'POST',
@@ -262,6 +292,11 @@ window.searchWallet = async function() {
 
     if (!input) {
         resultDiv.innerHTML = "Please enter a wallet address.";
+        return;
+    }
+
+    if (!TOKEN_CONTRACT) {
+        resultDiv.innerHTML = `<span style="color: var(--grey);">Leaderboard awaiting launch.</span>`;
         return;
     }
 
