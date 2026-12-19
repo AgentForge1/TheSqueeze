@@ -13,7 +13,27 @@ jobs:
         with:
           node-version: '22'
       - run: npm install viem
-      - run: node claim-jackpot.mjs
+      - name: Verify configuration
+        run: |
+          if [ -z "${{ vars.SPLITTER_ADDRESS }}" ]; then
+            echo "::error::SPLITTER_ADDRESS is not set. Update GitHub vars before running."
+            exit 1
+          fi
+          if [ -z "${{ vars.POOL_ID }}" ]; then
+            echo "::error::POOL_ID is not set. Update GitHub vars before running."
+            exit 1
+          fi
+          if [ -z "${{ vars.JACKPOT_WALLET }}" ]; then
+            echo "::error::JACKPOT_WALLET is not set. Update GitHub vars before running."
+            exit 1
+          fi
+          if [ -z "${{ secrets.CLAIM_BOT_KEY }}" ]; then
+            echo "::error::CLAIM_BOT_KEY secret is not set."
+            exit 1
+          fi
+          echo "Configuration verified."
+      - name: Run claim script
+        run: node claim-jackpot.mjs
         env:
           CLAIM_BOT_KEY: ${{ secrets.CLAIM_BOT_KEY }}
           SPLITTER_ADDRESS: ${{ vars.SPLITTER_ADDRESS }}
