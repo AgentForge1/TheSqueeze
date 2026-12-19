@@ -10,6 +10,11 @@ const SPLITTER       = process.env.SPLITTER_ADDRESS;
 const POOL_ID        = process.env.POOL_ID;
 const JACKPOT_WALLET = process.env.JACKPOT_WALLET;
 
+if (!process.env.CLAIM_BOT_KEY) throw new Error('CLAIM_BOT_KEY is missing');
+if (!SPLITTER)       throw new Error('SPLITTER_ADDRESS is missing');
+if (!POOL_ID)        throw new Error('POOL_ID is missing');
+if (!JACKPOT_WALLET) throw new Error('JACKPOT_WALLET is missing');
+
 const hookAbi = parseAbi([
   'function sweep(bytes32 poolId) returns (uint256 creatorAmount, uint256 protocolAmount)',
   'function pendingCreator(bytes32 poolId) view returns (uint256)',
@@ -39,13 +44,29 @@ const wallet = createWalletClient({
   },
 });
 
+async function waitForSuccess(hash, label) {
+  const receipt = await client.waitForTransactionReceipt({ hash });
+  if (receipt.status !== 'success') {
+    throw new Error(`${label} failed (tx ${hash}, status ${receipt.status})`);
+  }
+  console.log(`${label} confirmed:`, hash);
+  return receipt;
+}
+
+async function readTab() {
+  return client.readContract({
+    address: LAUNCH_HOOK,
+    abi: hookAbi,
+    functionName: 'tab',
+    args: [POOL_ID],
+  });
+}
+
 async function main() {
   const pending = await client.readContract({
     address: LAUNCH_HOOK, abi: hookAbi, functionName: 'pendingCreator', args: [POOL_ID],
   });
-  const tab = await client.readContract({
-    address: LAUNCH_HOOK, abi: hookAbi, functionName: 'tab', args: [POOL_ID],
-  });
+  let tab = await readTab();
 
   const owedJackpot = await client.readContract({
     address: SPLITTER, abi: splitterAbi, functionName: 'owed', args: [JACKPOT_WALLET],
@@ -55,7 +76,6 @@ async function main() {
   });
   const walletBal = await client.getBalance({ address: JACKPOT_WALLET });
 
-  // Corrected formula: no subtraction. Buckets are mutually exclusive.
   const jackpotTotal = walletBal + owedJackpot + (creatorClaimable * 80n / 100n);
 
   console.log('pendingCreator:', formatEther(pending), 'HYPE');
@@ -70,7 +90,11 @@ async function main() {
       address: LAUNCH_HOOK, abi: hookAbi, functionName: 'sweep', args: [POOL_ID],
     });
     console.log('sweep tx:', hash);
-    await client.waitForTransactionReceipt({ hash });
+    await waitForSuccess(hash, 'sweep');
+
+    // Re-read tab AFTER sweep confirms (fixes sequencing bug)
+    tab = await readTab();
+    console.log('tab after sweep:', formatEther(tab), 'HYPE');
   }
 
   if (tab > 0n) {
@@ -78,7 +102,9 @@ async function main() {
       address: SPLITTER, abi: splitterAbi, functionName: 'distribute',
     });
     console.log('distribute tx:', hash);
-    await client.waitForTransactionReceipt({ hash });
+    await waitForSuccess(hash, 'distribute');
+  } else {
+    console.log('tab is 0 — nothing to distribute');
   }
 
   const owedNow = await client.readContract({
@@ -89,7 +115,7 @@ async function main() {
       address: SPLITTER, abi: splitterAbi, functionName: 'collect', args: [JACKPOT_WALLET, owedNow],
     });
     console.log('collect tx:', hash);
-    await client.waitForTransactionReceipt({ hash });
+    await waitForSuccess(hash, 'collect');
   } else {
     console.log('nothing owed to jackpot wallet');
   }
