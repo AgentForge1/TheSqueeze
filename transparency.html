@@ -3,298 +3,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transparency & Rules | The Squeeze</title>
-    
+    <title>Transparency &amp; Rules | The Squeeze</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
     <style>
-        :root {
-            --bg: #0b0e14; 
-            --panel: #12161f;
-            --panel-hover: #181d27;
-            --border: #1f2430;
-            --white: #ffffff;
-            --grey: #8b949e;
-            --green: #00ffaa;
-            --gold: #ffb800;
-            --red: #ff3366;
-            --blue: #3b82f6;
-        }
-        body.light-mode {
-            --bg: #f8f9fa;
-            --panel: #ffffff;
-            --panel-hover: #f1f3f5;
-            --border: #e5e7eb;
-            --white: #111827;
-            --grey: #6b7280;
-            --green: #059669; 
-            --gold: #d97706;  
-            --red: #dc2626;
-            --blue: #2563eb;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: var(--bg);
-            color: var(--white);
-            font-family: 'Inter', sans-serif;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            transition: background 0.3s, color 0.3s;
-        }
-        .container { max-width: 900px; width: 100%; margin-top: 20px; }
-
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .header-left { display: flex; align-items: center; }
-        .logo-svg { width: 70px; height: 70px; }
-
-        .logo-dark { display: block; }
-        .logo-light { display: none; }
-        body.light-mode .logo-dark { display: none; }
-        body.light-mode .logo-light { display: block; }
-
-        .nav-links { display: flex; gap: 20px; margin-left: 20px; }
-        .nav-links a { color: var(--grey); text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
-        .nav-links a:hover { color: var(--white); }
-        .nav-links a.active { color: var(--white); border-bottom: 2px solid var(--gold); }
-        .theme-toggle {
-            background: var(--panel); border: 1px solid var(--border); color: var(--white);
-            padding: 8px 16px; font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem;
-            font-weight: 600; text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
-            border-radius: 4px; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
-        }
-        .theme-toggle:hover { border-color: var(--grey); }
-        h1 { font-family: 'Space Grotesk', sans-serif; font-size: 3rem; margin-bottom: 20px; }
-        h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-top: 40px; margin-bottom: 15px; color: var(--gold); }
-        p { color: var(--grey); line-height: 1.8; margin-bottom: 15px; font-size: 1rem; }
-        .panel { background: var(--panel); border: 1px solid var(--border); padding: 30px; border-radius: 8px; margin-bottom: 20px; }
-        .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
-        .data-table th { color: var(--grey); font-family: 'Space Grotesk', sans-serif; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
-        .data-table td { font-family: 'Inter', monospace; color: var(--white); }
-        .data-table a { color: var(--green); text-decoration: none; }
-        .data-table a:hover { text-decoration: underline; }
-        .address-cell { font-size: 0.7rem; word-break: break-all; max-width: 200px; display: block; }
-        .trust-box {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px; 
-            margin-bottom: 30px; padding: 15px 20px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-            max-width: 900px; margin-left: auto; margin-right: auto; overflow-x: auto;
-        }
-        .trust-item { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-        .trust-check { color: var(--green); font-size: 1.1rem; }
-        .trust-label { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 600; }
-        footer { text-align: center; color: var(--grey); font-size: 0.75rem; margin-top: 60px; margin-bottom: 40px; letter-spacing: 1px; }
-        @media (max-width: 900px) {
-            h1 { font-size: 2.5rem; }
-            .top-bar { flex-direction: column; gap: 15px; align-items: flex-start; }
-            .nav-links { margin-left: 0; flex-wrap: wrap; justify-content: flex-start; }
-            .data-table th, .data-table td { padding: 10px; font-size: 0.85rem; }
+        :root { --bg:#0b0e14; --panel:#12161f; --panel-hover:#181d27; --border:#1f2430; --white:#ffffff; --grey:#8b949e; --green:#00ffaa; --gold:#ffb800; --red:#ff3366; --blue:#3b82f6; }
+        body.light-mode { --bg:#f8f9fa; --panel:#ffffff; --panel-hover:#f1f3f5; --border:#e5e7eb; --white:#111827; --grey:#6b7280; --green:#059669; --gold:#d97706; --red:#dc2626; --blue:#2563eb; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--white); font-family:'Inter',sans-serif; padding:20px; display:flex; justify-content:center; transition:background 0.3s, color 0.3s; }
+        .container { max-width:900px; width:100%; margin-top:20px; }
+        .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        .header-left { display:flex; align-items:center; }
+        .logo-svg { width:70px; height:70px; }
+        .logo-dark { display:block; } .logo-light { display:none; }
+        body.light-mode .logo-dark { display:none; } body.light-mode .logo-light { display:block; }
+        .nav-links { display:flex; gap:20px; margin-left:20px; }
+        .nav-links a { color:var(--grey); text-decoration:none; font-family:'Space Grotesk',sans-serif; font-size:0.9rem; font-weight:600; transition:color 0.2s; }
+        .nav-links a:hover { color:var(--white); } .nav-links a.active { color:var(--white); border-bottom:2px solid var(--gold); }
+        .theme-toggle { background:var(--panel); border:1px solid var(--border); color:var(--white); padding:8px 16px; font-family:'Space Grotesk',sans-serif; font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; cursor:pointer; border-radius:4px; transition:all 0.2s; display:flex; align-items:center; gap:8px; }
+        .theme-toggle:hover { border-color:var(--grey); }
+        h1 { font-family:'Space Grotesk',sans-serif; font-size:3rem; margin-bottom:20px; }
+        h2 { font-family:'Space Grotesk',sans-serif; font-size:1.5rem; margin-top:40px; margin-bottom:15px; color:var(--gold); }
+        p { color:var(--grey); line-height:1.8; margin-bottom:15px; font-size:1rem; }
+        .panel { background:var(--panel); border:1px solid var(--border); padding:30px; border-radius:8px; margin-bottom:20px; }
+        .data-table { width:100%; border-collapse:collapse; margin-top:20px; }
+        .data-table th, .data-table td { padding:15px; text-align:left; border-bottom:1px solid var(--border); }
+        .data-table th { color:var(--grey); font-family:'Space Grotesk',sans-serif; text-transform:uppercase; font-size:0.8rem; letter-spacing:1px; }
+        .data-table td { font-family:'Inter',monospace; color:var(--white); }
+        .data-table a { color:var(--green); text-decoration:none; }
+        .data-table a:hover { text-decoration:underline; }
+        .address-cell { font-size:0.7rem; word-break:break-all; max-width:200px; display:block; }
+        .trust-box { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:30px; padding:15px 20px; background:var(--panel); border:1px solid var(--border); border-radius:8px; max-width:900px; margin-left:auto; margin-right:auto; overflow-x:auto; }
+        .trust-item { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+        .trust-check { color:var(--green); font-size:1.1rem; }
+        .trust-label { font-family:'Space Grotesk',sans-serif; font-size:0.75rem; font-weight:600; }
+        footer { text-align:center; color:var(--grey); font-size:0.75rem; margin-top:60px; margin-bottom:40px; letter-spacing:1px; }
+        @media (max-width:900px) {
+            h1{font-size:2.5rem;} .top-bar{flex-direction:column; gap:15px; align-items:flex-start;}
+            .nav-links{margin-left:0; flex-wrap:wrap; justify-content:flex-start;}
+            .data-table th, .data-table td{padding:10px; font-size:0.85rem;}
         }
     </style>
 </head>
 <body>
-
-    <div class="container">
-        <div class="top-bar">
-            <div class="header-left">
-                <svg class="logo-svg logo-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
-                    <rect width="500" height="500" fill="#0b0e14" rx="80" />
-                    <circle cx="250" cy="250" r="150" fill="none" stroke="#ffb800" stroke-width="8"
-                            stroke-dasharray="32 14" transform="rotate(-90 250 250)" />
-                    <polygon points="250,120 330,250 250,380 170,250" fill="none" stroke="#ffb800" stroke-width="6" stroke-linejoin="round" />
-                    <polygon points="250,190 290,250 250,310 210,250" fill="#00c853" />
-                </svg>
-                <svg class="logo-svg logo-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
-                    <rect width="500" height="500" fill="#f8f9fa" rx="80" />
-                    <circle cx="250" cy="250" r="150" fill="none" stroke="#1a202c" stroke-width="8"
-                            stroke-dasharray="32 14" transform="rotate(-90 250 250)" />
-                    <polygon points="250,120 330,250 250,380 170,250" fill="none" stroke="#1a202c" stroke-width="6" stroke-linejoin="round" />
-                    <polygon points="250,190 290,250 250,310 210,250" fill="#00c853" />
-                </svg>
-                <div class="nav-links">
-                    <a href="index.html">Home</a>
-                    <a href="hall-of-fame.html">Hall of Fame</a>
-                    <a href="transparency.html" class="active">Transparency</a>
-                </div>
-            </div>
-            <button class="theme-toggle" id="themeToggle">
-                <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
-            </button>
-        </div>
-
-        <h1>Transparency & Rules</h1>
-        <p>The Squeeze is a 12-Cycle on-chain experiment preceded by a Genesis Round. Every rule, snapshot, and payout is verifiable on the Elysium blockchain. Nothing is hidden.</p>
-
-        <div class="panel">
-            <h2>The Genesis Round</h2>
-            <p>Before Cycle 1 begins, the <strong>Genesis Round</strong> ends on December 31, 2026.</p>
-            <p><strong>What happens on December 31:</strong></p>
-            <ol style="color: var(--grey); line-height: 1.8; padding-left: 20px; margin-bottom: 20px;">
-                <li>The timer hits zero. The Genesis Round ends.</li>
-                <li>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong> (the snapshot block).</li>
-                <li>The winner is calculated using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block).</li>
-                <li><strong>Payouts are sent within 24 hours.</strong> The First Prize gets 80%, and the remaining qualifiers share 20% equally.</li>
-                <li><strong>Cycle 1 begins on January 1.</strong> The leaderboard recalculates from live balances. No reset. No buy-back required.</li>
-            </ol>
-            <p>This same payout process repeats at the end of every Cycle, across the full <strong>Genesis Round + 12 Cycles</strong> schedule.</p>
-        </div>
-
-        <div class="panel">
-            <h2>The 12-Cycle Schedule (UTC)</h2>
-            <p>Each row below is a snapshot and payout event. Cycle 1 begins January 1, 2027. All rounds end at <strong>23:59:59 UTC</strong> on the last day of the month.</p>
-            <table class="data-table">
-                <thead>
-                    <tr><th>Round</th><th>End Date (UTC)</th><th>Payout</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>Genesis Round</td><td>Dec 31, 2026</td><td>Yes</td></tr>
-                    <tr><td>Cycle 1</td><td>Jan 31, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 2</td><td>Feb 28, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 3</td><td>Mar 31, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 4</td><td>Apr 30, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 5</td><td>May 31, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 6</td><td>Jun 30, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 7</td><td>Jul 31, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 8</td><td>Aug 31, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 9</td><td>Sep 30, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 10</td><td>Oct 31, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 11</td><td>Nov 30, 2027</td><td>Yes</td></tr>
-                    <tr><td>Cycle 12</td><td>Dec 31, 2027</td><td>Yes</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="panel">
-            <h2>How Snapshots Work</h2>
-            <p>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong>. The Top 20 wallets by token balance at that block qualify.</p>
-            <p>If fewer than 20 wallets hold tokens, all holders qualify and the winner is selected from those who qualify.</p>
-            <p>If you are not in the qualifying set at that exact block, you do not qualify. There are no exceptions.</p>
-        </div>
-
-        <div class="panel">
-            <h2>How the Winner is Chosen</h2>
-            <p>We do not pick the winner manually. Once the snapshot is taken, the qualifying wallets are finalized. The winner is selected using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block). The formula is deterministic and 100% verifiable on-chain.</p>
-            <p><strong>Winner Rank = (Randomness Block Hash Modulo N) + 1</strong>, where N is the number of qualifying wallets (up to 20).</p>
-            <p>With a full Top 20, N = 20 and the result is between 1 and 20. A remainder of 0 selects the wallet ranked #1; a remainder of 6 selects the wallet ranked #7; a remainder of 13 selects the wallet ranked #14. If fewer than 20 wallets qualify, the modulus shrinks accordingly. There is no manual intervention.</p>
-        </div>
-
-        <div class="panel">
-            <h2>Payout Rules</h2>
-            <p>Payouts are processed within 24 hours of the snapshot using a batch-distribution process. All payout transactions are publicly visible on-chain and recorded in the Hall of Fame.</p>
-            <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally among the other qualifiers. Payouts are calculated in integer wei and may contain fractional HYPE amounts. The prize pool is the jackpot wallet balance at the snapshot block, less a <strong>0.05 HYPE gas reserve</strong> retained inside the jackpot wallet to cover payout transaction fees. The jackpot is funded 100% by protocol trading fees.</p>
-            <p>If only one wallet qualifies, that wallet receives the entire prize pool.</p>
-            
-            <h3 style="color: var(--gold); font-family: 'Space Grotesk', sans-serif; margin-top: 25px; margin-bottom: 15px; font-size: 1.1rem;">The Process, Step by Step</h3>
-            <ol style="color: var(--grey); line-height: 1.8; padding-left: 20px; margin-bottom: 20px;">
-                <li><strong>Snapshot taken</strong> at the exact round end time.</li>
-                <li><strong>Qualifiers finalized and recorded.</strong></li>
-                <li><strong>Winner calculated</strong> using the randomness block hash (block immediately after snapshot).</li>
-                <li><strong>Batch payout executed</strong> within 24 hours.</li>
-                <li><strong>Results published</strong> in the Hall of Fame.</li>
-            </ol>
-            <p>This order is fixed. The ranking is finalized before the winner is selected. No changes are made after the snapshot.</p>
-        </div>
-
-        <div class="panel">
-            <h2>On-Chain Addresses</h2>
-            <p>Verify everything yourself. Click the links below to view the wallets on the Kinetiq Elysium block explorer.</p>
-            
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Wallet Name</th>
-                        <th>Address</th>
-                        <th>Explorer Link</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Token Contract</td>
-                        <td>0x6d15...2819</td>
-                        <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x6d1523348ad84210ee51d08676618ff5dd2b2819" target="_blank">View →</a></td>
-                    </tr>
-                    <tr>
-                        <td>Jackpot Vault</td>
-                        <td>0x4f85...05ef</td>
-                        <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x4f8537271bdca3746312b165f7960dcf89e205ef" target="_blank">View →</a></td>
-                    </tr>
-                    <tr>
-                        <td>Burn Wallet</td>
-                        <td class="address-cell">0x000000000000000000000000000000000000dEaD</td>
-                        <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x000000000000000000000000000000000000dEaD" target="_blank">View →</a></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- LEGAL & RISK DISCLOSURE -->
-        <div class="panel">
-            <h2>Legal &amp; Risk Disclosure</h2>
-            <p><strong>The Squeeze is an on-chain participation game.</strong> It is not a security, financial instrument, investment product, or guaranteed return scheme. $SQZ is a utility token; it is not an investment contract.</p>
-            <p><strong>No guarantee of prize pool.</strong> The jackpot is funded entirely by the 7% trading fee. If there is no trading activity, the jackpot may be 0 HYPE. No minimum prize is guaranteed.</p>
-            <p><strong>Risk of loss.</strong> Participation may result in the loss of 100% of your funds. Token prices are volatile and may go to zero. Do not participate with funds you cannot afford to lose.</p>
-            <p><strong>Jurisdiction.</strong> Participation may not be legal in all jurisdictions. It is your responsibility to comply with local laws before interacting with the protocol. If you are uncertain, do not participate.</p>
-            <p><strong>Platform terms.</strong> The Squeeze is launched via Montra. Montra's own terms of service also apply.</p>
-            <p>All wallet balances, leaderboards, winner selection, vault balances, and burns are publicly verifiable on-chain. No specific outcome or return is guaranteed.</p>
-        </div>
-
-        <div class="trust-box">
-            <div class="trust-item">
-                <div class="trust-check">✓</div>
-                <div class="trust-label">Fully Verifiable</div>
-            </div>
-            <div class="trust-item">
-                <div class="trust-check">✓</div>
-                <div class="trust-label">Leaderboard</div>
-            </div>
-            <div class="trust-item">
-                <div class="trust-check">✓</div>
-                <div class="trust-label">Winner Selection</div>
-            </div>
-            <div class="trust-item">
-                <div class="trust-check">✓</div>
-                <div class="trust-label">Payouts</div>
-            </div>
-            <div class="trust-item">
-                <div class="trust-check">✓</div>
-                <div class="trust-label">Burns</div>
-            </div>
-            <div class="trust-item">
-                <div class="trust-check">✓</div>
-                <div class="trust-label">Hall of Fame</div>
+<div class="container">
+    <div class="top-bar">
+        <div class="header-left">
+            <svg class="logo-svg logo-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+                <rect width="500" height="500" fill="#0b0e14" rx="80"/>
+                <circle cx="250" cy="250" r="150" fill="none" stroke="#ffb800" stroke-width="8" stroke-dasharray="32 14" transform="rotate(-90 250 250)"/>
+                <polygon points="250,120 330,250 250,380 170,250" fill="none" stroke="#ffb800" stroke-width="6" stroke-linejoin="round"/>
+                <polygon points="250,190 290,250 250,310 210,250" fill="#00c853"/>
+            </svg>
+            <svg class="logo-svg logo-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+                <rect width="500" height="500" fill="#f8f9fa" rx="80"/>
+                <circle cx="250" cy="250" r="150" fill="none" stroke="#1a202c" stroke-width="8" stroke-dasharray="32 14" transform="rotate(-90 250 250)"/>
+                <polygon points="250,120 330,250 250,380 170,250" fill="none" stroke="#1a202c" stroke-width="6" stroke-linejoin="round"/>
+                <polygon points="250,190 290,250 250,310 210,250" fill="#00c853"/>
+            </svg>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="hall-of-fame.html">Hall of Fame</a>
+                <a href="transparency.html" class="active">Transparency</a>
             </div>
         </div>
-
-        <footer>
-            <p>© 2026 The Squeeze Experiment. Built on Elysium.</p>
-        </footer>
+        <button class="theme-toggle" id="themeToggle">
+            <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
+        </button>
     </div>
 
-    <script>
-        const themeToggle = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        const themeText = document.getElementById('themeText');
-        const body = document.body;
-        const currentTheme = localStorage.getItem('theme');
-        if (currentTheme === 'light') {
-            body.classList.add('light-mode');
-            themeIcon.innerText = '🌙';
-            themeText.innerText = 'Dark Mode';
+    <h1>Transparency &amp; Rules</h1>
+    <p>The Squeeze is a 12-Cycle on-chain experiment preceded by a Genesis Round. Every rule, snapshot, and payout is verifiable on the Elysium blockchain. Nothing is hidden.</p>
+
+    <div class="panel">
+        <h2>The Genesis Round</h2>
+        <p>Before Cycle 1 begins, the <strong>Genesis Round</strong> ends on December 31, 2026.</p>
+        <p><strong>What happens on December 31:</strong></p>
+        <ol style="color:var(--grey); line-height:1.8; padding-left:20px; margin-bottom:20px;">
+            <li>The timer hits zero. The Genesis Round ends.</li>
+            <li>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong> (the snapshot block).</li>
+            <li>The winner is calculated using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block).</li>
+            <li><strong>Payouts are sent within 24 hours.</strong> The First Prize gets 80%, and the remaining qualifiers share 20% equally.</li>
+            <li><strong>Cycle 1 begins on January 1.</strong> The leaderboard recalculates from live balances. No reset. No buy-back required.</li>
+        </ol>
+        <p>This same payout process repeats at the end of every Cycle, across the full <strong>Genesis Round + 12 Cycles</strong> schedule.</p>
+    </div>
+
+    <div class="panel">
+        <h2>The 12-Cycle Schedule (UTC)</h2>
+        <p>Each row below is a snapshot and payout event. Cycle 1 begins January 1, 2027. All rounds end at <strong>23:59:59 UTC</strong> on the last day of the month.</p>
+        <table class="data-table">
+            <thead><tr><th>Round</th><th>End Date (UTC)</th><th>Payout</th></tr></thead>
+            <tbody>
+                <tr><td>Genesis Round</td><td>Dec 31, 2026</td><td>Yes</td></tr>
+                <tr><td>Cycle 1</td><td>Jan 31, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 2</td><td>Feb 28, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 3</td><td>Mar 31, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 4</td><td>Apr 30, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 5</td><td>May 31, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 6</td><td>Jun 30, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 7</td><td>Jul 31, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 8</td><td>Aug 31, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 9</td><td>Sep 30, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 10</td><td>Oct 31, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 11</td><td>Nov 30, 2027</td><td>Yes</td></tr>
+                <tr><td>Cycle 12</td><td>Dec 31, 2027</td><td>Yes</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h2>How Snapshots Work</h2>
+        <p>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong>. The Top 20 wallets by token balance at that block qualify.</p>
+        <p>If fewer than 20 wallets hold tokens, all holders qualify and the winner is selected from those who qualify.</p>
+        <p>If you are not in the qualifying set at that exact block, you do not qualify. There are no exceptions.</p>
+    </div>
+
+    <div class="panel">
+        <h2>How the Winner is Chosen</h2>
+        <p>We do not pick the winner manually. Once the snapshot is taken, the qualifying wallets are finalized. The winner is selected using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block). The formula is deterministic and 100% verifiable on-chain.</p>
+        <p><strong>Winner Rank = (Randomness Block Hash Modulo N) + 1</strong>, where N is the number of qualifying wallets (up to 20).</p>
+        <p>With a full Top 20, N = 20 and the result is between 1 and 20. A remainder of 0 selects the wallet ranked #1; a remainder of 6 selects the wallet ranked #7; a remainder of 13 selects the wallet ranked #14. If fewer than 20 wallets qualify, the modulus shrinks accordingly. There is no manual intervention.</p>
+    </div>
+
+    <div class="panel">
+        <h2>Payout Rules</h2>
+        <p>Payouts are processed within 24 hours of the snapshot using a batch-distribution process. All payout transactions are publicly visible on-chain and recorded in the Hall of Fame.</p>
+        <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally among the other qualifiers. Payouts are calculated in integer wei and may contain fractional HYPE amounts. The prize pool is the jackpot wallet balance at the snapshot block, less a <strong>0.05 HYPE gas reserve</strong> retained inside the jackpot wallet to cover payout transaction fees.</p>
+        <p>The jackpot is funded by <strong>80% of the creator allocation</strong> of Montra's 10% trading fee. Montra deducts its own 0.4% protocol fee and, past the LP line, a 1% liquidity-provider fee. No automatic buy-and-burn is implemented.</p>
+        <p>If only one wallet qualifies, that wallet receives the entire prize pool.</p>
+
+        <h3 style="color:var(--gold); font-family:'Space Grotesk',sans-serif; margin-top:25px; margin-bottom:15px; font-size:1.1rem;">The Process, Step by Step</h3>
+        <ol style="color:var(--grey); line-height:1.8; padding-left:20px; margin-bottom:20px;">
+            <li><strong>Snapshot taken</strong> at the exact round end time.</li>
+            <li><strong>Qualifiers finalized and recorded.</strong></li>
+            <li><strong>Winner calculated</strong> using the randomness block hash (block immediately after snapshot).</li>
+            <li><strong>Batch payout executed</strong> within 24 hours.</li>
+            <li><strong>Results published</strong> in the Hall of Fame.</li>
+        </ol>
+        <p>This order is fixed. The ranking is finalized before the winner is selected. No changes are made after the snapshot.</p>
+    </div>
+
+    <div class="panel">
+        <h2>On-Chain Addresses</h2>
+        <p>Verify everything yourself. Click the links below to view the wallets on the Kinetiq Elysium block explorer.</p>
+        <table class="data-table">
+            <thead><tr><th>Wallet Name</th><th>Address</th><th>Explorer Link</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>Token Contract</td>
+                    <td>0x6d15...2819</td>
+                    <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x6d1523348ad84210ee51d08676618ff5dd2b2819" target="_blank">View →</a></td>
+                </tr>
+                <tr>
+                    <td>Jackpot Vault</td>
+                    <td>0x4f85...05ef</td>
+                    <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x4f8537271bdca3746312b165f7960dcf89e205ef" target="_blank">View →</a></td>
+                </tr>
+                <tr>
+                    <td>Burn Address</td>
+                    <td class="address-cell">0x000000000000000000000000000000000000dEaD</td>
+                    <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x000000000000000000000000000000000000dEaD" target="_blank">View →</a></td>
+                </tr>
+            </tbody>
+        </table>
+        <p style="font-size:0.8rem; margin-top:15px;">The burn address receives SQZ from Montra's locked-seed LP mechanics (the token side of seed fees is burned). It is not funded by a separate buy-and-burn allocation.</p>
+    </div>
+
+    <div class="panel">
+        <h2>Legal &amp; Risk Disclosure</h2>
+        <p><strong>The Squeeze is an on-chain participation game.</strong> It is not a security, financial instrument, investment product, or guaranteed return scheme. $SQZ is a utility token; it is not an investment contract.</p>
+        <p><strong>No guarantee of prize pool.</strong> The jackpot is funded by 80% of the creator allocation of the 10% trading fee. If there is no trading activity, the jackpot may be 0 HYPE. No minimum prize is guaranteed.</p>
+        <p><strong>Risk of loss.</strong> Participation may result in the loss of 100% of your funds. Token prices are volatile and may go to zero. Do not participate with funds you cannot afford to lose.</p>
+        <p><strong>Jurisdiction.</strong> Participation may not be legal in all jurisdictions. It is your responsibility to comply with local laws before interacting with the protocol. If you are uncertain, do not participate.</p>
+        <p><strong>Platform terms.</strong> The Squeeze is launched via Montra. Montra's own terms of service also apply.</p>
+        <p>All wallet balances, leaderboards, winner selection, vault balances, and burns are publicly verifiable on-chain. No specific outcome or return is guaranteed.</p>
+    </div>
+
+    <div class="trust-box">
+        <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Fully Verifiable</div></div>
+        <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Leaderboard</div></div>
+        <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Winner Selection</div></div>
+        <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Payouts</div></div>
+        <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Burns</div></div>
+        <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Hall of Fame</div></div>
+    </div>
+
+    <footer><p>© 2026 The Squeeze Experiment. Built on Elysium.</p></footer>
+</div>
+
+<script>
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const body = document.body;
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme === 'light') {
+        body.classList.add('light-mode');
+        themeIcon.innerText = '🌙'; themeText.innerText = 'Dark Mode';
+    }
+    themeToggle.addEventListener('click', () => {
+        body.classList.toggle('light-mode');
+        if (body.classList.contains('light-mode')) {
+            themeIcon.innerText = '🌙'; themeText.innerText = 'Dark Mode';
+            localStorage.setItem('theme', 'light');
+        } else {
+            themeIcon.innerText = '☀️'; themeText.innerText = 'Light Mode';
+            localStorage.setItem('theme', 'dark');
         }
-        themeToggle.addEventListener('click', () => {
-            body.classList.toggle('light-mode');
-            if (body.classList.contains('light-mode')) {
-                themeIcon.innerText = '🌙';
-                themeText.innerText = 'Dark Mode';
-                localStorage.setItem('theme', 'light');
-            } else {
-                themeIcon.innerText = '☀️';
-                themeText.innerText = 'Light Mode';
-                localStorage.setItem('theme', 'dark');
-            }
-        });
-    </script>
+    });
+</script>
 </body>
 </html>
