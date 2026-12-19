@@ -46,6 +46,31 @@ if (EXPECTED_END_TIME_ISO && meta.endTimeIso !== EXPECTED_END_TIME_ISO) {
   process.exit(1);
 }
 
+// --- JACKPOT ACCOUNTING CONSISTENCY ---
+if (meta.jackpotComponents) {
+  const totalFromParts =
+    BigInt(meta.jackpotComponents.walletWei || "0") +
+    BigInt(meta.jackpotComponents.owedWei || "0") +
+    BigInt(meta.jackpotComponents.futureJackpotWei || "0");
+
+  if (totalFromParts !== BigInt(meta.jackpotComponents.totalWei || "0")) {
+    console.error(
+      `jackpotComponents internal mismatch: parts=${totalFromParts} total=${meta.jackpotComponents.totalWei}. Refusing.`
+    );
+    process.exit(1);
+  }
+
+  const reserveWei = BigInt(Math.floor(0.05 * 1e18));
+  const expectedPool = totalFromParts > reserveWei ? totalFromParts - reserveWei : 0n;
+
+  if (expectedPool !== BigInt(meta.poolWei || "0")) {
+    console.error(
+      `poolWei mismatch: expected ${expectedPool}, got ${meta.poolWei}. Refusing.`
+    );
+    process.exit(1);
+  }
+}
+
 // --- PARSE CSV ---
 const rawLines = fs.readFileSync(CSV_PATH, "utf8").trim().split("\n");
 if (rawLines.length < 2) { console.error("CSV is empty."); process.exit(1); }
@@ -179,7 +204,6 @@ function saveLedger() {
         console.log(`[skip] ${p.address} already confirmed for ${CYCLE_ID} in block ${rec.blockNumber}: ${rec.txHash}`);
         continue;
       }
-      // Broadcast but not confirmed. Check chain.
       if (!rec.txHash) {
         console.error(`[ledger] ${p.address} has entry without txHash. Corrupted ledger entry. Refusing to continue.`);
         process.exit(1);
@@ -200,7 +224,6 @@ function saveLedger() {
         pending.push(p);
         continue;
       }
-      // Still unconfirmed.
       console.log(`[ledger] ${p.address} tx still pending. Will not re-send.`);
       stillPending.push(p);
       continue;
@@ -260,7 +283,6 @@ function saveLedger() {
       const tx = await wallet.sendTransaction({ to: p.address, value: p.amountWei });
       console.log(`  broadcast: ${tx.hash}`);
 
-      // Record BEFORE waiting for confirmation
       ledger[key] = {
         rank: p.rank,
         address: p.address,
@@ -272,7 +294,6 @@ function saveLedger() {
       };
       saveLedger();
 
-      // Wait with timeout
       const receipt = await Promise.race([
         tx.wait(),
         new Promise(res => setTimeout(() => res("TIMEOUT"), CONFIRMATION_TIMEOUT_MS))
@@ -304,7 +325,6 @@ function saveLedger() {
 
   console.log(`\nConfirmed: ${confirmed} / ${pending.length}. Failed: ${failed}. Still pending: ${pendingAfterRun}.`);
 
-  // --- FINAL EXIT CODE ---
   if (stillPending.length > 0 || pendingAfterRun > 0 || failed > 0) {
     console.error("\nPayout run INCOMPLETE:");
     if (stillPending.length > 0) console.error(`  ${stillPending.length} pre-existing unconfirmed transactions`);
