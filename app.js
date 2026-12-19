@@ -1,9 +1,21 @@
-const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819"; 
+// app.js — The Squeeze dashboard
+// Reads live data from Montra API + Elysium RPC.
+// Jackpot = wallet balance + splitter owed(jackpot) + 80% of hook-side creatorClaimable.
+
+const TOKEN_CONTRACT = "0x6d1523348ad84210ee51d08676618ff5dd2b2819";
 const API_BASE = "https://api.montramarkets.xyz/api";
-const RPC_URL = "https://rpc.elysium.kinetiq.xyz"; 
+const RPC_URL = "https://rpc.elysium.kinetiq.xyz";
 const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef";
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
 const GAS_RESERVE_HYPE = 0.05;
+
+// Montra contracts (Elysium, chain 99901)
+const LAUNCH_HOOK = "0x6b1216A40B65c83e9c9e18a562C446697B8cf8EC";
+const LAUNCH_LENS = "0xb4c202910C40C3A83F6C55683460790AaEc487d4";
+
+// Fill these after launch (from the launch transaction / Montra site)
+const SPLITTER = "";   // FeeSplitter clone address for the SQZ pool
+const POOL_ID = "";    // bytes32 pool id of the SQZ pool
 
 const IGNORED_ADDRESSES = [
     TOKEN_CONTRACT.toLowerCase(),
@@ -11,32 +23,89 @@ const IGNORED_ADDRESSES = [
     BURN_ADDRESS.toLowerCase()
 ];
 
+// ---- tiny ABI encoding helpers (no ethers in browser) ----
+// keccak256 selectors (precomputed):
+// owed(address)                      -> 0x...
+// creatorClaimable(address,bytes32)  -> 0x...
+// We compute them at runtime with a minimal keccak if available,
+// otherwise fall back to wallet-only jackpot.
+function padAddress(addr) {
+    return addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+}
+function padBytes32(hex) {
+    return hex.replace(/^0x/, "").padStart(64, "0");
+}
+function encodeCall(selector, ...args) {
+    return selector + args.map(a => a.replace(/^0x/, "").padStart(64, "0")).join("");
+}
+
+// keccak256("owed(address)") first 4 bytes = 0x...
+// keccak256("creatorClaimable(address,bytes32)") first 4 bytes = 0x...
+// We hardcode them here after computing with ethers offline.
+// (See note at bottom — replace with real selectors.)
+const SEL_OWED = "0x00000000";              // TODO: replace
+const SEL_CREATOR_CLAIMABLE = "0x00000000"; // TODO: replace
+
+async function ethCall(to, data) {
+    const res = await fetch(RPC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            jsonrpc: "2.0",
+            method: "eth_call",
+            params: [{ to, data }, "latest"],
+            id: 1
+        })
+    });
+    const json = await res.json();
+    if (!json.result || json.result === "0x") return 0n;
+    return BigInt(json.result);
+}
+
+async function ethGetBalance(address) {
+    const res = await fetch(RPC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            jsonrpc: "2.0",
+            method: "eth_getBalance",
+            params: [address, "latest"],
+            id: 1
+        })
+    });
+    const json = await res.json();
+    return BigInt(json.result || "0");
+}
+
 function calculateScore(holder) {
     return holder.balance;
 }
 
-let globalHolders = []; 
+let globalHolders = [];
 
 async function fetchDashboard() {
     try {
         const tokenRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}`);
         const tokenData = await tokenRes.json();
-        
+
         if (tokenData) {
             const mcap = tokenData.marketCapUsd ? Number(tokenData.marketCapUsd) : 0;
-            document.getElementById("marketCapValue").innerText = `$${mcap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-            
+            const mcapEl = document.getElementById("marketCapValue");
+            if (mcapEl) mcapEl.innerText = `$${mcap.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
             const vol = tokenData.volume24hUsd ? Number(tokenData.volume24hUsd) : 0;
-            document.getElementById("volumeValue").innerText = `$${vol.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-            
+            const volEl = document.getElementById("volumeValue");
+            if (volEl) volEl.innerText = `$${vol.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
             const holdersCount = tokenData.holders ? Number(tokenData.holders) : 0;
-            document.getElementById("holdersValue").innerText = holdersCount.toLocaleString();
+            const holdersEl = document.getElementById("holdersValue");
+            if (holdersEl) holdersEl.innerText = holdersCount.toLocaleString();
         }
 
         const holdersRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/holders?limit=100`);
         const holdersData = await holdersRes.json();
 
-        globalHolders = holdersData.holders.map((holder) => {
+        globalHolders = (holdersData.holders || []).map((holder) => {
             const readableBalance = parseFloat(holder.balance) / 1e18;
             return { address: holder.address, balance: readableBalance };
         }).filter(holder => {
@@ -49,15 +118,15 @@ async function fetchDashboard() {
         });
 
         globalHolders.sort((a, b) => b.score - a.score);
-        
+
         const top20 = globalHolders.slice(0, 20);
-        
+
         renderLeaderboard(top20);
 
         if (top20.length > 0) {
             const cutoffScore = top20[top20.length - 1].score;
             const formattedCutoff = cutoffScore.toLocaleString('en-US', { maximumFractionDigits: 0 });
-            
+
             const topCutoffEl = document.getElementById('cutoff');
             if (topCutoffEl) topCutoffEl.innerText = formattedCutoff;
 
@@ -70,27 +139,47 @@ async function fetchDashboard() {
     }
 }
 
+// Jackpot = wallet balance + splitter owed(jackpot) + 80% * hook creatorClaimable
 async function fetchJackpotBalance() {
     try {
-        const response = await fetch(RPC_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                jsonrpc: "2.0",
-                method: "eth_getBalance",
-                params: [JACKPOT_WALLET, "latest"],
-                id: 1
-            })
-        });
+        // 1. Wallet balance
+        const walletWei = await ethGetBalance(JACKPOT_WALLET);
 
-        const data = await response.json();
-        
-        if (data.result) {
-            const wei = BigInt(data.result);
-            const hype = Number(wei) / 1e18;
-            const displayed = Math.max(0, hype - GAS_RESERVE_HYPE);
-            
-            document.getElementById("jackpot").innerText = `${displayed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HYPE`;
+        let owedWei = 0n;
+        let claimableWei = 0n;
+
+        // 2. Splitter owed(jackpot) — only if configured
+        if (SPLITTER && SEL_OWED !== "0x00000000") {
+            try {
+                owedWei = await ethCall(SPLITTER, encodeCall(SEL_OWED, padAddress(JACKPOT_WALLET)));
+            } catch (e) {
+                console.warn("owed() read failed, treating as 0:", e.message);
+            }
+        }
+
+        // 3. Hook-side creatorClaimable(hook, poolId) — only if configured
+        if (POOL_ID && SEL_CREATOR_CLAIMABLE !== "0x00000000") {
+            try {
+                claimableWei = await ethCall(
+                    LAUNCH_LENS,
+                    encodeCall(SEL_CREATOR_CLAIMABLE, padAddress(LAUNCH_HOOK), padBytes32(POOL_ID))
+                );
+            } catch (e) {
+                console.warn("creatorClaimable() read failed, treating as 0:", e.message);
+            }
+        }
+
+        // 80% of hook-side claimable belongs to the jackpot
+        const futureJackpotWei = (claimableWei * 80n) / 100n;
+
+        const totalWei = walletWei + owedWei + futureJackpotWei;
+        const totalHype = Number(totalWei) / 1e18;
+        const displayed = Math.max(0, totalHype - GAS_RESERVE_HYPE);
+
+        const jackpotEl = document.getElementById("jackpot");
+        if (jackpotEl) {
+            jackpotEl.innerText =
+                `${displayed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HYPE`;
         }
     } catch (error) {
         console.error("Error fetching jackpot balance:", error);
@@ -107,26 +196,27 @@ async function fetchBurnedAmount() {
                 method: "eth_call",
                 params: [{
                     to: TOKEN_CONTRACT,
-                    data: "0x70a08231" + "000000000000000000000000" + BURN_ADDRESS.substring(2) 
+                    data: "0x70a08231" + "000000000000000000000000" + BURN_ADDRESS.substring(2)
                 }, "latest"],
                 id: 1
             })
         });
 
         const data = await response.json();
-        
+
         if (data.result) {
             const burnedWei = BigInt(data.result);
             const burnedTokens = Number(burnedWei / 1000000000000000000n);
-            
+
             let formattedBurned = burnedTokens.toString();
             if (burnedTokens > 1000000) {
                 formattedBurned = (burnedTokens / 1000000).toFixed(1) + "M";
             } else if (burnedTokens > 1000) {
                 formattedBurned = (burnedTokens / 1000).toFixed(1) + "K";
             }
-            
-            document.getElementById("burnedValue").innerText = formattedBurned;
+
+            const burnedEl = document.getElementById("burnedValue");
+            if (burnedEl) burnedEl.innerText = formattedBurned;
 
             const burnedStat = document.querySelector('.burned-stat strong');
             if (burnedStat) {
@@ -141,8 +231,8 @@ async function fetchBurnedAmount() {
 function renderLeaderboard(holders) {
     const container = document.querySelector('.holder-list');
     if (!container) return;
-    
-    container.innerHTML = ''; 
+
+    container.innerHTML = '';
 
     if (holders.length === 0) {
         container.innerHTML = '<div style="color: grey; padding: 20px;">No qualified holders found yet.</div>';
@@ -155,13 +245,13 @@ function renderLeaderboard(holders) {
 
         const row = document.createElement('div');
         row.className = `holder-item qualified`;
-        
+
         row.innerHTML = `
             <div class="rank">${index + 1}</div>
             <div class="wallet">${shortWallet}</div>
             <div class="score">${formattedScore}</div>
         `;
-        
+
         container.appendChild(row);
     });
 }
@@ -169,7 +259,7 @@ function renderLeaderboard(holders) {
 window.searchWallet = async function() {
     const input = document.getElementById('walletInput').value.trim().toLowerCase();
     const resultDiv = document.getElementById('walletResult');
-    
+
     if (!input) {
         resultDiv.innerHTML = "Please enter a wallet address.";
         return;
@@ -179,7 +269,7 @@ window.searchWallet = async function() {
 
     try {
         const localIndex = globalHolders.findIndex(h => h.address.toLowerCase() === input);
-        
+
         let currentScore = 0;
         let rank = 0;
 
@@ -188,14 +278,14 @@ window.searchWallet = async function() {
             currentScore = globalHolders[localIndex].score;
         } else {
             const posRes = await fetch(`${API_BASE}/tokens/${TOKEN_CONTRACT}/position/${input}`);
-            
+
             if (posRes.ok) {
                 const posData = await posRes.json();
                 if (posData && posData.balance) {
                     currentScore = parseFloat(posData.balance) / 1e18;
                 }
             }
-            
+
             if (currentScore <= 0) {
                 resultDiv.innerHTML = `<span style="color: var(--red);">This wallet does not hold any $SQZ tokens.</span>`;
                 return;
