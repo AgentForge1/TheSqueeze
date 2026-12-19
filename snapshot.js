@@ -5,6 +5,10 @@ const fs = require("fs");
 const RPC_URL = process.env.RPC_URL || "https://rpc.elysium.gg";
 const TOKEN_ADDRESS = process.env.TOKEN_ADDRESS;
 const JACKPOT_WALLET = process.env.JACKPOT_WALLET;
+const SPLITTER_ADDRESS = process.env.SPLITTER_ADDRESS;
+const POOL_ID = process.env.POOL_ID;
+const LAUNCH_HOOK = process.env.LAUNCH_HOOK || "0x6b1216A40B65c83e9c9e18a562C446697B8cf8EC";
+const LAUNCH_LENS = process.env.LAUNCH_LENS || "0xb4c202910C40C3A83F6C55683460790AaEc487d4";
 const CREATION_BLOCK = process.env.CREATION_BLOCK
   ? parseInt(process.env.CREATION_BLOCK, 10)
   : null;
@@ -30,6 +34,14 @@ const ABI = [
   "function decimals() view returns (uint8)"
 ];
 
+const SPLITTER_ABI = [
+  "function owed(address) view returns (uint256)"
+];
+
+const LENS_ABI = [
+  "function creatorClaimable(address hook, bytes32 poolId) view returns (uint256)"
+];
+
 // --- GUARDS ---
 if (!TOKEN_ADDRESS) {
   console.error("Missing TOKEN_ADDRESS");
@@ -37,6 +49,14 @@ if (!TOKEN_ADDRESS) {
 }
 if (!JACKPOT_WALLET) {
   console.error("Missing JACKPOT_WALLET");
+  process.exit(1);
+}
+if (!SPLITTER_ADDRESS) {
+  console.error("Missing SPLITTER_ADDRESS");
+  process.exit(1);
+}
+if (!POOL_ID) {
+  console.error("Missing POOL_ID");
   process.exit(1);
 }
 if (!CREATION_BLOCK || Number.isNaN(CREATION_BLOCK)) {
@@ -106,6 +126,34 @@ async function queryAllTransfers(token, from, to) {
   return all;
 }
 
+// Read jackpot components at the snapshot block.
+// Returns { walletWei, owedWei, claimableWei, totalWei }
+async function readJackpotAtBlock(provider, blockNumber) {
+  const walletWei = await provider.getBalance(JACKPOT_WALLET, blockNumber);
+
+  const splitter = new ethers.Contract(SPLITTER_ADDRESS, SPLITTER_ABI, provider);
+  const lens = new ethers.Contract(LAUNCH_LENS, LENS_ABI, provider);
+
+  let owedWei = 0n;
+  try {
+    owedWei = await splitter.owed(JACKPOT_WALLET, { blockTag: blockNumber });
+  } catch (e) {
+    console.warn(`owed(jackpot) read failed at block ${blockNumber}: ${e.message}`);
+  }
+
+  let claimableWei = 0n;
+  try {
+    claimableWei = await lens.creatorClaimable(LAUNCH_HOOK, POOL_ID, { blockTag: blockNumber });
+  } catch (e) {
+    console.warn(`creatorClaimable read failed at block ${blockNumber}: ${e.message}`);
+  }
+
+  const futureJackpotWei = (claimableWei * 80n) / 100n;
+  const totalWei = walletWei + owedWei + futureJackpotWei;
+
+  return { walletWei, owedWei, claimableWei, totalWei };
+}
+
 // --- MAIN ---
 (async () => {
   const provider = new ethers.JsonRpcProvider(RPC_URL);
@@ -124,8 +172,6 @@ async function queryAllTransfers(token, from, to) {
   console.log(`creationBlock=${CREATION_BLOCK} snapshotBlock=${snapshotBlock}`);
 
   // --- Incremental scan range ---
-  // First cycle (or first non-dry run): scan from CREATION_BLOCK.
-  // Later cycles: scan only from the previous snapshot block + 1.
   const cycleState = loadCycleState();
   let scanFrom;
   if (DRY_RUN) {
@@ -149,7 +195,6 @@ async function queryAllTransfers(token, from, to) {
   const added = registry.size - previouslyKnown;
   console.log(`Registry: ${previouslyKnown} → ${registry.size} (+${added} new)`);
 
-  // Save registry before balance checks so even a failed snapshot preserves discovery
   if (!DRY_RUN) saveRegistry(registry);
 
   // --- Excluded addresses ---
@@ -173,7 +218,6 @@ async function queryAllTransfers(token, from, to) {
     }
   }
 
-  // Fail-safe: abort on any lookup failure for a real snapshot
   if (!DRY_RUN && failedLookups.length > 0) {
     console.error(`\nAborting: ${failedLookups.length} balance lookups failed.`);
     console.error("Refusing to produce a snapshot that might silently exclude a qualifier.");
@@ -209,15 +253,16 @@ async function queryAllTransfers(token, from, to) {
   const seed = BigInt(next.hash);
   const winnerIdx = Number(seed % BigInt(qualifierCount));
 
-  // --- Payout math (integer wei) ---
-  const jackpotWei = await provider.getBalance(JACKPOT_WALLET, snapshotBlock);
+  // --- Payout math (integer wei) — jackpot = wallet + owed + 80% claimable ---
+  const { walletWei, owedWei, claimableWei, totalWei } =
+    await readJackpotAtBlock(provider, snapshotBlock);
+
   const reserveWei = BigInt(Math.floor(GAS_RESERVE_HYPE * 1e18));
-  const poolWei = jackpotWei > reserveWei ? jackpotWei - reserveWei : 0n;
+  const poolWei = totalWei > reserveWei ? totalWei - reserveWei : 0n;
 
   const winnerWei = (poolWei * 80n) / 100n;
   const othersTotalWei = poolWei - winnerWei;
 
-  // Explicit single-qualifier rule: if only one qualifies, they take the full pool
   let eachOtherWei;
   if (qualifierCount === 1) {
     eachOtherWei = 0n;
@@ -255,6 +300,13 @@ async function queryAllTransfers(token, from, to) {
     winnerAddress: winner ? winner.address : null,
     qualifierCount,
     jackpotWallet: JACKPOT_WALLET,
+    jackpotComponents: {
+      walletWei: walletWei.toString(),
+      owedWei: owedWei.toString(),
+      claimableWei: claimableWei.toString(),
+      futureJackpotWei: ((claimableWei * 80n) / 100n).toString(),
+      totalWei: totalWei.toString()
+    },
     poolWei: poolWei.toString(),
     poolHype: ethers.formatUnits(poolWei, 18),
     top20: results
@@ -262,14 +314,12 @@ async function queryAllTransfers(token, from, to) {
 
   fs.writeFileSync("cycle-results.json", JSON.stringify(out, null, 2));
 
-  // CSV: cycle,rank,address,balance,is_winner,amount_wei,amount_hype
   const csvHeader = "cycle,rank,address,balance,is_winner,amount_wei,amount_hype";
   const csvRows = results.map(r =>
     `${CYCLE_ID},${r.rank},${r.address},${r.balance},${r.isWinner},${r.amountWei},${r.amountHype}`
   );
   fs.writeFileSync("cycle-results.csv", [csvHeader, ...csvRows].join("\n"));
 
-  // Advance cycle state only on a real (non-dry) snapshot
   if (!DRY_RUN) {
     saveCycleState({
       lastSnapshotBlock: snapshotBlock,
@@ -283,6 +333,9 @@ async function queryAllTransfers(token, from, to) {
   console.log(`scanFrom: ${scanFrom}`);
   console.log(`snapshotBlock: ${snapshotBlock}`);
   console.log(`qualifierCount: ${qualifierCount}`);
+  console.log(`jackpot wallet: ${ethers.formatUnits(walletWei, 18)} HYPE`);
+  console.log(`jackpot owed:   ${ethers.formatUnits(owedWei, 18)} HYPE`);
+  console.log(`80% claimable:  ${ethers.formatUnits((claimableWei * 80n) / 100n, 18)} HYPE`);
   console.log(`poolHype: ${ethers.formatUnits(poolWei, 18)}`);
   console.log(`winnerRank: ${winnerIdx + 1} → ${out.winnerAddress}`);
   console.log(`winner amount: ${ethers.formatUnits(winnerAmountWei, 18)} HYPE`);
