@@ -140,7 +140,9 @@ async function fetchDashboard() {
         const holdersData = await holdersRes.json();
 
         globalHolders = (holdersData.holders || []).map((holder) => {
-            const readableBalance = parseFloat(holder.balance) / 1e18;
+            const raw = parseFloat(holder.balance);
+            // Montra API returns human-readable token balance; handle wei fallback if huge integer string
+            const readableBalance = raw > 1e12 ? raw / 1e18 : raw;
             return { address: holder.address, balance: readableBalance };
         }).filter(holder => {
             if (!holder.address) return false;
@@ -318,7 +320,8 @@ window.searchWallet = async function() {
             if (posRes.ok) {
                 const posData = await posRes.json();
                 if (posData && posData.balance) {
-                    currentScore = parseFloat(posData.balance) / 1e18;
+                    const raw = parseFloat(posData.balance);
+                    currentScore = raw > 1e12 ? raw / 1e18 : raw;
                 }
             }
 
