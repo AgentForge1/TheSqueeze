@@ -55,7 +55,9 @@ async function ethCall(to, data) {
     if (json.error) {
         throw new Error(json.error.message || "eth_call failed");
     }
-    if (!json.result || json.result === "0x") return 0n;
+    if (typeof json.result !== "string" || !json.result.startsWith("0x")) {
+        throw new Error("eth_call returned no valid result");
+    }
     return BigInt(json.result);
 }
 
@@ -74,7 +76,10 @@ async function ethGetBalance(address) {
     if (json.error) {
         throw new Error(json.error.message || "eth_getBalance failed");
     }
-    return BigInt(json.result || "0");
+    if (typeof json.result !== "string" || !json.result.startsWith("0x")) {
+        throw new Error("eth_getBalance returned no valid result");
+    }
+    return BigInt(json.result);
 }
 
 function calculateScore(holder) {
@@ -246,25 +251,27 @@ async function fetchBurnedAmount() {
         });
 
         const data = await response.json();
+        if (data.error) throw new Error(data.error.message || "eth_call failed");
+        if (typeof data.result !== "string" || !data.result.startsWith("0x")) {
+            throw new Error("burned balance returned no valid result");
+        }
 
-        if (data.result) {
-            const burnedWei = BigInt(data.result);
-            const burnedTokens = Number(burnedWei / 1000000000000000000n);
+        const burnedWei = BigInt(data.result);
+        const burnedTokens = Number(burnedWei / 1000000000000000000n);
 
-            let formattedBurned = burnedTokens.toString();
-            if (burnedTokens > 1000000) {
-                formattedBurned = (burnedTokens / 1000000).toFixed(1) + "M";
-            } else if (burnedTokens > 1000) {
-                formattedBurned = (burnedTokens / 1000).toFixed(1) + "K";
-            }
+        let formattedBurned = burnedTokens.toString();
+        if (burnedTokens > 1000000) {
+            formattedBurned = (burnedTokens / 1000000).toFixed(1) + "M";
+        } else if (burnedTokens > 1000) {
+            formattedBurned = (burnedTokens / 1000).toFixed(1) + "K";
+        }
 
-            const burnedEl = document.getElementById("burnedValue");
-            if (burnedEl) burnedEl.innerText = formattedBurned;
+        const burnedEl = document.getElementById("burnedValue");
+        if (burnedEl) burnedEl.innerText = formattedBurned;
 
-            const burnedStat = document.querySelector('.burned-stat strong');
-            if (burnedStat) {
-                burnedStat.innerText = `${formattedBurned} SQZ`;
-            }
+        const burnedStat = document.querySelector('.burned-stat strong');
+        if (burnedStat) {
+            burnedStat.innerText = `${formattedBurned} SQZ`;
         }
     } catch (error) {
         console.error("Error fetching burned amount:", error);
