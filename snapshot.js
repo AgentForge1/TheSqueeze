@@ -95,6 +95,17 @@ function saveCycleState(state) {
   fs.writeFileSync(CYCLE_STATE_PATH, JSON.stringify(state, null, 2));
 }
 
+// Deterministic tie-breaker: balance descending, then address ascending hex (lowercased)
+function compareHolders(a, b) {
+  if (b.raw > a.raw) return 1;
+  if (b.raw < a.raw) return -1;
+  const addrA = a.address.toLowerCase();
+  const addrB = b.address.toLowerCase();
+  if (addrA < addrB) return -1;
+  if (addrA > addrB) return 1;
+  return 0;
+}
+
 // Find the first block STRICTLY after the deadline (timestamp > endTime)
 async function findSnapshotBlock(provider, endTimeSeconds) {
   if (endTimeSeconds * 1000 > Date.now()) {
@@ -138,14 +149,20 @@ async function readJackpotAtBlock(provider, blockNumber) {
   try {
     owedWei = await splitter.owed(JACKPOT_WALLET, { blockTag: blockNumber });
   } catch (e) {
-    console.warn(`owed(jackpot) read failed at block ${blockNumber}: ${e.message}`);
+    if (!DRY_RUN) {
+      throw new Error(`owed(jackpot) read failed at block ${blockNumber}: ${e.message}`);
+    }
+    console.warn(`[DRY RUN] owed(jackpot) read failed at block ${blockNumber}: ${e.message}`);
   }
 
   let claimableWei = 0n;
   try {
     claimableWei = await lens.creatorClaimable(LAUNCH_HOOK, POOL_ID, { blockTag: blockNumber });
   } catch (e) {
-    console.warn(`creatorClaimable read failed at block ${blockNumber}: ${e.message}`);
+    if (!DRY_RUN) {
+      throw new Error(`creatorClaimable read failed at block ${blockNumber}: ${e.message}`);
+    }
+    console.warn(`[DRY RUN] creatorClaimable read failed at block ${blockNumber}: ${e.message}`);
   }
 
   const futureJackpotWei = (claimableWei * 80n) / 100n;
@@ -189,8 +206,10 @@ async function readJackpotAtBlock(provider, blockNumber) {
   const registry = loadRegistry();
   const previouslyKnown = registry.size;
   events.forEach(e => {
-    if (e.args[0] !== ZERO_ADDRESS) registry.add(e.args[0].toLowerCase());
-    if (e.args[1] !== ZERO_ADDRESS) registry.add(e.args[1].toLowerCase());
+    const from = e.args[0].toLowerCase();
+    const to = e.args[1].toLowerCase();
+    if (from !== ZERO_ADDRESS.toLowerCase()) registry.add(from);
+    if (to !== ZERO_ADDRESS.toLowerCase()) registry.add(to);
   });
   const added = registry.size - previouslyKnown;
   console.log(`Registry: ${previouslyKnown} → ${registry.size} (+${added} new)`);
@@ -230,8 +249,8 @@ async function readJackpotAtBlock(provider, blockNumber) {
     console.warn(`[DRY RUN] ${failedLookups.length} lookups failed; continuing for test purposes.`);
   }
 
-  // --- Sort and qualify ---
-  balances.sort((a, b) => (b.raw > a.raw ? 1 : b.raw < a.raw ? -1 : 0));
+  // --- Sort and qualify (deterministic tie-breaker) ---
+  balances.sort(compareHolders);
 
   const qualifierCount = Math.min(20, balances.length);
   const top20 = balances.slice(0, qualifierCount);
