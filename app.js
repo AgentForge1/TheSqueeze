@@ -1,6 +1,6 @@
 // app.js — The Squeeze dashboard
 // Reads live data from Montra API + Elysium RPC.
-// Jackpot = wallet balance + splitter owed(jackpot) + 80% of hook-side creatorClaimable.
+// Prize Pool = wallet balance + splitter owed(jackpot) + 80% of hook-side creatorClaimable.
 
 const TOKEN_CONTRACT = "0x974975d570dc511f1f433eb86303f17ba1f52a64";
 const API_BASE = "https://api.montramarkets.xyz/api";
@@ -34,11 +34,11 @@ function encodeCall(selector, ...args) {
     return selector + args.map(a => a.replace(/^0x/, "").padStart(64, "0")).join("");
 }
 
-// Verified selectors:
-// keccak256("owed(address)")[0:4]                     = 0xbe3606f3
-// keccak256("creatorClaimable(address,bytes32)")[0:4] = 0xdeeb5f2c
-const SEL_OWED = "0xbe3606f3";
-const SEL_CREATOR_CLAIMABLE = "0xdeeb5f2c";
+// Corrected selectors:
+// keccak256("owed(address)")[0:4]                     = 0xdf18e047
+// keccak256("creatorClaimable(address,bytes32)")[0:4] = 0xe2a508af
+const SEL_OWED = "0xdf18e047";
+const SEL_CREATOR_CLAIMABLE = "0xe2a508af";
 
 async function ethCall(to, data) {
     const res = await fetch(RPC_URL, {
