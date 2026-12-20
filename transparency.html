@@ -33,12 +33,13 @@
         .data-table td { font-family:'Inter',monospace; color:var(--white); }
         .data-table a { color:var(--green); text-decoration:none; }
         .data-table a:hover { text-decoration:underline; }
-        .address-cell { font-size:0.7rem; word-break:break-all; max-width:200px; display:block; }
         .trust-box { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:30px; padding:15px 20px; background:var(--panel); border:1px solid var(--border); border-radius:8px; max-width:900px; margin-left:auto; margin-right:auto; overflow-x:auto; }
         .trust-item { display:flex; align-items:center; gap:8px; white-space:nowrap; }
         .trust-check { color:var(--green); font-size:1.1rem; }
         .trust-label { font-family:'Space Grotesk',sans-serif; font-size:0.75rem; font-weight:600; }
         footer { text-align:center; color:var(--grey); font-size:0.75rem; margin-top:60px; margin-bottom:40px; letter-spacing:1px; }
+        .risk-summary { background:rgba(255,51,102,0.06); border:1px solid rgba(255,51,102,0.3); border-radius:8px; padding:15px 20px; margin-bottom:20px; font-size:0.85rem; color:var(--grey); line-height:1.6; }
+        .risk-summary strong { color:var(--white); }
         @media (max-width:900px) {
             h1{font-size:2.5rem;} .top-bar{flex-direction:column; gap:15px; align-items:flex-start;}
             .nav-links{margin-left:0; flex-wrap:wrap; justify-content:flex-start;}
@@ -74,7 +75,7 @@
     </div>
 
     <h1>Transparency &amp; Rules</h1>
-    <p>The Squeeze is a 12-Cycle on-chain experiment preceded by a Genesis Round. Every rule, snapshot, and payout is verifiable on the Elysium blockchain. Nothing is hidden.</p>
+    <p>The Squeeze is a 12-Cycle on-chain competition preceded by a Genesis Round. Every rule, snapshot, and payout is verifiable on the Elysium blockchain. Nothing is hidden.</p>
 
     <div class="panel">
         <h2>The Genesis Round</h2>
@@ -84,7 +85,7 @@
             <li>The timer hits zero. The Genesis Round ends.</li>
             <li>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong> (the snapshot block).</li>
             <li>The winner is calculated using the hash of the <strong>first Elysium block mined after the snapshot block</strong> (the randomness block).</li>
-            <li><strong>Payouts are sent within 24 hours.</strong> The First Prize gets 80%, and the remaining qualifiers share 20% equally.</li>
+            <li><strong>Payouts are scheduled to be processed within 24 hours following the snapshot</strong>, subject to network availability and successful verification. The First Prize gets 80%, and the remaining qualifiers share 20% equally.</li>
             <li><strong>Cycle 1 begins on January 1.</strong> The leaderboard recalculates from live balances. No reset. No buy-back required.</li>
         </ol>
         <p>This same payout process repeats at the end of every Cycle, across the full <strong>Genesis Round + 12 Cycles</strong> schedule.</p>
@@ -115,8 +116,8 @@
 
     <div class="panel">
         <h2>How Snapshots Work</h2>
-        <p>The qualifying balances are determined using the <strong>first Elysium block mined after the scheduled round end time</strong>. The Top 20 wallets by token balance at that block qualify.</p>
-        <p>If fewer than 20 wallets hold tokens, all holders qualify and the winner is selected from those who qualify.</p>
+        <p>Snapshot balances are determined at the <strong>first Elysium block after the scheduled round end</strong>. The 20 eligible wallets holding the largest SQZ balances at that block qualify. If fewer than 20 eligible wallets hold SQZ, all eligible holders qualify.</p>
+        <p>The zero address, burn address, and the token contract are excluded from eligibility. Ties in balance are resolved deterministically by wallet address in ascending hexadecimal order.</p>
         <p>If you are not in the qualifying set at that exact block, you do not qualify. There are no exceptions.</p>
     </div>
 
@@ -129,9 +130,10 @@
 
     <div class="panel">
         <h2>Payout Rules</h2>
-        <p>Payouts are processed within 24 hours of the snapshot using a batch-distribution process. All payout transactions are publicly visible on-chain and recorded in the Hall of Fame.</p>
-        <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally among the other qualifiers. Payouts are calculated in integer wei and may contain fractional HYPE amounts. The prize pool is the jackpot wallet balance at the snapshot block, less a <strong>0.05 HYPE gas reserve</strong> retained inside the jackpot wallet to cover payout transaction fees.</p>
-        <p>The jackpot is funded by <strong>80% of the creator allocation</strong> of Montra's 10% trading fee. Montra deducts its own 0.4% protocol fee and, past the LP line, a 1% liquidity-provider fee. No automatic buy-and-burn is implemented.</p>
+        <p>Payouts are scheduled to be processed within 24 hours following the snapshot, subject to network availability and successful verification. All payout transactions are publicly visible on-chain and recorded in the Hall of Fame.</p>
+        <p>The winning qualifier receives <strong>80%</strong> of the prize pool. The remaining <strong>20%</strong> is divided equally among the other qualifiers. Payouts are calculated in integer wei and may contain fractional HYPE amounts.</p>
+        <p>The prize pool consists of the jackpot wallet's HYPE balance, the jackpot's unclaimed allocation in the Montra FeeSplitter, and its share of creator fees still claimable through Montra's contracts, calculated at the snapshot block. A reserve of <strong>0.05 HYPE</strong> is deducted for transaction fees.</p>
+        <p>The jackpot is funded by <strong>80% of the creator allocation</strong> of Montra's 10% trading fee. Montra deducts its own 0.4% protocol fee and, past the LP line, a 1% liquidity-provider fee.</p>
         <p>If only one wallet qualifies, that wallet receives the entire prize pool.</p>
 
         <h3 style="color:var(--gold); font-family:'Space Grotesk',sans-serif; margin-top:25px; margin-bottom:15px; font-size:1.1rem;">The Process, Step by Step</h3>
@@ -162,23 +164,25 @@
                     <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x4f8537271bdca3746312b165f7960dcf89e205ef" target="_blank">View →</a></td>
                 </tr>
                 <tr>
-                    <td>Burn Address</td>
-                    <td class="address-cell">0x000000000000000000000000000000000000dEaD</td>
-                    <td><a href="https://elysium.kinetiq.xyz/explorer/address/0x000000000000000000000000000000000000dEaD" target="_blank">View →</a></td>
+                    <td>Fee Splitter</td>
+                    <td>Pending deployment</td>
+                    <td>—</td>
                 </tr>
             </tbody>
         </table>
-        <p style="font-size:0.8rem; margin-top:15px;">The burn address receives SQZ from Montra's locked-seed LP mechanics (the token side of seed fees is burned). It is not funded by a separate buy-and-burn allocation.</p>
     </div>
 
     <div class="panel">
         <h2>Legal &amp; Risk Disclosure</h2>
-        <p><strong>The Squeeze is an on-chain participation game.</strong> It is not a security, financial instrument, investment product, or guaranteed return scheme. $SQZ is a utility token; it is not an investment contract.</p>
+        <div class="risk-summary">
+            <strong>Risk summary:</strong> Participation involves financial risk, including the potential loss of the full amount spent purchasing SQZ. Prizes are not guaranteed, and participation may be restricted in some jurisdictions.
+        </div>
+        <p><strong>The Squeeze is a token-based participation competition</strong> involving cryptocurrency purchases, trading fees and prize distributions. Participation involves financial risk. The legal and regulatory treatment of the project may vary by jurisdiction.</p>
         <p><strong>No guarantee of prize pool.</strong> The jackpot is funded by 80% of the creator allocation of the 10% trading fee. If there is no trading activity, the jackpot may be 0 HYPE. No minimum prize is guaranteed.</p>
         <p><strong>Risk of loss.</strong> Participation may result in the loss of 100% of your funds. Token prices are volatile and may go to zero. Do not participate with funds you cannot afford to lose.</p>
         <p><strong>Jurisdiction.</strong> Participation may not be legal in all jurisdictions. It is your responsibility to comply with local laws before interacting with the protocol. If you are uncertain, do not participate.</p>
         <p><strong>Platform terms.</strong> The Squeeze is launched via Montra. Montra's own terms of service also apply.</p>
-        <p>All wallet balances, leaderboards, winner selection, vault balances, and burns are publicly verifiable on-chain. No specific outcome or return is guaranteed.</p>
+        <p>All wallet balances, leaderboards, winner selection, vault balances, and payouts are publicly verifiable on-chain. No specific outcome or return is guaranteed.</p>
     </div>
 
     <div class="trust-box">
