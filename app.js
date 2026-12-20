@@ -34,9 +34,11 @@ function encodeCall(selector, ...args) {
     return selector + args.map(a => a.replace(/^0x/, "").padStart(64, "0")).join("");
 }
 
-// Replace with real selectors after deployment
-const SEL_OWED = "0x00000000";              // TODO: replace
-const SEL_CREATOR_CLAIMABLE = "0x00000000"; // TODO: replace
+// Verified selectors:
+// keccak256("owed(address)")[0:4]                     = 0xbe3606f3
+// keccak256("creatorClaimable(address,bytes32)")[0:4] = 0xdeeb5f2c
+const SEL_OWED = "0xbe3606f3";
+const SEL_CREATOR_CLAIMABLE = "0xdeeb5f2c";
 
 async function ethCall(to, data) {
     const res = await fetch(RPC_URL, {
