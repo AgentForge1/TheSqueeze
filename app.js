@@ -52,6 +52,9 @@ async function ethCall(to, data) {
         })
     });
     const json = await res.json();
+    if (json.error) {
+        throw new Error(json.error.message || "eth_call failed");
+    }
     if (!json.result || json.result === "0x") return 0n;
     return BigInt(json.result);
 }
@@ -68,6 +71,9 @@ async function ethGetBalance(address) {
         })
     });
     const json = await res.json();
+    if (json.error) {
+        throw new Error(json.error.message || "eth_getBalance failed");
+    }
     return BigInt(json.result || "0");
 }
 
@@ -98,6 +104,9 @@ function renderLaunchPlaceholders() {
 
     const burnedStat = document.querySelector('.burned-stat strong');
     if (burnedStat) burnedStat.innerText = "Awaiting launch";
+
+    const jackpotEl = document.getElementById("jackpot");
+    if (jackpotEl) jackpotEl.innerText = "Awaiting launch";
 
     const container = document.querySelector('.holder-list');
     if (container) {
@@ -168,44 +177,46 @@ async function fetchDashboard() {
 
 // Jackpot = wallet balance + splitter owed(jackpot) + 80% * hook creatorClaimable
 async function fetchJackpotBalance() {
+    const jackpotEl = document.getElementById("jackpot");
+
+    if (!TOKEN_CONTRACT || !SPLITTER || !POOL_ID) {
+        if (jackpotEl) jackpotEl.innerText = "Awaiting launch";
+        return;
+    }
+
     try {
         const walletWei = await ethGetBalance(JACKPOT_WALLET);
 
         let owedWei = 0n;
         let claimableWei = 0n;
 
-        if (SPLITTER && SEL_OWED !== "0x00000000") {
-            try {
-                owedWei = await ethCall(SPLITTER, encodeCall(SEL_OWED, padAddress(JACKPOT_WALLET)));
-            } catch (e) {
-                console.warn("owed() read failed, treating as 0:", e.message);
-            }
+        try {
+            owedWei = await ethCall(SPLITTER, encodeCall(SEL_OWED, padAddress(JACKPOT_WALLET)));
+        } catch (e) {
+            throw new Error(`owed() read failed: ${e.message}`);
         }
 
-        if (POOL_ID && SEL_CREATOR_CLAIMABLE !== "0x00000000") {
-            try {
-                claimableWei = await ethCall(
-                    LAUNCH_LENS,
-                    encodeCall(SEL_CREATOR_CLAIMABLE, padAddress(LAUNCH_HOOK), padBytes32(POOL_ID))
-                );
-            } catch (e) {
-                console.warn("creatorClaimable() read failed, treating as 0:", e.message);
-            }
+        try {
+            claimableWei = await ethCall(
+                LAUNCH_LENS,
+                encodeCall(SEL_CREATOR_CLAIMABLE, padAddress(LAUNCH_HOOK), padBytes32(POOL_ID))
+            );
+        } catch (e) {
+            throw new Error(`creatorClaimable() read failed: ${e.message}`);
         }
 
         const futureJackpotWei = (claimableWei * 80n) / 100n;
-
         const totalWei = walletWei + owedWei + futureJackpotWei;
         const totalHype = Number(totalWei) / 1e18;
         const displayed = Math.max(0, totalHype - GAS_RESERVE_HYPE);
 
-        const jackpotEl = document.getElementById("jackpot");
         if (jackpotEl) {
             jackpotEl.innerText =
                 `${displayed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HYPE`;
         }
     } catch (error) {
         console.error("Error fetching jackpot balance:", error);
+        if (jackpotEl) jackpotEl.innerText = "Jackpot temporarily unavailable";
     }
 }
 
