@@ -2,7 +2,7 @@
 // Reads live data from Montra API + Elysium RPC.
 // Jackpot = wallet balance + splitter owed(jackpot) + 80% of hook-side creatorClaimable.
 
-const TOKEN_CONTRACT = ""; // Set to SQZ contract address immediately after deployment
+const TOKEN_CONTRACT = "0x974975d570dc511f1f433eb86303f17ba1f52a64";
 const API_BASE = "https://api.montramarkets.xyz/api";
 const RPC_URL = "https://rpc.elysium.kinetiq.xyz";
 const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef";
@@ -13,9 +13,9 @@ const GAS_RESERVE_HYPE = 0.05;
 const LAUNCH_HOOK = "0x6b1216A40B65c83e9c9e18a562C446697B8cf8EC";
 const LAUNCH_LENS = "0xb4c202910C40C3A83F6C55683460790AaEc487d4";
 
-// Fill these after launch (from the launch transaction / Montra site)
-const SPLITTER = "";   // FeeSplitter clone address for the SQZ pool
-const POOL_ID = "";    // bytes32 pool id of the SQZ pool
+// SQZ deployment values
+const SPLITTER = "0xdae081fa67979d4a84cf281b04854d9055f77c44";
+const POOL_ID = "0xb39100642d0d6f6896db07793c56324acbaf1cf36c1de2863d385a9456756cdd";
 
 const IGNORED_ADDRESSES = [
     TOKEN_CONTRACT.toLowerCase(),
@@ -104,12 +104,6 @@ function renderLaunchPlaceholders() {
     const sideCutoffEl = document.getElementById("sidebarCutoff");
     if (sideCutoffEl) sideCutoffEl.innerText = "Awaiting launch";
 
-    const burnedEl = document.getElementById("burnedValue");
-    if (burnedEl) burnedEl.innerText = "Awaiting launch";
-
-    const burnedStat = document.querySelector('.burned-stat strong');
-    if (burnedStat) burnedStat.innerText = "Awaiting launch";
-
     const jackpotEl = document.getElementById("jackpot");
     if (jackpotEl) jackpotEl.innerText = "Awaiting launch";
 
@@ -180,7 +174,7 @@ async function fetchDashboard() {
     }
 }
 
-// Jackpot = wallet balance + splitter owed(jackpot) + 80% * hook creatorClaimable
+// Prize Pool = wallet balance + splitter owed(jackpot) + 80% * hook creatorClaimable
 async function fetchJackpotBalance() {
     const jackpotEl = document.getElementById("jackpot");
 
@@ -221,19 +215,12 @@ async function fetchJackpotBalance() {
         }
     } catch (error) {
         console.error("Error fetching jackpot balance:", error);
-        if (jackpotEl) jackpotEl.innerText = "Jackpot temporarily unavailable";
+        if (jackpotEl) jackpotEl.innerText = "Prize pool temporarily unavailable";
     }
 }
 
 async function fetchBurnedAmount() {
-    if (!TOKEN_CONTRACT) {
-        const burnedEl = document.getElementById("burnedValue");
-        if (burnedEl) burnedEl.innerText = "Awaiting launch";
-
-        const burnedStat = document.querySelector('.burned-stat strong');
-        if (burnedStat) burnedStat.innerText = "Awaiting launch";
-        return;
-    }
+    if (!TOKEN_CONTRACT) return;
 
     try {
         const response = await fetch(RPC_URL, {
@@ -268,11 +255,6 @@ async function fetchBurnedAmount() {
 
         const burnedEl = document.getElementById("burnedValue");
         if (burnedEl) burnedEl.innerText = formattedBurned;
-
-        const burnedStat = document.querySelector('.burned-stat strong');
-        if (burnedStat) {
-            burnedStat.innerText = `${formattedBurned} SQZ`;
-        }
     } catch (error) {
         console.error("Error fetching burned amount:", error);
     }
