@@ -7,7 +7,6 @@ const API_BASE = "https://api.montramarkets.xyz/api";
 const RPC_URL = "https://rpc.elysium.kinetiq.xyz";
 const JACKPOT_WALLET = "0x4f8537271bdca3746312b165f7960dcf89e205ef";
 const BURN_ADDRESS = "0x000000000000000000000000000000000000dEaD";
-const GAS_RESERVE_HYPE = 0.05;
 
 // Montra contracts (Elysium, chain 99901)
 const LAUNCH_HOOK = "0x6b1216A40B65c83e9c9e18a562C446697B8cf8EC";
@@ -175,6 +174,7 @@ async function fetchDashboard() {
 }
 
 // Prize Pool = wallet balance + splitter owed(jackpot) + 80% * hook creatorClaimable
+// Displays gross accumulated total (0.05 HYPE gas reserve is deducted at snapshot/payout time).
 async function fetchJackpotBalance() {
     const jackpotEl = document.getElementById("jackpot");
 
@@ -207,11 +207,10 @@ async function fetchJackpotBalance() {
         const futureJackpotWei = (claimableWei * 80n) / 100n;
         const totalWei = walletWei + owedWei + futureJackpotWei;
         const totalHype = Number(totalWei) / 1e18;
-        const displayed = Math.max(0, totalHype - GAS_RESERVE_HYPE);
 
         if (jackpotEl) {
             jackpotEl.innerText =
-                `${displayed.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} HYPE`;
+                `${totalHype.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} HYPE`;
         }
     } catch (error) {
         console.error("Error fetching jackpot balance:", error);
