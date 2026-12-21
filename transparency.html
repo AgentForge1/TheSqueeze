@@ -37,6 +37,9 @@
         .trust-item { display:flex; align-items:center; gap:8px; white-space:nowrap; }
         .trust-check { color:var(--green); font-size:1.1rem; }
         .trust-label { font-family:'Space Grotesk',sans-serif; font-size:0.75rem; font-weight:600; }
+        .footer-links { display:flex; justify-content:center; gap:30px; margin-bottom:20px; }
+        .footer-links a { color:var(--grey); text-decoration:none; font-size:0.9rem; transition:color 0.2s; }
+        .footer-links a:hover { color:var(--white); }
         footer { text-align:center; color:var(--grey); font-size:0.75rem; margin-top:60px; margin-bottom:40px; letter-spacing:1px; }
         .risk-summary { background:rgba(255,51,102,0.06); border:1px solid rgba(255,51,102,0.3); border-radius:8px; padding:15px 20px; margin-bottom:20px; font-size:0.85rem; color:var(--grey); line-height:1.6; }
         .risk-summary strong { color:var(--white); }
@@ -44,6 +47,7 @@
             h1{font-size:2.5rem;} .top-bar{flex-direction:column; gap:15px; align-items:flex-start;}
             .nav-links{margin-left:0; flex-wrap:wrap; justify-content:flex-start;}
             .data-table th, .data-table td{padding:10px; font-size:0.85rem;}
+            .footer-links{flex-direction:column; gap:15px; align-items:center;}
         }
     </style>
 </head>
@@ -193,6 +197,12 @@
         <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Payouts</div></div>
         <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Transparent Fees</div></div>
         <div class="trust-item"><div class="trust-check">✓</div><div class="trust-label">Hall of Fame</div></div>
+    </div>
+
+    <div class="footer-links">
+        <a href="index.html">Home →</a>
+        <a href="hall-of-fame.html">Hall of Fame →</a>
+        <a href="https://x.com/TheSqueezeSQZ" target="_blank" rel="noopener noreferrer">Follow us on X ↗</a>
     </div>
 
     <footer><p>© 2026 The Squeeze Experiment. Built on Elysium.</p></footer>
